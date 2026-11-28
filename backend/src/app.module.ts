@@ -13,6 +13,7 @@ import { SpacesModule } from './spaces/spaces.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { SearchModule } from './search/search.module.js';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { AuditModule } from './audit/audit.module.js';
     DocumentsModule,
     AuthModule,
     AuditModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],
