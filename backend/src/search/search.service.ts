@@ -15,7 +15,10 @@ import { Assignment } from '../assignments/assignment.entity.js';
 import { AssignmentStatus } from '../assignments/enums/assignment-status.enum.js';
 import { RoleCode } from '../roles/enums/role-code.enum.js';
 import { SearchQueryDto } from './dto/search-query.dto.js';
-import { SearchResultItemDto } from './dto/search-response.dto.js';
+import { SearchAnswerResponseDto, SearchResultItemDto } from './dto/search-response.dto.js';
+import { LlmService } from '../llm/llm.service.js';
+import { buildRagPrompt, NO_INFO_FALLBACK } from '../llm/prompt-builder.js';
+import { validateCitations } from '../llm/citation-validator.js';
 
 export interface SearchUserContext {
   id: string;
@@ -33,20 +36,65 @@ export class SearchService {
     private readonly assignmentsRepository: Repository<Assignment>,
     private readonly spaceAccessService: SpaceAccessService,
     private readonly embeddingClient: EmbeddingClient,
+    private readonly llmService: LlmService,
   ) {}
 
   /**
-   * Effectue une recherche vectorielle restreinte au filtre d'accès utilisateur.
+   * Effectue la recherche vectorielle et génère une réponse rédigée et citée via LLM.
    *
-   * Règles impératives (ADR 0003 & Brief) :
-   * 1. Garde de rôle : refuse platform_admin et school_admin avec ForbiddenException (403).
-   * 2. Filtre d'accès : calcule les space_id accessibles via SpaceAccessService.
-   *    Si vide, retourne [] immédiatement sans embedding ni requête vectorielle.
-   * 3. Embedding de la question : utilise EmbeddingClient.embedQuery(question).
-   *    En cas d'échec : ServiceUnavailableException (503).
-   * 4. Requête vectorielle pgvector : porte uniquement sur les espaces accessibles,
-   *    avec document.status = 'available' et space.status = 'active'.
-   * 5. Journalisation : identifiant utilisateur, nombre de résultats, durée (jamais question ni passages).
+   * Règles impératives (ADR 0001, ADR 0003 & Brief) :
+   * 1. Garde de rôle : platform_admin et school_admin refusés avec ForbiddenException (403).
+   * 2. Recherche vectorielle amont restreinte aux espaces accessibles.
+   * 3. Pas de passage -> pas d'appel au modèle : retour immédiat de la réponse fixe.
+   * 4. Génération via LlmService (Gemini).
+   * 5. Validation stricte des citations : suppression des marqueurs inventés, repli si 0 citation.
+   * 6. Journalisation sécurisée : id utilisateur, nombre de résultats, durée (jamais question ni passages).
+   */
+  async searchAndAnswer(
+    user: SearchUserContext,
+    dto: SearchQueryDto,
+  ): Promise<SearchAnswerResponseDto> {
+    const startTime = Date.now();
+
+    // 1. Recherche vectorielle des passages accessibles (garde admin et filtre d'accès inclus)
+    const sources = await this.search(user, dto);
+
+    // 2. Pas de passage -> Pas d'appel au modèle
+    if (sources.length === 0) {
+      const duration = Date.now() - startTime;
+      this.logger.log(
+        `Génération utilisateur ${user.id} terminée en ${duration}ms (0 source, réponse repli direct sans LLM)`,
+      );
+      return {
+        answer: NO_INFO_FALLBACK,
+        citations: [],
+        sources: [],
+      };
+    }
+
+    // 3. Construction du prompt RAG avec délimitation sécurisée
+    const prompt = buildRagPrompt(dto.question, sources);
+
+    // 4. Appel au modèle LLM (Gemini)
+    const llmResult = await this.llmService.generate(prompt);
+
+    // 5. Validation et filtrage des citations
+    const validated = validateCitations(llmResult.text, sources);
+
+    const duration = Date.now() - startTime;
+    this.logger.log(
+      `Génération utilisateur ${user.id} terminée en ${duration}ms (${validated.citations.length} citation(s), ${sources.length} source(s))`,
+    );
+
+    return {
+      answer: validated.answer,
+      citations: validated.citations,
+      sources,
+    };
+  }
+
+  /**
+   * Effectue une recherche vectorielle restreinte au filtre d'accès utilisateur.
    */
   async search(
     user: SearchUserContext,
@@ -86,7 +134,6 @@ export class SearchService {
     const vectorString = `[${queryVector.join(',')}]`;
 
     // 4. Requête vectorielle avec opérateur cosine distance (<=>)
-    // Utilisation stricte des noms de propriétés TypeORM dans les jointures
     const qb = this.chunksRepository
       .createQueryBuilder('chunk')
       .innerJoin('chunk.documentVersion', 'documentVersion')
@@ -123,7 +170,7 @@ export class SearchService {
 
     const duration = Date.now() - startTime;
     this.logger.log(
-      `Recherche utilisateur ${user.id} terminée en ${duration}ms (${results.length} résultat(s))`,
+      `Recherche vectorielle utilisateur ${user.id} terminée en ${duration}ms (${results.length} résultat(s))`,
     );
 
     return results;

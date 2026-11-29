@@ -21,6 +21,30 @@ describe('SearchController', () => {
           distance: 0.15,
         },
       ]),
+      searchAndAnswer: vi.fn().mockResolvedValue({
+        answer: 'Exemple de réponse [1].',
+        citations: [
+          {
+            number: 1,
+            passage: 'Exemple de passage',
+            documentName: 'Cours_Graphes.pdf',
+            pageNumber: 1,
+            spaceName: 'Graphes et algorithmes',
+          },
+        ],
+        sources: [
+          {
+            chunkId: 'chunk-1',
+            documentId: 'doc-1',
+            documentName: 'Cours_Graphes.pdf',
+            spaceId: 'sp-1',
+            spaceName: 'Graphes et algorithmes',
+            pageNumber: 1,
+            content: 'Exemple de passage',
+            distance: 0.15,
+          },
+        ],
+      }),
     };
 
     controller = new SearchController(searchServiceMock);
@@ -30,7 +54,7 @@ describe('SearchController', () => {
     expect(controller).toBeDefined();
   });
 
-  it('appelle SearchService.search avec l utilisateur et retourne { data: [...] }', async () => {
+  it('appelle SearchService.searchAndAnswer avec l utilisateur et retourne la réponse générée citée', async () => {
     const mockUser: AuthenticatedUser = {
       id: 'student-1',
       email: 'student@campusia.cm',
@@ -45,7 +69,7 @@ describe('SearchController', () => {
 
     const response = await controller.search(mockUser, dto);
 
-    expect(searchServiceMock.search).toHaveBeenCalledWith(
+    expect(searchServiceMock.searchAndAnswer).toHaveBeenCalledWith(
       {
         id: 'student-1',
         isPlatformAdmin: false,
@@ -54,7 +78,17 @@ describe('SearchController', () => {
     );
 
     expect(response).toEqual({
-      data: [
+      answer: 'Exemple de réponse [1].',
+      citations: [
+        {
+          number: 1,
+          passage: 'Exemple de passage',
+          documentName: 'Cours_Graphes.pdf',
+          pageNumber: 1,
+          spaceName: 'Graphes et algorithmes',
+        },
+      ],
+      sources: [
         {
           chunkId: 'chunk-1',
           documentId: 'doc-1',
@@ -80,7 +114,7 @@ describe('SearchController', () => {
       isPlatformAdmin: true,
     } as AuthenticatedUser;
 
-    searchServiceMock.search.mockRejectedValue(
+    searchServiceMock.searchAndAnswer.mockRejectedValue(
       new ForbiddenException('Le chat est réservé aux comptes utilisateurs.'),
     );
 

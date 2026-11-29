@@ -19,7 +19,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { SearchService } from './search.service.js';
 import { SearchQueryDto } from './dto/search-query.dto.js';
-import { SearchResponseDto } from './dto/search-response.dto.js';
+import { SearchAnswerResponseDto } from './dto/search-response.dto.js';
 
 @ApiTags('search')
 @ApiBearerAuth()
@@ -31,30 +31,28 @@ export class SearchController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Recherche vectorielle de passages documentaires restreinte au périmètre accessible',
+    summary: 'Recherche vectorielle et génération de réponse citée à partir des documents accessibles',
   })
   @ApiOkResponse({
-    description: 'Passages documentaires pertinents triés par distance cosinus croissante',
-    type: SearchResponseDto,
+    description: 'Réponse générée avec citations et sources documentaires',
+    type: SearchAnswerResponseDto,
   })
   @ApiForbiddenResponse({
     description: 'Accès refusé aux rôles platform_admin et school_admin',
   })
   @ApiServiceUnavailableResponse({
-    description: 'Service d embeddings indisponible',
+    description: 'Service d embeddings ou de génération indisponible',
   })
   async search(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SearchQueryDto,
-  ): Promise<SearchResponseDto> {
-    const results = await this.searchService.search(
+  ): Promise<SearchAnswerResponseDto> {
+    return this.searchService.searchAndAnswer(
       {
         id: user.id,
         isPlatformAdmin: user.isPlatformAdmin,
       },
       dto,
     );
-
-    return { data: results };
   }
 }
