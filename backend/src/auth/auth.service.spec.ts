@@ -137,6 +137,215 @@ describe('AuthService', () => {
       );
     });
 
+    it('accepte un jeton avec audience Web autorisée', async () => {
+      const customConfigService = {
+        get: vi.fn((key: string) => {
+          if (key === 'GOOGLE_CLIENT_IDS') {
+            return 'web-client.apps.googleusercontent.com, android-client.apps.googleusercontent.com';
+          }
+          return mockConfigService.get(key);
+        }),
+      };
+
+      const customModule: TestingModule = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: ConfigService, useValue: customConfigService },
+          { provide: JwtService, useValue: mockJwtService },
+          { provide: getRepositoryToken(User), useValue: mockUsersRepository },
+          { provide: getRepositoryToken(Session), useValue: mockSessionsRepository },
+          { provide: getRepositoryToken(AuditLog), useValue: mockAuditLogsRepository },
+          { provide: getRepositoryToken(Assignment), useValue: mockAssignmentsRepository },
+          { provide: getRepositoryToken(School), useValue: mockSchoolsRepository },
+          { provide: DataSource, useValue: mockDataSource },
+        ],
+      }).compile();
+
+      const multiAudienceService = customModule.get<AuthService>(AuthService);
+
+      vi.spyOn((multiAudienceService as any).oauthClient, 'verifyIdToken').mockResolvedValue({
+        getPayload: () => ({
+          iss: 'accounts.google.com',
+          aud: 'web-client.apps.googleusercontent.com',
+          email_verified: true,
+          email: 'user@saintjean.cm',
+        }),
+      } as any);
+
+      mockUsersRepository.findOne.mockResolvedValue({
+        id: 'u-1',
+        email: 'user@saintjean.cm',
+        authMethod: AuthMethod.GOOGLE,
+        status: UserStatus.ACTIVE,
+      });
+      mockAssignmentsRepository.find.mockResolvedValue([
+        {
+          id: 'a-1',
+          status: AssignmentStatus.ACTIVE,
+          role: { code: RoleCode.STUDENT },
+          school: { googleWorkspaceDomain: 'saintjean.cm' },
+        },
+      ]);
+      mockSessionsRepository.create.mockReturnValue({ id: 's-1', userId: 'u-1' });
+      mockSessionsRepository.save.mockResolvedValue({ id: 's-1', userId: 'u-1' });
+
+      const res = await multiAudienceService.loginWithGoogle('web-token');
+      expect(res.user.email).toBe('user@saintjean.cm');
+    });
+
+    it('accepte un jeton avec audience Android autorisée', async () => {
+      const customConfigService = {
+        get: vi.fn((key: string) => {
+          if (key === 'GOOGLE_CLIENT_IDS') {
+            return 'web-client.apps.googleusercontent.com, android-client.apps.googleusercontent.com';
+          }
+          return mockConfigService.get(key);
+        }),
+      };
+
+      const customModule: TestingModule = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: ConfigService, useValue: customConfigService },
+          { provide: JwtService, useValue: mockJwtService },
+          { provide: getRepositoryToken(User), useValue: mockUsersRepository },
+          { provide: getRepositoryToken(Session), useValue: mockSessionsRepository },
+          { provide: getRepositoryToken(AuditLog), useValue: mockAuditLogsRepository },
+          { provide: getRepositoryToken(Assignment), useValue: mockAssignmentsRepository },
+          { provide: getRepositoryToken(School), useValue: mockSchoolsRepository },
+          { provide: DataSource, useValue: mockDataSource },
+        ],
+      }).compile();
+
+      const multiAudienceService = customModule.get<AuthService>(AuthService);
+
+      vi.spyOn((multiAudienceService as any).oauthClient, 'verifyIdToken').mockResolvedValue({
+        getPayload: () => ({
+          iss: 'accounts.google.com',
+          aud: 'android-client.apps.googleusercontent.com',
+          email_verified: true,
+          email: 'user@saintjean.cm',
+        }),
+      } as any);
+
+      mockUsersRepository.findOne.mockResolvedValue({
+        id: 'u-1',
+        email: 'user@saintjean.cm',
+        authMethod: AuthMethod.GOOGLE,
+        status: UserStatus.ACTIVE,
+      });
+      mockAssignmentsRepository.find.mockResolvedValue([
+        {
+          id: 'a-1',
+          status: AssignmentStatus.ACTIVE,
+          role: { code: RoleCode.STUDENT },
+          school: { googleWorkspaceDomain: 'saintjean.cm' },
+        },
+      ]);
+      mockSessionsRepository.create.mockReturnValue({ id: 's-1', userId: 'u-1' });
+      mockSessionsRepository.save.mockResolvedValue({ id: 's-1', userId: 'u-1' });
+
+      const res = await multiAudienceService.loginWithGoogle('android-token');
+      expect(res.user.email).toBe('user@saintjean.cm');
+    });
+
+    it('découpe correctement les valeurs de GOOGLE_CLIENT_IDS avec des espaces autour des virgules', async () => {
+      const customConfigService = {
+        get: vi.fn((key: string) => {
+          if (key === 'GOOGLE_CLIENT_IDS') {
+            return '   web-id.apps.googleusercontent.com   ,   android-id.apps.googleusercontent.com   ';
+          }
+          return mockConfigService.get(key);
+        }),
+      };
+
+      const customModule: TestingModule = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: ConfigService, useValue: customConfigService },
+          { provide: JwtService, useValue: mockJwtService },
+          { provide: getRepositoryToken(User), useValue: mockUsersRepository },
+          { provide: getRepositoryToken(Session), useValue: mockSessionsRepository },
+          { provide: getRepositoryToken(AuditLog), useValue: mockAuditLogsRepository },
+          { provide: getRepositoryToken(Assignment), useValue: mockAssignmentsRepository },
+          { provide: getRepositoryToken(School), useValue: mockSchoolsRepository },
+          { provide: DataSource, useValue: mockDataSource },
+        ],
+      }).compile();
+
+      const customAuthService = customModule.get<AuthService>(AuthService);
+      expect((customAuthService as any).googleClientIds).toEqual([
+        'web-id.apps.googleusercontent.com',
+        'android-id.apps.googleusercontent.com',
+      ]);
+    });
+
+    it('utilise GOOGLE_CLIENT_ID en repli quand GOOGLE_CLIENT_IDS est absente', async () => {
+      const fallbackConfigService = {
+        get: vi.fn((key: string) => {
+          if (key === 'GOOGLE_CLIENT_IDS') {
+            return undefined;
+          }
+          if (key === 'GOOGLE_CLIENT_ID') {
+            return 'fallback-id.apps.googleusercontent.com';
+          }
+          return mockConfigService.get(key);
+        }),
+      };
+
+      const fallbackModule: TestingModule = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: ConfigService, useValue: fallbackConfigService },
+          { provide: JwtService, useValue: mockJwtService },
+          { provide: getRepositoryToken(User), useValue: mockUsersRepository },
+          { provide: getRepositoryToken(Session), useValue: mockSessionsRepository },
+          { provide: getRepositoryToken(AuditLog), useValue: mockAuditLogsRepository },
+          { provide: getRepositoryToken(Assignment), useValue: mockAssignmentsRepository },
+          { provide: getRepositoryToken(School), useValue: mockSchoolsRepository },
+          { provide: DataSource, useValue: mockDataSource },
+        ],
+      }).compile();
+
+      const fallbackAuthService = fallbackModule.get<AuthService>(AuthService);
+      expect((fallbackAuthService as any).googleClientIds).toEqual([
+        'fallback-id.apps.googleusercontent.com',
+      ]);
+    });
+
+    it('refuse (401) avec un message explicite si GOOGLE_CLIENT_IDS et GOOGLE_CLIENT_ID sont toutes deux absentes', async () => {
+      const noConfigService = {
+        get: vi.fn((key: string) => {
+          if (key === 'GOOGLE_CLIENT_IDS' || key === 'GOOGLE_CLIENT_ID') {
+            return undefined;
+          }
+          return mockConfigService.get(key);
+        }),
+      };
+
+      const noConfigModule: TestingModule = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: ConfigService, useValue: noConfigService },
+          { provide: JwtService, useValue: mockJwtService },
+          { provide: getRepositoryToken(User), useValue: mockUsersRepository },
+          { provide: getRepositoryToken(Session), useValue: mockSessionsRepository },
+          { provide: getRepositoryToken(AuditLog), useValue: mockAuditLogsRepository },
+          { provide: getRepositoryToken(Assignment), useValue: mockAssignmentsRepository },
+          { provide: getRepositoryToken(School), useValue: mockSchoolsRepository },
+          { provide: DataSource, useValue: mockDataSource },
+        ],
+      }).compile();
+
+      const unconfiguredAuthService = noConfigModule.get<AuthService>(AuthService);
+      await expect(unconfiguredAuthService.loginWithGoogle('any-token')).rejects.toThrow(
+        UnauthorizedException,
+      );
+      await expect(unconfiguredAuthService.loginWithGoogle('any-token')).rejects.toThrow(
+        /non configurée/,
+      );
+    });
+
     it('devrait rejeter (401) si l email n est pas vérifié', async () => {
       vi.spyOn((service as any).oauthClient, 'verifyIdToken').mockResolvedValue({
         getPayload: () => ({

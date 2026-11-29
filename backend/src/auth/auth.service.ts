@@ -3,6 +3,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -32,8 +33,9 @@ interface LoginAttemptRecord {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly oauthClient: OAuth2Client;
-  private readonly googleClientId: string;
+  private readonly googleClientIds: string[];
   private readonly jwtAccessSecret: string;
   private readonly jwtRefreshSecret: string;
   private readonly jwtAccessTtl: string;
@@ -57,13 +59,26 @@ export class AuthService {
     private readonly schoolsRepository: Repository<School>,
     private readonly dataSource: DataSource,
   ) {
-    this.googleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID') || '';
+    const rawGoogleClientIds = this.configService.get<string>('GOOGLE_CLIENT_IDS');
+    const rawGoogleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    const candidateClientIds = (rawGoogleClientIds ?? rawGoogleClientId ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0);
+
+    this.googleClientIds = candidateClientIds;
+    if (this.googleClientIds.length === 0) {
+      this.logger.warn(
+        'Configuration Google OAuth manquante : ni GOOGLE_CLIENT_IDS ni GOOGLE_CLIENT_ID ne sont configurées. L authentification Google sera indisponible.',
+      );
+    }
+
     this.jwtAccessSecret = this.configService.get<string>('JWT_ACCESS_SECRET') || '';
     this.jwtRefreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET') || '';
     this.jwtAccessTtl = this.configService.get<string>('JWT_ACCESS_TTL') || '15m';
     this.jwtRefreshTtl = this.configService.get<string>('JWT_REFRESH_TTL') || '7d';
 
-    this.oauthClient = new OAuth2Client(this.googleClientId);
+    this.oauthClient = new OAuth2Client();
   }
 
   /**
@@ -74,11 +89,20 @@ export class AuthService {
     ipAddress?: string,
     userAgent?: string,
   ): Promise<AuthResponseDto> {
+    if (this.googleClientIds.length === 0) {
+      this.logger.error(
+        'Authentification Google impossible : GOOGLE_CLIENT_IDS ou GOOGLE_CLIENT_ID manquante ou vide dans la configuration.',
+      );
+      throw new UnauthorizedException(
+        'Authentification Google non configurée sur le serveur. Veuillez configurer GOOGLE_CLIENT_IDS.',
+      );
+    }
+
     let payload;
     try {
       const ticket = await this.oauthClient.verifyIdToken({
         idToken,
-        audience: this.googleClientId,
+        audience: this.googleClientIds,
       });
       payload = ticket.getPayload();
     } catch {
@@ -98,8 +122,13 @@ export class AuthService {
       throw new UnauthorizedException('Authentication failed');
     }
 
-    // 2. Vérifier audience
-    if (payload.aud !== this.googleClientId) {
+    // 2. Vérifier audience (exact match dans la liste autorisée)
+    const tokenAud = payload.aud;
+    const isAudienceValid =
+      typeof tokenAud === 'string' && this.googleClientIds.includes(tokenAud);
+
+    if (!isAudienceValid) {
+      this.logger.warn('audience Google non autorisée');
       await this.logAudit(null, 'login_failed', 'invalid_audience', ipAddress, userAgent);
       throw new UnauthorizedException('Authentication failed');
     }

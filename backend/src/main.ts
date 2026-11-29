@@ -40,9 +40,15 @@ async function bootstrap() {
 
   // Validation des variables d'environnement obligatoires via ConfigService
   const configService = app.get(ConfigService);
-  const googleClientId = configService.get<string>('GOOGLE_CLIENT_ID');
-  if (!googleClientId || googleClientId.trim() === '') {
-    console.error('GOOGLE_CLIENT_ID est manquante ou vide : voir backend/.env.example');
+  const rawGoogleClientIds = configService.get<string>('GOOGLE_CLIENT_IDS');
+  const rawGoogleClientId = configService.get<string>('GOOGLE_CLIENT_ID');
+  const googleClientIds = (rawGoogleClientIds ?? rawGoogleClientId ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0);
+
+  if (googleClientIds.length === 0) {
+    console.error('GOOGLE_CLIENT_IDS (ou GOOGLE_CLIENT_ID) est manquante ou vide : voir backend/.env.example');
     process.exit(1);
   }
 
