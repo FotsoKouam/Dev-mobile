@@ -119,7 +119,8 @@ Le backend s'exécute dans un conteneur Docker incluant les binaires d'extractio
 |---|---|---|
 | `DATABASE_URL` | URL de connexion PostgreSQL (branche production Neon) | `postgresql://user:pass@ep-xyz.eu-central-1.aws.neon.tech/neondb?sslmode=require` |
 | `DATABASE_SSL` | Activation SSL PostgreSQL | `true` |
-| `GOOGLE_CLIENT_ID` | Client ID Google OAuth | `xxxx.apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_IDS` | Identifiants clients OAuth Google autorisés (séparés par des virgules, ex: Web, Android) | `xxxx-web.apps.googleusercontent.com,xxxx-android.apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_ID` | Client ID Google OAuth unique (rétrocompatibilité si `GOOGLE_CLIENT_IDS` est absente) | `xxxx.apps.googleusercontent.com` |
 | `JWT_ACCESS_SECRET` | Clé secrète de signature des tokens d'accès | *Chaîne aléatoire secrète* |
 | `JWT_REFRESH_SECRET` | Clé secrète de signature des refresh tokens | *Chaîne aléatoire secrète distincte* |
 | `JWT_ACCESS_TTL` | Durée de vie du token d'accès | `15m` |
