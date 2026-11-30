@@ -11,6 +11,7 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
   let authServiceMock: {
     login: ReturnType<typeof vi.fn>;
+    loginWithGoogle: ReturnType<typeof vi.fn>;
   };
   let routerMock: {
     navigate: ReturnType<typeof vi.fn>;
@@ -33,6 +34,7 @@ describe('LoginComponent', () => {
   beforeEach(async () => {
     authServiceMock = {
       login: vi.fn(),
+      loginWithGoogle: vi.fn(),
     };
     routerMock = {
       navigate: vi.fn(),
@@ -177,6 +179,112 @@ describe('LoginComponent', () => {
 
     expect(preventSpy).toHaveBeenCalled();
     expect(component.forgotPasswordTooltip()).toBe(true);
+  });
+
+  describe('Connexion Google', () => {
+    it('affiche le bouton et le séparateur quand le script Google est chargé', () => {
+      component.isGoogleScriptLoaded.set(true);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('.separator-row')).toBeTruthy();
+      expect(compiled.querySelector('.google-login-container')).toBeTruthy();
+      expect(compiled.textContent).toContain('Se connecter avec Google');
+    });
+
+    it('n affiche pas le conteneur Google si le script n a pas pu être chargé', () => {
+      component.isGoogleScriptLoaded.set(false);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('.google-login-container')).toBeNull();
+      expect(compiled.querySelector('.separator-row')).toBeNull();
+    });
+
+    it('gère avec succès la connexion Google et redirige vers /schools', () => {
+      authServiceMock.loginWithGoogle.mockReturnValue(of(mockSessionData));
+
+      component.handleGoogleCredential('valid-google-id-token');
+
+      expect(authServiceMock.loginWithGoogle).toHaveBeenCalledWith('valid-google-id-token');
+      expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/schools');
+      expect(component.isLoading()).toBe(false);
+      expect(component.globalError()).toBeNull();
+    });
+
+    it('affiche "Ce compte Google n\'est pas autorisé à accéder au portail." sur erreur 401', () => {
+      authServiceMock.loginWithGoogle.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 401,
+              error: { message: 'Authentication failed' },
+            }),
+        ),
+      );
+
+      component.handleGoogleCredential('unauthorized-token');
+      fixture.detectChanges();
+
+      expect(component.globalError()).toBe(
+        "Ce compte Google n'est pas autorisé à accéder au portail.",
+      );
+      expect(component.isLoading()).toBe(false);
+    });
+
+    it('affiche "Votre compte est désactivé. Contactez l\'administrateur." sur erreur 403', () => {
+      authServiceMock.loginWithGoogle.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 403,
+              error: { message: 'Account deactivated' },
+            }),
+        ),
+      );
+
+      component.handleGoogleCredential('deactivated-token');
+      fixture.detectChanges();
+
+      expect(component.globalError()).toBe(
+        "Votre compte est désactivé. Contactez l'administrateur.",
+      );
+      expect(component.isLoading()).toBe(false);
+    });
+
+    it('affiche "Connexion Google indisponible, réessayez plus tard." sur erreur 503 ou réseau', () => {
+      authServiceMock.loginWithGoogle.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 503,
+              error: { message: 'Service Unavailable' },
+            }),
+        ),
+      );
+
+      component.handleGoogleCredential('service-unavailable-token');
+      fixture.detectChanges();
+
+      expect(component.globalError()).toBe(
+        'Connexion Google indisponible, réessayez plus tard.',
+      );
+      expect(component.isLoading()).toBe(false);
+    });
+
+    it('désactive le bouton Google pendant l état de chargement', () => {
+      component.isGoogleScriptLoaded.set(true);
+      component.isLoading.set(true);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const customGoogleBtn = compiled.querySelector('.google-custom-btn') as HTMLButtonElement | null;
+      if (customGoogleBtn) {
+        expect(customGoogleBtn.disabled).toBe(true);
+      }
+      const slot = compiled.querySelector('.google-btn-slot');
+      expect(slot?.classList.contains('is-loading')).toBe(true);
+    });
   });
 });
 

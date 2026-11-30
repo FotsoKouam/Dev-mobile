@@ -38,6 +38,16 @@ export class AuthService {
       );
   }
 
+  loginWithGoogle(idToken: string): Observable<AuthSessionData> {
+    return this.http
+      .post<AuthSessionData>(`${this.baseUrl}/api/auth/google`, { idToken })
+      .pipe(
+        tap((res) => {
+          this.sessionService.saveSession(res);
+        }),
+      );
+  }
+
   refresh(refreshToken: string): Observable<RefreshResponse> {
     return this.http
       .post<RefreshResponse>(`${this.baseUrl}/api/auth/refresh`, { refreshToken })

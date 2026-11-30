@@ -98,6 +98,47 @@ describe('AuthService', () => {
     expect(sessionService.user()).toBeNull();
   });
 
+  it('devrait envoyer POST /api/auth/google avec idToken et stocker la session sur 200', () => {
+    service.loginWithGoogle('mock-google-id-token').subscribe((res) => {
+      expect(res).toEqual(mockSessionData);
+    });
+
+    const req = httpMock.expectOne(`${mockApiUrl}/api/auth/google`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ idToken: 'mock-google-id-token' });
+
+    req.flush(mockSessionData);
+
+    expect(sessionService.getAccessToken()).toBe('mock-access-token');
+    expect(sessionService.getRefreshToken()).toBe('mock-refresh-token');
+    expect(sessionService.user()).toEqual(mockSessionData.user);
+    expect(sessionService.hasPermission('manage_users')).toBe(true);
+  });
+
+  it('ne devrait stocker aucune session sur 401 lors de loginWithGoogle et propager l erreur', () => {
+    let capturedError: any = null;
+    service.loginWithGoogle('invalid-google-token').subscribe({
+      next: () => {
+        throw new Error('Devrait échouer avec 401');
+      },
+      error: (err) => {
+        capturedError = err;
+      },
+    });
+
+    const req = httpMock.expectOne(`${mockApiUrl}/api/auth/google`);
+    req.flush(
+      { message: 'Authentication failed' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    expect(capturedError).not.toBeNull();
+    expect(capturedError.status).toBe(401);
+    expect(sessionService.getAccessToken()).toBeNull();
+    expect(sessionService.getRefreshToken()).toBeNull();
+    expect(sessionService.user()).toBeNull();
+  });
+
   it('devrait appeler POST /api/auth/refresh et mettre à jour les jetons', () => {
     service.refresh('old-refresh-token').subscribe((res) => {
       expect(res.accessToken).toBe('new-access-token');
