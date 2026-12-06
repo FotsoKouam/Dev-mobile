@@ -64,6 +64,11 @@ jobs:
         working-directory: mobile
         run: npm install
 
+      - name: Restore debug keystore
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.DEBUG_KEYSTORE_B64 }}" | base64 -d > ~/.android/debug.keystore
+
       - name: Generate Android project (Expo prebuild)
         working-directory: mobile
         run: npx expo prebuild --platform android --no-install
@@ -74,6 +79,9 @@ jobs:
 
       - name: Build release APK
         working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID }}
         run: ./gradlew assembleRelease
 
       - name: Upload APK artifact
