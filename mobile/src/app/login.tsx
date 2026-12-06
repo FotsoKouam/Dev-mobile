@@ -1,0 +1,218 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import * as Google from 'expo-auth-session/providers/google';
+import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
+import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
+import { fr } from '../i18n/fr';
+
+// Required for OAuth redirect flow to close the browser session automatically
+WebBrowser.maybeCompleteAuthSession();
+
+export default function LoginScreen() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // useAuthRequest hook from expo-auth-session – the recommended approach
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    androidClientId: ANDROID_CLIENT_ID,
+  });
+
+  // Handle the auth response whenever it changes
+  useEffect(() => {
+    if (response?.type !== 'success') return;
+
+    const idToken = (response.params as Record<string, string>)?.id_token;
+    if (!idToken) {
+      setErrorMsg(fr.errorNetwork);
+      return;
+    }
+
+    const authenticate = async () => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const res = await fetch(`${API_URL}/api/auth/google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        });
+
+        if (!res.ok) {
+          if (res.status === 401) setErrorMsg(fr.error401);
+          else if (res.status === 403) setErrorMsg(fr.error403);
+          else if (res.status >= 500) setErrorMsg(fr.errorServer);
+          else setErrorMsg(fr.errorNetwork);
+          return;
+        }
+
+        const data = await res.json();
+        // Store tokens securely – never log them
+        await SecureStore.setItemAsync('accessToken', data.accessToken ?? '');
+        await SecureStore.setItemAsync('refreshToken', data.refreshToken ?? '');
+        await SecureStore.setItemAsync('userName', data.user?.name ?? '');
+
+        router.replace('/home-placeholder' as Href);
+      } catch {
+        // No sensitive data in logs
+        setErrorMsg(fr.errorNetwork);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    authenticate();
+  }, [response]);
+
+  const handleGooglePress = () => {
+    setErrorMsg(null);
+    promptAsync();
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Logo */}
+      <Image
+        // TODO: replace with actual logo when available
+        source={require('../../assets/logo.png')}
+        style={styles.logo}
+        accessibilityIgnoresInvertColors
+      />
+
+      <Text style={styles.appName}>
+        Campus<Text style={styles.appNameAccent}>IA</Text>
+      </Text>
+      <Text style={styles.appTagline}>{fr.loginAppTagline}</Text>
+
+      <Text style={styles.title}>{fr.loginTitle}</Text>
+      <Text style={styles.desc}>{fr.loginDesc}</Text>
+
+      {errorMsg && <Text style={styles.error}>{errorMsg}</Text>}
+
+      {/* Google Sign‑In button */}
+      <Pressable
+        style={[styles.googleButton, (!request || loading) && styles.googleButtonDisabled]}
+        onPress={handleGooglePress}
+        disabled={!request || loading}
+        accessibilityRole="button"
+        accessibilityLabel={fr.googleButton}
+      >
+        {loading ? (
+          <ActivityIndicator color="#555" />
+        ) : (
+          <>
+            {/* Google "G" logo placeholder text – replace with actual SVG/PNG */}
+            <Text style={styles.googleLogo}>G</Text>
+            <Text style={styles.googleButtonText}>{fr.googleButton}</Text>
+          </>
+        )}
+      </Pressable>
+
+      {/* Legal links */}
+      <View style={styles.linksContainer}>
+        <Pressable accessibilityRole="link">
+          <Text style={styles.link}>{fr.termsLink}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="link">
+          <Text style={styles.link}>{fr.legalLink}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    backgroundColor: '#F5F6FA',
+  },
+  logo: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+    marginBottom: 12,
+  },
+  appName: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#001F3F',
+    letterSpacing: 0.5,
+  },
+  appNameAccent: {
+    color: '#F59E0B', // orange accent
+  },
+  appTagline: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginBottom: 32,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#001F3F',
+    textAlign: 'center',
+    marginBottom: 8,
+    lineHeight: 32,
+  },
+  desc: {
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 32,
+    lineHeight: 20,
+  },
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#F59E0B',
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    width: '100%',
+    gap: 10,
+  },
+  googleButtonDisabled: {
+    opacity: 0.6,
+  },
+  googleLogo: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#4285F4',
+  },
+  googleButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  linksContainer: {
+    flexDirection: 'row',
+    marginTop: 24,
+    gap: 24,
+  },
+  link: {
+    fontSize: 12,
+    color: '#6B7280',
+    textDecorationLine: 'underline',
+  },
+  error: {
+    color: '#DC2626',
+    fontSize: 13,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+});

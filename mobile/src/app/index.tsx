@@ -1,113 +1,165 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Image,
+  SafeAreaView,
+} from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { fr } from '../i18n/fr';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useBackendStatus } from '@/hooks/use-backend-status';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  const backend = useBackendStatus();
+export default function SplashScreen() {
+  const router = useRouter();
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.safe}>
+      {/* Vagues décoratives en arrière-plan */}
+      <View style={styles.topWaveOuter} pointerEvents="none" />
+      <View style={styles.topWaveInner} pointerEvents="none" />
+      <View style={styles.bottomWaveOuter} pointerEvents="none" />
+      <View style={styles.bottomWaveInner} pointerEvents="none" />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.container}>
+        {/* Top decorative corners handled by background; logo centred */}
+        <View style={styles.logoRow}>
+          {/* TODO: replace with actual graduation-cap logo asset */}
+          <Image
+            source={require('../../assets/logo.png')}
+            style={styles.logo}
+            accessibilityIgnoresInvertColors
+          />
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Backend API"
-            hint={
-              <ThemedText type="code">
-                {backend.loading
-                  ? 'Connecting...'
-                  : backend.error
-                  ? `Error (${backend.error})`
-                  : `${backend.message ?? 'OK'}`}
-              </ThemedText>
-            }
-          />
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <Text style={styles.appName}>
+          Campus<Text style={styles.appNameAccent}>IA</Text>
+        </Text>
+        <Text style={styles.tagline}>{fr.splashAppTagline}</Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Text style={styles.heading}>{fr.splashHeading}</Text>
+        <Text style={styles.body}>{fr.splashBody}</Text>
+      </View>
+
+      {/* Button pinned to bottom like the design */}
+      <View style={styles.footer}>
+        <Pressable
+          style={styles.button}
+          onPress={() => router.replace('/onboarding/1' as Href)}
+          accessibilityRole="button"
+          accessibilityLabel={fr.splashButton}
+        >
+          <Text style={styles.buttonText}>{fr.splashButton} →</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#EDF2F7', // light blue-grey background from screenshot
+    overflow: 'hidden',
+  },
+  topWaveOuter: {
+    position: 'absolute',
+    top: -140,
+    left: -120,
+    width: 340,
+    height: 300,
+    borderRadius: 160,
+    backgroundColor: '#163A5F',
+    transform: [{ rotate: '-15deg' }],
+  },
+  topWaveInner: {
+    position: 'absolute',
+    top: -170,
+    left: -140,
+    width: 300,
+    height: 270,
+    borderRadius: 150,
+    backgroundColor: '#0D2744',
+    transform: [{ rotate: '-10deg' }],
+  },
+  bottomWaveOuter: {
+    position: 'absolute',
+    bottom: -180,
+    left: -80,
+    right: -80,
+    height: 320,
+    borderTopLeftRadius: 240,
+    borderTopRightRadius: 180,
+    backgroundColor: '#D0DCE8',
+    transform: [{ rotate: '-4deg' }],
+  },
+  bottomWaveInner: {
+    position: 'absolute',
+    bottom: -210,
+    left: -40,
+    right: -120,
+    height: 290,
+    borderTopLeftRadius: 220,
+    borderTopRightRadius: 260,
+    backgroundColor: '#B8C9DC',
+    transform: [{ rotate: '5deg' }],
+  },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingHorizontal: 32,
   },
-  title: {
+  logoRow: {
+    marginBottom: 12,
+  },
+  logo: {
+    width: 72,
+    height: 72,
+    resizeMode: 'contain',
+  },
+  appName: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#001F3F',
+    letterSpacing: 0.3,
+  },
+  appNameAccent: {
+    color: '#F59E0B',
+  },
+  tagline: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 40,
+  },
+  heading: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#F59E0B',
     textAlign: 'center',
+    marginBottom: 16,
+    lineHeight: 30,
   },
-  code: {
-    textTransform: 'uppercase',
+  body: {
+    fontSize: 15,
+    color: '#374151',
+    textAlign: 'center',
+    lineHeight: 22,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  footer: {
+    paddingHorizontal: 24,
+    paddingBottom: 32,
+  },
+  button: {
+    backgroundColor: '#001F3F',
+    paddingVertical: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
 });
