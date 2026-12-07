@@ -69,13 +69,29 @@ jobs:
           mkdir -p ~/.android
           echo "${{ secrets.DEBUG_KEYSTORE_B64 }}" | base64 -d > ~/.android/debug.keystore
 
+      - name: Verify restored debug keystore
+        run: |
+          ls -la ~/.android/
+          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebug -storepass android | grep -E "Alias name|SHA1"
+
       - name: Generate Android project (Expo prebuild)
         working-directory: mobile
         run: npx expo prebuild --platform android --no-install
 
       - name: Configure release signing
         working-directory: mobile/android
-        run: sed -i 's/release {/release {\n            signingConfig signingConfigs.debug/' app/build.gradle
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "app/build.gradle";
+            let g = fs.readFileSync(p, "utf8");
+            g = g.replace(
+              /signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\}\s*\}/,
+              `signingConfigs {\n        debug {\n            storeFile file("/home/runner/.android/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebug"\n            keyPassword "android"\n        }\n    }`
+            );
+            g = g.replace(/release\s*\{/, "release {\n            signingConfig signingConfigs.debug");
+            fs.writeFileSync(p, g);
+          '
 
       - name: Build release APK
         working-directory: mobile/android
@@ -83,6 +99,12 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
           EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID }}
         run: ./gradlew assembleRelease
+
+      - name: Verify APK signature
+        working-directory: mobile/android
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
