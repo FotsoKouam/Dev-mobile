@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { Ionicons, type IconName } from '../../components/ui/icon';
 import { useT } from '../../i18n';
+import { useOfflineSync } from '../../offline/use-offline-sync';
 import { palette } from '../../theme/campus';
 
 const icon =
@@ -14,6 +15,8 @@ const icon =
 /** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Profil (paramètres). */
 export default function AppTabsLayout() {
   const t = useT();
+  // Synchronisation hors ligne : au démarrage et au retour du réseau.
+  useOfflineSync();
   return (
     <Tabs
       screenOptions={{

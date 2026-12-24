@@ -61,7 +61,6 @@ export const en: typeof fr = {
   chatInputPlaceholder: 'Ask your question…',
   chatSend: 'Send question',
   chatOfflineBanner: 'Offline — synced content available',
-  chatDismissBanner: 'Hide banner',
   chatPending: 'Waiting for connection…',
   chatSending: 'The assistant is writing its answer…',
   chatFailed: 'Not sent',

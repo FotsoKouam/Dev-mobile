@@ -6,9 +6,12 @@ const KEYS = {
   refreshToken: 'refreshToken',
   userName: 'userName',
   userEmail: 'userEmail',
+  // Identifiant serveur de l'utilisateur : sert à séparer le cache hors ligne par utilisateur.
+  userId: 'userId',
 } as const;
 
 export interface SessionUser {
+  id: string;
   name: string;
   email: string;
 }
@@ -19,17 +22,18 @@ export async function getAccessToken(): Promise<string | null> {
 }
 
 export async function getSessionUser(): Promise<SessionUser> {
-  const [name, email] = await Promise.all([
+  const [id, name, email] = await Promise.all([
+    SecureStore.getItemAsync(KEYS.userId),
     SecureStore.getItemAsync(KEYS.userName),
     SecureStore.getItemAsync(KEYS.userEmail),
   ]);
-  return { name: name ?? '', email: email ?? '' };
+  return { id: id ?? '', name: name ?? '', email: email ?? '' };
 }
 
 interface LoginPayload {
   accessToken?: string;
   refreshToken?: string;
-  user?: { firstName?: string | null; lastName?: string | null; email?: string | null };
+  user?: { id?: string | null; firstName?: string | null; lastName?: string | null; email?: string | null };
 }
 
 /** Enregistre la session renvoyée par POST /api/auth/google. */
@@ -40,6 +44,7 @@ export async function saveSession(data: LoginPayload): Promise<void> {
     SecureStore.setItemAsync(KEYS.refreshToken, data.refreshToken ?? ''),
     SecureStore.setItemAsync(KEYS.userName, name),
     SecureStore.setItemAsync(KEYS.userEmail, data.user?.email ?? ''),
+    SecureStore.setItemAsync(KEYS.userId, data.user?.id ?? ''),
   ]);
 }
 

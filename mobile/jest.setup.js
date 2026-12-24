@@ -18,6 +18,9 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// SQLite réel (sql.js) à la place du module natif.
+jest.mock('expo-sqlite', () => require('./jest/expo-sqlite-mock'));
+
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
 // Routeur simulé : les tests vérifient les navigations via `require('expo-router').router`.
@@ -41,7 +44,10 @@ jest.mock('expo-router', () => {
   };
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await require('./src/offline/db').__closeAllForTests();
+  require('expo-sqlite').__reset();
+  require('./src/offline/sync').resetOfflineEngine();
   jest.clearAllMocks();
   require('expo-secure-store').__reset();
   require('./src/i18n').__resetLanguageForTests();

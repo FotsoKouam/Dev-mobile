@@ -12,6 +12,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { useT } from '../i18n';
+import { markOnboardingSeen } from '../services/onboarding';
 import { saveSession } from '../services/session';
 
 // Required for OAuth redirect flow to close the browser session automatically
@@ -68,6 +69,8 @@ export default function LoginScreen() {
         const data = await res.json();
         // Jetons stockés dans expo-secure-store – jamais journalisés
         await saveSession(data);
+        // Utilisateur déjà connecté une fois : pas d'onboarding après une future déconnexion.
+        await markOnboardingSeen();
 
         router.replace('/loading' as Href);
       } catch {

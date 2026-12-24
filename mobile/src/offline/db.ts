@@ -1,0 +1,132 @@
+import * as SQLite from 'expo-sqlite';
+import { getSessionUser } from '../services/session';
+
+/**
+ * Base SQLite locale, une par utilisateur (fichier distinct) : aucune donnée d'un compte
+ * n'est lisible depuis un autre compte, et la déconnexion supprime simplement le fichier.
+ *
+ * Contenu : conversations, messages, références (document, espace, page, extrait limité)
+ * et file d'attente des questions. Jamais de jeton (il reste dans expo-secure-store),
+ * jamais de vecteur.
+ */
+
+export type Db = SQLite.SQLiteDatabase;
+
+const SCHEMA_VERSION = 1;
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS conversations (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  opened_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id TEXT PRIMARY KEY NOT NULL,
+  conversation_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  position INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages (conversation_id, position);
+CREATE TABLE IF NOT EXISTS message_refs (
+  message_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  ref_id TEXT NOT NULL,
+  document_name TEXT NOT NULL,
+  location TEXT,
+  page INTEGER,
+  excerpt TEXT,
+  PRIMARY KEY (message_id, position)
+);
+CREATE TABLE IF NOT EXISTS outbox (
+  local_id TEXT PRIMARY KEY NOT NULL,
+  seq INTEGER NOT NULL,
+  conversation_key TEXT NOT NULL,
+  question TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS local_conversations (
+  local_key TEXT PRIMARY KEY NOT NULL,
+  server_id TEXT NOT NULL
+);
+`;
+
+/** Empreinte courte et stable (FNV-1a 64 bits) : le nom du fichier ne révèle ni l'id ni l'email. */
+export function userKeyOf(identity: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < identity.length; i += 1) {
+    const c = identity.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+export function dbNameFor(userKey: string): string {
+  return `campusia-cache-${userKey}.db`;
+}
+
+/** Clé de l'utilisateur connecté (id serveur, à défaut l'email des sessions plus anciennes). */
+export async function currentUserKey(): Promise<string | null> {
+  const user = await getSessionUser();
+  const identity = user.id || user.email;
+  return identity ? userKeyOf(identity) : null;
+}
+
+const handles = new Map<string, Promise<Db>>();
+
+async function openAndMigrate(userKey: string): Promise<Db> {
+  const db = await SQLite.openDatabaseAsync(dbNameFor(userKey));
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  if ((row?.user_version ?? 0) < SCHEMA_VERSION) {
+    await db.execAsync(SCHEMA);
+    await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+  }
+  return db;
+}
+
+export function openUserDb(userKey: string): Promise<Db> {
+  let handle = handles.get(userKey);
+  if (!handle) {
+    handle = openAndMigrate(userKey);
+    handles.set(userKey, handle);
+    handle.catch(() => handles.delete(userKey));
+  }
+  return handle;
+}
+
+/** Base de l'utilisateur connecté, ou null sans session. */
+export async function currentDb(): Promise<{ db: Db; userKey: string } | null> {
+  const userKey = await currentUserKey();
+  if (!userKey) return null;
+  return { db: await openUserDb(userKey), userKey };
+}
+
+/** Supprime toute la base locale d'un utilisateur (déconnexion). */
+export async function deleteUserDb(userKey: string): Promise<void> {
+  const handle = handles.get(userKey);
+  handles.delete(userKey);
+  if (handle) {
+    try {
+      await (await handle).closeAsync();
+    } catch {
+      // Base déjà fermée.
+    }
+  }
+  try {
+    await SQLite.deleteDatabaseAsync(dbNameFor(userKey));
+  } catch {
+    // Aucun fichier à supprimer.
+  }
+}
+
+/** Tests : ferme les connexions comme à l'arrêt de l'application (les fichiers restent). */
+export async function __closeAllForTests(): Promise<void> {
+  const all = [...handles.values()];
+  handles.clear();
+  await Promise.all(all.map(async (h) => (await h).closeAsync().catch(() => undefined)));
+}
