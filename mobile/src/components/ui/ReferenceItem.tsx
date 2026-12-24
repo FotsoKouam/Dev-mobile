@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useT, type Strings } from '../../i18n';
-import { palette, radius } from '../../theme/campus';
+import { radius } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import type { Reference } from '../../types/chat';
 import { Ionicons } from './icon';
 
@@ -14,12 +15,14 @@ export function referenceMeta(ref: Reference, t: Strings): string {
 
 /** Passage cité : document, chapitre/page et, si demandé, extrait. */
 export function ReferenceItem({ reference, showExcerpt }: { reference: Reference; showExcerpt?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   const meta = referenceMeta(reference, t);
   return (
     <View style={styles.row}>
       <View style={styles.thumb}>
-        <Ionicons name="document-text-outline" size={20} color={palette.accentText} />
+        <Ionicons name="document-text-outline" size={20} color={colors.accentText} />
       </View>
       <View style={styles.texts}>
         <Text style={styles.name} numberOfLines={1}>
@@ -38,24 +41,24 @@ export function ReferenceItem({ reference, showExcerpt }: { reference: Reference
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', gap: 10, paddingVertical: 8 },
   thumb: {
     width: 34,
     height: 40,
     borderRadius: 6,
-    backgroundColor: palette.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   texts: { flex: 1, gap: 2 },
-  name: { fontSize: 14, fontWeight: '700', color: palette.text },
-  meta: { fontSize: 12, color: palette.textMuted },
+  name: { fontSize: 14, fontWeight: '700', color: c.text },
+  meta: { fontSize: 12, color: c.textMuted },
   excerpt: {
     marginTop: 6,
-    backgroundColor: palette.accentSoft,
+    backgroundColor: c.accentSoft,
     borderRadius: radius.sm,
     padding: 8,
   },
-  excerptText: { fontSize: 12, color: palette.warningText, lineHeight: 17 },
-});
+  excerptText: { fontSize: 12, color: c.warningText, lineHeight: 17 },
+}));

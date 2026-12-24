@@ -82,16 +82,25 @@ export const fr = {
   lastWeekSection: 'Semaine dernière',
   olderSection: 'Plus ancien',
   folderCount: (n: number) => `${n} conversation${n > 1 ? 's' : ''}`,
-  seeMoreFolders: 'Voir plus de dossiers',
   conversationsEmpty: 'Aucune conversation pour le moment.',
   conversationsNoResult: 'Aucune conversation ne correspond à la recherche.',
+  conversationMenu: (title: string) => `Options de la conversation « ${title} »`,
+  moveToFolderTitle: 'Déplacer vers un dossier',
+  noFolder: 'Sans dossier',
+  moveOffline: 'Connexion requise pour déplacer une conversation.',
+
+  // ── Dossier ──────────────────────────────────────────────────────────────
+  folderNewConversation: 'Nouvelle conversation dans ce dossier',
+  folderEmpty: 'Aucune conversation dans ce dossier.',
+  folderNotFound: 'Dossier introuvable.',
+  folderCreateOffline: 'Connexion requise pour créer un dossier.',
 
   // ── Créer un dossier ─────────────────────────────────────────────────────
   folderNameLabel: 'Nom du dossier',
   folderNamePlaceholder: 'Ex. Révisions Bac S 2025',
   folderDescriptionLabel: 'Description (optionnel)',
   folderDescriptionPlaceholder: 'Ex. Fiches de synthèse et annales corrigées',
-  folderColorLabel: "Couleur de l'espace",
+  folderColorLabel: 'Couleur du dossier',
   folderNameRequired: 'Le nom du dossier est obligatoire.',
   folderPreviewName: 'Nouveau dossier',
   folderColorA11y: (name: string) => `Couleur ${name}`,
@@ -111,23 +120,14 @@ export const fr = {
 
   // ── Paramètres ───────────────────────────────────────────────────────────
   settingsTitle: 'Paramètres',
-  settingsNotifications: 'Notifications',
   settingsAppearance: 'Apparence',
-  settingsAppearanceValue: 'Système',
+  settingsAppearanceChoose: "Choisir l'apparence",
+  appearanceNames: { light: 'Clair', dark: 'Sombre', system: 'Système' },
   settingsLanguage: 'Langue',
   settingsLanguageChoose: 'Choisir la langue',
   languageNames: { fr: 'Français', en: 'English' },
-  settingsStorage: 'Stockage',
   settingsHelp: 'Aide & support',
   logout: 'Déconnexion',
-
-  // ── Notifications ────────────────────────────────────────────────────────
-  notificationsTitle: 'Notifications',
-  notifNewAnswers: 'Nouvelles réponses',
-  notifNewDocuments: 'Documents ajoutés',
-  notifReminders: 'Rappels de révision',
-  notifStudentLife: 'Vie étudiante',
-  notifAdmin: 'Administratif',
 
   // ── Aide ─────────────────────────────────────────────────────────────────
   helpTitle: 'Aide',

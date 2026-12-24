@@ -1,17 +1,17 @@
-// Données simulées — les dossiers n'existent pas encore côté backend.
-import { palette } from '../theme/campus';
+// Données d'exemple pour les tests d'affichage (les écrans utilisent l'API et le cache local).
+import { FOLDER_COLORS } from '../theme/campus';
 import type { ConversationSummary, Folder } from '../types/chat';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
 
 export const mockFolders: Folder[] = [
-  { id: 'f-math', name: 'Math', color: palette.navy, conversationCount: 4 },
+  { id: 'f-math', name: 'Math', color: FOLDER_COLORS.navy.hex, conversationCount: 4 },
   {
     id: 'f-bac',
     name: 'Révisions Bac S 2025',
     description: 'Fiches de synthèse et annales corrigées',
-    color: palette.accent,
+    color: FOLDER_COLORS.orange.hex,
     conversationCount: 3,
   },
 ];

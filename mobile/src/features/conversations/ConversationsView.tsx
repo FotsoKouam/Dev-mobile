@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui/Buttons';
 import { ConversationRow } from '../../components/ui/ConversationRow';
@@ -8,9 +8,10 @@ import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { SearchField } from '../../components/ui/SearchField';
 import { useT } from '../../i18n';
-import { palette } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import type { ConversationSummary, Folder } from '../../types/chat';
 import { groupConversations } from './group';
+import { MoveConversationSheet } from './MoveConversationSheet';
 
 export interface ConversationsViewProps {
   conversations: ConversationSummary[];
@@ -18,10 +19,14 @@ export interface ConversationsViewProps {
   online: boolean;
   loading?: boolean;
   errorMessage?: string | null;
+  /** Erreur d'une action (déplacement…), affichée au-dessus de la liste. */
+  actionError?: string | null;
   onBack?: () => void;
   onOpenConversation: (id: string) => void;
   onNewConversation: () => void;
   onCreateFolder: () => void;
+  onOpenFolder?: (id: string) => void;
+  onMoveConversation?: (conversationId: string, folderId: string | null) => void;
 }
 
 export function ConversationsView({
@@ -30,13 +35,19 @@ export function ConversationsView({
   online,
   loading,
   errorMessage,
+  actionError,
   onBack,
   onOpenConversation,
   onNewConversation,
   onCreateFolder,
+  onOpenFolder,
+  onMoveConversation,
 }: ConversationsViewProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   const [query, setQuery] = useState('');
+  const [menuFor, setMenuFor] = useState<ConversationSummary | null>(null);
   const folderById = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('fr');
@@ -56,10 +67,13 @@ export function ConversationsView({
             conversation={c}
             folder={c.folderId ? folderById.get(c.folderId) : undefined}
             onPress={() => onOpenConversation(c.id)}
+            onMenuPress={onMoveConversation ? () => setMenuFor(c) : undefined}
           />
         ))}
       </View>
     );
+
+  const error = actionError ?? errorMessage;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -77,16 +91,16 @@ export function ConversationsView({
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.folders}>
               {folders.map((f) => (
-                <FolderCard key={f.id} folder={f} />
+                <FolderCard key={f.id} folder={f} onPress={onOpenFolder ? () => onOpenFolder(f.id) : undefined} />
               ))}
             </ScrollView>
           </View>
         ) : null}
 
-        {loading ? <ActivityIndicator color={palette.navy} style={styles.loader} /> : null}
-        {errorMessage ? (
+        {loading ? <ActivityIndicator color={colors.brand} style={styles.loader} /> : null}
+        {error ? (
           <Text style={styles.error} accessibilityRole="alert">
-            {errorMessage}
+            {error}
           </Text>
         ) : null}
 
@@ -98,17 +112,25 @@ export function ConversationsView({
           <Text style={styles.empty}>{query.trim() ? t.conversationsNoResult : t.conversationsEmpty}</Text>
         ) : null}
       </ScrollView>
+      {onMoveConversation ? (
+        <MoveConversationSheet
+          conversation={menuFor}
+          folders={folders}
+          onMove={onMoveConversation}
+          onClose={() => setMenuFor(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: palette.background },
+const useStyles = makeStyles((c) => ({
+  safe: { flex: 1, backgroundColor: c.background },
   content: { padding: 14, gap: 10, paddingBottom: 32 },
   section: { gap: 8, marginTop: 6 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: palette.textMuted },
+  sectionTitle: { fontSize: 12, fontWeight: '700', color: c.textMuted },
   folders: { gap: 8 },
   loader: { marginTop: 12 },
-  error: { fontSize: 13, color: palette.danger, textAlign: 'center', marginTop: 8 },
-  empty: { fontSize: 13, color: palette.textMuted, textAlign: 'center', marginTop: 16 },
-});
+  error: { fontSize: 13, color: c.danger, textAlign: 'center', marginTop: 8 },
+  empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 16 },
+}));

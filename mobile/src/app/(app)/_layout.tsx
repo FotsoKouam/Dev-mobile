@@ -4,7 +4,7 @@ import type { ColorValue } from 'react-native';
 import { Ionicons, type IconName } from '../../components/ui/icon';
 import { useT } from '../../i18n';
 import { useOfflineSync } from '../../offline/use-offline-sync';
-import { palette } from '../../theme/campus';
+import { useTheme } from '../../theme/theme';
 
 const icon =
   (name: IconName) =>
@@ -15,15 +15,17 @@ const icon =
 /** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Profil (paramètres). */
 export default function AppTabsLayout() {
   const t = useT();
+  const { colors } = useTheme();
   // Synchronisation hors ligne : au démarrage et au retour du réseau.
   useOfflineSync();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: palette.accentText,
-        tabBarInactiveTintColor: palette.textMuted,
-        tabBarStyle: { borderTopColor: palette.accentSoft, backgroundColor: palette.surface },
+        tabBarActiveTintColor: colors.accentText,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { borderTopColor: colors.accentSoft, backgroundColor: colors.surface },
+        sceneStyle: { backgroundColor: colors.background },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >

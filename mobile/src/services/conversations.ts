@@ -35,6 +35,8 @@ interface ConversationDto {
   id: string;
   title: string;
   status: string;
+  /** Absent sur un serveur antérieur aux dossiers. */
+  folderId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -97,27 +99,39 @@ export function toChatMessage(dto: MessageDto): ChatMessage {
 }
 
 function toSummary(dto: ConversationDto): ConversationSummary {
-  return { id: dto.id, title: dto.title, updatedAt: dto.updatedAt };
+  const summary: ConversationSummary = { id: dto.id, title: dto.title, updatedAt: dto.updatedAt };
+  if (dto.folderId) summary.folderId = dto.folderId;
+  return summary;
 }
 
 // ── Appels ────────────────────────────────────────────────────────────────────
 
-/** POST /api/conversations → 201 */
-export async function createConversation(title?: string): Promise<ConversationSummary> {
-  const dto = await apiRequest<ConversationDto>('/api/conversations', {
-    method: 'POST',
-    body: title ? { title } : {},
-  });
+/** POST /api/conversations { title?, folderId? } → 201 (404 si le dossier n'est pas à l'utilisateur) */
+export async function createConversation(title?: string, folderId?: string): Promise<ConversationSummary> {
+  const body: { title?: string; folderId?: string } = {};
+  if (title) body.title = title;
+  if (folderId) body.folderId = folderId;
+  const dto = await apiRequest<ConversationDto>('/api/conversations', { method: 'POST', body });
   return toSummary(dto);
 }
 
-/** GET /api/conversations?page=&limit= → 200 */
+/** GET /api/conversations?page=&limit=[&folderId=] → 200 (404 si le dossier n'est pas à l'utilisateur) */
 export async function listConversations(
   page = 1,
   limit = 20,
+  folderId?: string,
 ): Promise<{ items: ConversationSummary[]; total: number }> {
-  const dto = await apiRequest<ConversationListDto>('/api/conversations', { query: { page, limit } });
+  const dto = await apiRequest<ConversationListDto>('/api/conversations', { query: { page, limit, folderId } });
   return { items: dto.data.map(toSummary), total: dto.meta.total };
+}
+
+/** PATCH /api/conversations/:id { folderId } → 200 ; null = « Sans dossier ». */
+export async function moveConversation(id: string, folderId: string | null): Promise<ConversationSummary> {
+  const dto = await apiRequest<ConversationDto>(`/api/conversations/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { folderId },
+  });
+  return toSummary(dto);
 }
 
 /** GET /api/conversations/:id → 200 (404 si introuvable) */

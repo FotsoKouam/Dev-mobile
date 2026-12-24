@@ -15,6 +15,14 @@ export class ConversationListItemDto {
   @ApiProperty({ enum: ConversationStatus, example: ConversationStatus.ACTIVE })
   status: ConversationStatus;
 
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174002',
+    nullable: true,
+    type: String,
+    description: 'Dossier de rangement, null si la conversation est sans dossier',
+  })
+  folderId: string | null;
+
   @ApiProperty({ example: '2026-11-30T03:00:00.000Z' })
   createdAt: Date;
 

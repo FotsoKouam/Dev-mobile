@@ -18,6 +18,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -64,7 +65,11 @@ export class ConversationsController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Lister les conversations de l utilisateur connecté' })
+  @ApiOperation({
+    summary: 'Lister les conversations de l utilisateur connecté (filtre facultatif folderId)',
+  })
+  @ApiQuery({ name: 'folderId', required: false, description: 'Ne renvoyer que les conversations de ce dossier' })
+  @ApiNotFoundResponse({ description: 'Dossier introuvable ou n appartenant pas à l utilisateur' })
   @ApiOkResponse({
     description: 'Liste paginée des conversations',
     type: ConversationListResponseDto,
@@ -76,11 +81,13 @@ export class ConversationsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
+    @Query('folderId', new ParseUUIDPipe({ optional: true })) folderId?: string,
   ): Promise<ConversationListResponseDto> {
     return this.conversationsService.listConversations(
       { id: user.id, isPlatformAdmin: user.isPlatformAdmin },
       page,
       limit,
+      folderId,
     );
   }
 
@@ -144,7 +151,7 @@ export class ConversationsController {
 
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Modifier le titre ou le statut (archivage) d une conversation' })
+  @ApiOperation({ summary: 'Modifier le titre, le statut (archivage) ou le dossier d une conversation' })
   @ApiOkResponse({
     description: 'Conversation mise à jour',
     type: ConversationListItemDto,

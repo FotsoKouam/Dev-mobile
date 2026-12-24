@@ -119,8 +119,20 @@ describe('ConversationsController', () => {
         { id: mockStudentUser.id, isPlatformAdmin: false },
         2,
         10,
+        undefined,
       );
       expect(res.data).toEqual([]);
+    });
+
+    it('transmet le filtre folderId au service', async () => {
+      await controller.listConversations(mockStudentUser, 1, 50, 'folder-1');
+
+      expect(conversationsServiceMock.listConversations).toHaveBeenCalledWith(
+        { id: mockStudentUser.id, isPlatformAdmin: false },
+        1,
+        50,
+        'folder-1',
+      );
     });
 
     it('rejette avec 403 ForbiddenException pour un administrateur', async () => {

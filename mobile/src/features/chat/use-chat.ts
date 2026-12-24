@@ -8,6 +8,7 @@ import {
   listOutbox,
   newLocalConversationKey,
   serverIdForLocalKey,
+  setLocalConversationFolder,
   setOutboxStatus,
   type OutboxItem,
 } from '../../offline/outbox';
@@ -47,13 +48,14 @@ function toLocalMessage(item: OutboxItem, sendingId?: string): ChatMessage {
 }
 
 /**
- * Chat d'une conversation (ou d'une nouvelle conversation si `initialId` est absent).
+ * Chat d'une conversation (ou d'une nouvelle conversation si `initialId` est absent ;
+ * avec `folderId`, la nouvelle conversation est rangée dans ce dossier à sa création).
  * L'historique vient du cache local (disponible hors ligne) et est rafraîchi en ligne.
  * Chaque question passe par la file d'attente persistante : hors ligne elle reste
  * « En attente de connexion », y compris après un redémarrage, et part au retour du réseau.
  * Aucune question n'est journalisée.
  */
-export function useChat(initialId?: string): UseChatResult {
+export function useChat(initialId?: string, folderId?: string): UseChatResult {
   const online = useIsOnline();
   const onSessionExpired = useSessionExpired();
   const offlineVersion = useSyncExternalStore(subscribeOffline, getOfflineVersion, getOfflineVersion);
@@ -128,12 +130,13 @@ export function useChat(initialId?: string): UseChatResult {
         if (!ctx || !key) return;
         clearConversationError(conversationId, localKey);
         setLoadError(null);
+        if (!conversationId && localKey && folderId) await setLocalConversationFolder(ctx.db, localKey, folderId);
         await enqueue(ctx.db, key, question);
         notifyOfflineChange();
         if (online) await flushOutbox();
       })();
     },
-    [conversationId, localKey, online],
+    [conversationId, localKey, folderId, online],
   );
 
   const retry = useCallback(

@@ -11,6 +11,7 @@ import {
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from '../users/user.entity.js';
+import { Folder } from '../folders/folder.entity.js';
 import { ConversationStatus } from './conversation.enums.js';
 import { Message } from './message.entity.js';
 
@@ -29,6 +30,14 @@ export class Conversation {
 
   @Column({ type: 'varchar', length: 120 })
   title: string;
+
+  /** Dossier de rangement (facultatif) ; repasse à null si le dossier est supprimé. */
+  @Column({ name: 'folder_id', type: 'uuid', nullable: true })
+  folderId: string | null;
+
+  @ManyToOne(() => Folder, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'folder_id' })
+  folder: Relation<Folder> | null;
 
   @Column({
     type: 'varchar',

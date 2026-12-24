@@ -1,17 +1,19 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { palette, radius } from '../../theme/campus';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { radius } from '../../theme/campus';
+import { makeStyles } from '../../theme/theme';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useStyles();
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: {
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     overflow: 'hidden',
   },
-});
+}));

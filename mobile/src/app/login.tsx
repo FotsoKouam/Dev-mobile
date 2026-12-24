@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   Image,
   ActivityIndicator,
 } from 'react-native';
@@ -12,6 +11,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { useT } from '../i18n';
+import { makeStyles, useTheme } from '../theme/theme';
 import { markOnboardingSeen } from '../services/onboarding';
 import { saveSession } from '../services/session';
 
@@ -19,6 +19,8 @@ import { saveSession } from '../services/session';
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
@@ -118,7 +120,7 @@ export default function LoginScreen() {
         accessibilityLabel={t.googleButton}
       >
         {loading ? (
-          <ActivityIndicator color="#555" />
+          <ActivityIndicator color={colors.textMuted} />
         ) : (
           <>
             {/* Google "G" logo placeholder text – replace with actual SVG/PNG */}
@@ -141,13 +143,13 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
-    backgroundColor: '#F5F6FA',
+    backgroundColor: c.background,
   },
   logo: {
     width: 64,
@@ -158,28 +160,28 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#001F3F',
+    color: c.brand,
     letterSpacing: 0.5,
   },
   appNameAccent: {
-    color: '#F59E0B', // orange accent
+    color: c.accent,
   },
   appTagline: {
     fontSize: 13,
-    color: '#6B7280',
+    color: c.textMuted,
     marginBottom: 32,
   },
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#001F3F',
+    color: c.brand,
     textAlign: 'center',
     marginBottom: 8,
     lineHeight: 32,
   },
   desc: {
     fontSize: 14,
-    color: '#6B7280',
+    color: c.textMuted,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 20,
@@ -188,8 +190,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F59E0B',
+    backgroundColor: c.surface,
+    borderColor: c.accent,
     borderWidth: 1.5,
     borderRadius: 8,
     paddingVertical: 12,
@@ -203,12 +205,12 @@ const styles = StyleSheet.create({
   googleLogo: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#4285F4',
+    color: '#4285F4', // couleur du logo Google, identique dans les deux thèmes
   },
   googleButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#374151',
+    color: c.textBody,
   },
   linksContainer: {
     flexDirection: 'row',
@@ -217,13 +219,13 @@ const styles = StyleSheet.create({
   },
   link: {
     fontSize: 12,
-    color: '#6B7280',
+    color: c.textMuted,
     textDecorationLine: 'underline',
   },
   error: {
-    color: '#DC2626',
+    color: c.danger,
     fontSize: 13,
     marginBottom: 12,
     textAlign: 'center',
   },
-});
+}));

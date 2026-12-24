@@ -3,45 +3,22 @@ import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
-import { CreateFolderScreen } from '../../features/conversations/CreateFolderScreen';
 import { LoadingScreen } from '../../features/loading/LoadingScreen';
 import { HelpScreen } from '../../features/profile/HelpScreen';
-import { NotificationsScreen } from '../../features/profile/NotificationsScreen';
 import { SettingsScreen } from '../../features/profile/SettingsScreen';
 import { fr } from '../../i18n/fr';
-import { resetFolders, useFolders } from '../../mocks/folders-store';
 import { en } from '../../i18n/en';
-import { renderHook } from '@testing-library/react-native';
-
-describe('Créer un dossier', () => {
-  afterEach(() => resetFolders());
-
-  it('refuse un nom vide', async () => {
-    await render(<CreateFolderScreen />);
-    await fireEvent.press(screen.getByTestId('folder-create'));
-    expect(screen.getByText(fr.folderNameRequired)).toBeTruthy();
-    expect(router.back).not.toHaveBeenCalled();
-  });
-
-  it('crée le dossier (mock) avec la couleur choisie puis revient', async () => {
-    await render(<CreateFolderScreen />);
-    await fireEvent.changeText(screen.getByTestId('folder-name'), 'Révisions Bac S 2025');
-    await fireEvent.press(screen.getByLabelText(fr.folderColorA11y(fr.folderColorNames.green)));
-    await fireEvent.press(screen.getByTestId('folder-create'));
-    expect(router.back).toHaveBeenCalled();
-    const { result } = await renderHook(() => useFolders());
-    expect(result.current.map((f) => f.name)).toContain('Révisions Bac S 2025');
-  });
-});
 
 describe('Paramètres', () => {
-  it('affiche les rubriques (sans « Compte ») et déconnecte', async () => {
+  it('affiche les rubriques (sans « Compte », « Notifications » ni « Stockage ») et déconnecte', async () => {
     await SecureStore.setItemAsync('accessToken', 'x');
     await render(<SettingsScreen />);
-    for (const label of [fr.settingsNotifications, fr.settingsAppearance, fr.settingsLanguage, fr.settingsStorage, fr.settingsHelp]) {
+    for (const label of [fr.settingsAppearance, fr.settingsLanguage, fr.settingsHelp]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    expect(screen.queryByText('Compte')).toBeNull();
+    for (const removed of ['Compte', 'Notifications', 'Stockage']) {
+      expect(screen.queryByText(removed)).toBeNull();
+    }
     await fireEvent.press(screen.getByTestId('logout'));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(await SecureStore.getItemAsync('accessToken')).toBeNull();
@@ -57,10 +34,11 @@ describe('Paramètres', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it('ouvre les notifications', async () => {
+  it('ouvre l’aide ; aucun lien vers les notifications', async () => {
     await render(<SettingsScreen />);
-    await fireEvent.press(screen.getByLabelText(fr.settingsNotifications));
-    expect(router.push).toHaveBeenCalledWith('/profile/notifications');
+    await fireEvent.press(screen.getByLabelText(fr.settingsHelp));
+    expect(router.push).toHaveBeenCalledWith('/profile/help');
+    expect(router.push).toHaveBeenCalledTimes(1);
   });
 
   it('passe l’application en anglais puis revient en français, et mémorise le choix', async () => {
@@ -83,16 +61,6 @@ describe('Paramètres', () => {
     await act(async () => again[0].onPress?.());
     expect(await screen.findByText(fr.settingsTitle)).toBeTruthy();
     expect(await SecureStore.getItemAsync('language')).toBe('fr');
-  });
-});
-
-describe('Notifications', () => {
-  it('bascule un interrupteur', async () => {
-    await render(<NotificationsScreen />);
-    const sw = screen.getByTestId('switch-reminders');
-    expect(sw.props.value).toBe(false);
-    await fireEvent(sw, 'valueChange', true);
-    expect(screen.getByTestId('switch-reminders').props.value).toBe(true);
   });
 });
 

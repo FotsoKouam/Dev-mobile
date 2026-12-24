@@ -11,6 +11,7 @@ describe('ConversationsService', () => {
   let messagesRepoMock: any;
   let assignmentsRepoMock: any;
   let searchServiceMock: any;
+  let foldersRepoMock: any;
 
   const mockStudentUser = {
     id: 'student-uuid-1',
@@ -75,11 +76,16 @@ describe('ConversationsService', () => {
       }),
     };
 
+    foldersRepoMock = {
+      findOne: vi.fn().mockResolvedValue(null),
+    };
+
     service = new ConversationsService(
       conversationsRepoMock,
       messagesRepoMock,
       assignmentsRepoMock,
       searchServiceMock,
+      foldersRepoMock,
     );
   });
 
@@ -408,6 +414,100 @@ describe('ConversationsService', () => {
       await expect(
         service.postMessage(mockStudentUser, 'conv-autre', { question: 'Hello ?' }),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+  describe('Dossiers de conversation', () => {
+    const ownFolder = { id: 'folder-own', userId: 'student-uuid-1', name: 'Maths' };
+    const baseConv = () => ({
+      id: 'conv-1',
+      userId: 'student-uuid-1',
+      title: 'Matrices',
+      status: ConversationStatus.ACTIVE,
+      folderId: null as string | null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    beforeEach(() => {
+      foldersRepoMock.findOne.mockImplementation(({ where }: any) =>
+        Promise.resolve(
+          where.id === ownFolder.id && where.userId === ownFolder.userId ? ownFolder : null,
+        ),
+      );
+    });
+
+    it('renvoie folderId (null par défaut) dans la liste', async () => {
+      conversationsRepoMock.findAndCount.mockResolvedValue([[baseConv()], 1]);
+      const res = await service.listConversations(mockStudentUser, 1, 20);
+      expect(res.data[0].folderId).toBeNull();
+    });
+
+    it('filtre la liste par dossier de l utilisateur', async () => {
+      conversationsRepoMock.findAndCount.mockResolvedValue([
+        [{ ...baseConv(), folderId: ownFolder.id }],
+        1,
+      ]);
+      const res = await service.listConversations(mockStudentUser, 1, 20, ownFolder.id);
+      expect(foldersRepoMock.findOne).toHaveBeenCalledWith({
+        where: { id: ownFolder.id, userId: mockStudentUser.id },
+      });
+      expect(conversationsRepoMock.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: mockStudentUser.id, folderId: ownFolder.id },
+        }),
+      );
+      expect(res.data[0].folderId).toBe(ownFolder.id);
+    });
+
+    it('filtre par le dossier d un autre utilisateur : 404 sans requête de liste', async () => {
+      await expect(
+        service.listConversations(mockStudentUser, 1, 20, 'folder-other-user'),
+      ).rejects.toThrow(NotFoundException);
+      expect(conversationsRepoMock.findAndCount).not.toHaveBeenCalled();
+    });
+
+    it('déplace une conversation dans un dossier de l utilisateur', async () => {
+      conversationsRepoMock.findOne.mockResolvedValue(baseConv());
+      const res = await service.updateConversation(mockStudentUser, 'conv-1', {
+        folderId: ownFolder.id,
+      });
+      expect(conversationsRepoMock.save).toHaveBeenCalledWith(
+        expect.objectContaining({ folderId: ownFolder.id }),
+      );
+      expect(res.folderId).toBe(ownFolder.id);
+    });
+
+    it('folderId null : la conversation repasse sans dossier', async () => {
+      conversationsRepoMock.findOne.mockResolvedValue({ ...baseConv(), folderId: ownFolder.id });
+      const res = await service.updateConversation(mockStudentUser, 'conv-1', { folderId: null });
+      expect(foldersRepoMock.findOne).not.toHaveBeenCalled();
+      expect(res.folderId).toBeNull();
+    });
+
+    it('déplacement vers le dossier d un autre utilisateur : 404, rien n est enregistré', async () => {
+      conversationsRepoMock.findOne.mockResolvedValue(baseConv());
+      await expect(
+        service.updateConversation(mockStudentUser, 'conv-1', { folderId: 'folder-other-user' }),
+      ).rejects.toThrow(NotFoundException);
+      expect(conversationsRepoMock.save).not.toHaveBeenCalled();
+    });
+
+    it('crée une conversation directement rangée dans un dossier', async () => {
+      const res = await service.createConversation(mockStudentUser, { folderId: ownFolder.id });
+      expect(res.folderId).toBe(ownFolder.id);
+    });
+
+    it('création dans le dossier d un autre utilisateur : 404', async () => {
+      await expect(
+        service.createConversation(mockStudentUser, { folderId: 'folder-other-user' }),
+      ).rejects.toThrow(NotFoundException);
+      expect(conversationsRepoMock.save).not.toHaveBeenCalled();
+    });
+
+    it('refuse (403) le déplacement pour platform_admin', async () => {
+      await expect(
+        service.updateConversation(mockAdminUser, 'conv-1', { folderId: ownFolder.id }),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 });

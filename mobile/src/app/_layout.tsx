@@ -3,17 +3,21 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { loadLanguage } from '../i18n';
+import { loadThemePreference, useTheme } from '../theme/theme';
 
 export default function RootLayout() {
-  // Langue choisie dans Paramètres (français par défaut).
+  const { scheme, colors } = useTheme();
+
+  // Langue (français par défaut) et apparence (Système par défaut) choisies dans Paramètres.
   useEffect(() => {
     void loadLanguage();
+    void loadThemePreference();
   }, []);
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         {/* Each route below inherits headerShown: false */}
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding/[step]" />

@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Conversation } from './conversation.entity.js';
 import { Message } from './message.entity.js';
+import { Folder } from '../folders/folder.entity.js';
 import { ConversationStatus, MessageRole } from './conversation.enums.js';
 import { SearchService } from '../search/search.service.js';
 import { Assignment } from '../assignments/assignment.entity.js';
@@ -45,6 +46,8 @@ export class ConversationsService {
     @InjectRepository(Assignment)
     private readonly assignmentsRepository: Repository<Assignment>,
     private readonly searchService: SearchService,
+    @InjectRepository(Folder)
+    private readonly foldersRepository: Repository<Folder>,
   ) {}
 
   /**
@@ -87,49 +90,45 @@ export class ConversationsService {
       title,
       status: ConversationStatus.ACTIVE,
     });
+    if (dto.folderId) {
+      await this.assertFolderOwned(user.id, dto.folderId);
+      conversation.folderId = dto.folderId;
+    }
 
     const saved = await this.conversationsRepository.save(conversation);
     this.logger.log(`Conversation créée : ${saved.id} pour l'utilisateur ${user.id}`);
 
-    return {
-      id: saved.id,
-      userId: saved.userId,
-      title: saved.title,
-      status: saved.status,
-      createdAt: saved.createdAt,
-      updatedAt: saved.updatedAt,
-    };
+    return this.toListItem(saved);
   }
 
   /**
    * Liste les conversations de l'utilisateur, paginées et triées par updated_at DESC.
+   * Avec `folderId`, seules celles de ce dossier (404 s'il n'appartient pas à l'utilisateur).
    */
   async listConversations(
     user: ConversationsUserContext,
     page = 1,
     limit = 20,
+    folderId?: string,
   ): Promise<ConversationListResponseDto> {
     await this.assertNotAdmin(user);
 
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(Math.max(1, Number(limit) || 20), 50);
 
+    if (folderId) {
+      await this.assertFolderOwned(user.id, folderId);
+    }
+
     const [items, total] = await this.conversationsRepository.findAndCount({
-      where: { userId: user.id },
+      where: folderId ? { userId: user.id, folderId } : { userId: user.id },
       order: { updatedAt: 'DESC' },
       skip: (safePage - 1) * safeLimit,
       take: safeLimit,
     });
 
     return {
-      data: items.map((conv) => ({
-        id: conv.id,
-        userId: conv.userId,
-        title: conv.title,
-        status: conv.status,
-        createdAt: conv.createdAt,
-        updatedAt: conv.updatedAt,
-      })),
+      data: items.map((conv) => this.toListItem(conv)),
       meta: {
         page: safePage,
         limit: safeLimit,
@@ -168,13 +167,16 @@ export class ConversationsService {
       take: safeLimit,
     });
 
+    const item = this.toListItem(conversation);
+
     return {
-      id: conversation.id,
-      userId: conversation.userId,
-      title: conversation.title,
-      status: conversation.status,
-      createdAt: conversation.createdAt,
-      updatedAt: conversation.updatedAt,
+      id: item.id,
+      userId: item.userId,
+      title: item.title,
+      status: item.status,
+      folderId: item.folderId,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
       messages: messages.map((m) => this.mapMessageToDto(m)),
       messagesMeta: {
         page: safePage,
@@ -185,7 +187,8 @@ export class ConversationsService {
   }
 
   /**
-   * Modifie le titre ou le statut d'une conversation (ex: archivage).
+   * Modifie le titre, le statut (ex: archivage) ou le dossier d'une conversation.
+   * `folderId: null` la remet « sans dossier » ; un dossier d'un autre utilisateur renvoie 404.
    */
   async updateConversation(
     user: ConversationsUserContext,
@@ -211,17 +214,17 @@ export class ConversationsService {
       conversation.status = dto.status;
     }
 
+    if (dto.folderId !== undefined) {
+      if (dto.folderId !== null) {
+        await this.assertFolderOwned(user.id, dto.folderId);
+      }
+      conversation.folderId = dto.folderId;
+    }
+
     const updated = await this.conversationsRepository.save(conversation);
     this.logger.log(`Conversation modifiée : ${updated.id} pour l'utilisateur ${user.id}`);
 
-    return {
-      id: updated.id,
-      userId: updated.userId,
-      title: updated.title,
-      status: updated.status,
-      createdAt: updated.createdAt,
-      updatedAt: updated.updatedAt,
-    };
+    return this.toListItem(updated);
   }
 
   /**
@@ -312,6 +315,28 @@ export class ConversationsService {
     return {
       userMessage: this.mapMessageToDto(savedUserMessage),
       assistantMessage: this.mapMessageToDto(savedAssistantMessage),
+    };
+  }
+
+  /** Le dossier doit appartenir à l'utilisateur ; sinon 404 (on ne révèle pas son existence). */
+  private async assertFolderOwned(userId: string, folderId: string): Promise<void> {
+    const folder = await this.foldersRepository.findOne({
+      where: { id: folderId, userId },
+    });
+    if (!folder) {
+      throw new NotFoundException('Dossier introuvable.');
+    }
+  }
+
+  private toListItem(conversation: Conversation): ConversationListItemDto {
+    return {
+      id: conversation.id,
+      userId: conversation.userId,
+      title: conversation.title,
+      status: conversation.status,
+      folderId: conversation.folderId ?? null,
+      createdAt: conversation.createdAt,
+      updatedAt: conversation.updatedAt,
     };
   }
 

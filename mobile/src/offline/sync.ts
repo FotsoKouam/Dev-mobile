@@ -1,15 +1,19 @@
 import { createConversation, getConversation, listConversations, postMessage } from '../services/conversations';
+import { listFolders } from '../services/folders';
 import { isUnauthorized, messageForError } from '../services/error-messages';
 import { ApiError } from '../services/http';
 import {
   appendMessages,
   forgetConversation,
+  incrementFolderCount,
   recentlyOpenedIds,
+  replaceFolders,
   saveConversationDetail,
   upsertConversations,
 } from './cache';
 import { currentDb, type Db } from './db';
 import {
+  folderForLocalKey,
   isLocalConversationKey,
   listOutbox,
   removeFromOutbox,
@@ -114,6 +118,21 @@ export async function syncConversationList(db: Db): Promise<boolean> {
   }
 }
 
+/** Rafraîchit la liste des dossiers. Retourne false si la session a expiré. */
+export async function syncFolders(db: Db): Promise<boolean> {
+  try {
+    await replaceFolders(db, await listFolders());
+    notifyOfflineChange();
+    return true;
+  } catch (e) {
+    if (isUnauthorized(e)) {
+      await expireSession();
+      return false;
+    }
+    throw e;
+  }
+}
+
 /** Rafraîchit l'historique d'une conversation. Retourne false si la session a expiré. */
 export async function syncConversation(db: Db, id: string): Promise<boolean> {
   try {
@@ -135,14 +154,19 @@ export async function syncConversation(db: Db, id: string): Promise<boolean> {
 }
 
 /**
- * Au démarrage et au retour du réseau : liste, historiques récemment ouverts, puis file d'attente.
- * Une erreur réseau ou serveur laisse le cache intact (il reste affiché).
+ * Au démarrage et au retour du réseau : liste, dossiers, historiques récemment ouverts,
+ * puis file d'attente. Une erreur réseau ou serveur laisse le cache intact (il reste affiché).
  */
 export async function syncNow(): Promise<void> {
   const ctx = await currentDb();
   if (!ctx) return;
   try {
     if (!(await syncConversationList(ctx.db))) return;
+    try {
+      if (!(await syncFolders(ctx.db))) return;
+    } catch {
+      // Dossiers indisponibles : les conversations restent synchronisées.
+    }
     for (const id of await recentlyOpenedIds(ctx.db, RECENT_HISTORIES)) {
       if (!(await syncConversation(ctx.db, id))) return;
     }
@@ -158,14 +182,23 @@ async function resolveConversationId(db: Db, item: OutboxItem): Promise<string> 
   if (!isLocalConversationKey(item.conversationKey)) return item.conversationKey;
   const known = await serverIdForLocalKey(db, item.conversationKey);
   if (known) return known;
+  const title = item.question.slice(0, TITLE_MAX);
+  const folderId = (await folderForLocalKey(db, item.conversationKey)) ?? undefined;
   let created;
   try {
-    created = await createConversation(item.question.slice(0, TITLE_MAX));
+    try {
+      created = folderId ? await createConversation(title, folderId) : await createConversation(title);
+    } catch (e) {
+      // Dossier supprimé entre-temps (404) : la conversation est créée sans dossier.
+      if (!(folderId && e instanceof ApiError && e.kind === 'notFound')) throw e;
+      created = await createConversation(title);
+    }
   } catch (e) {
     // 404 sur la création = route absente du serveur, pas une conversation perdue.
     throw e instanceof ApiError && e.kind === 'notFound' ? new ApiError('unavailable', 404) : e;
   }
   await upsertConversations(db, [created]);
+  if (created.folderId) await incrementFolderCount(db, created.folderId);
   await resolveLocalConversation(db, item.conversationKey, created.id);
   if (errors.has(item.conversationKey)) {
     errors.set(created.id, errors.get(item.conversationKey) ?? '');
