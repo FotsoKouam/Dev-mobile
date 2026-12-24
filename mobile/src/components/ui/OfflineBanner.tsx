@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette, TOUCH_MIN } from '../../theme/campus';
 import { Ionicons } from './icon';
 
@@ -9,15 +9,16 @@ interface Props {
 }
 
 export function OfflineBanner({ onDismiss }: Props) {
+  const t = useT();
   return (
     <View style={styles.banner} accessibilityRole="alert" testID="offline-banner">
       <Ionicons name="flash-outline" size={16} color={palette.warningText} />
-      <Text style={styles.text}>{fr.chatOfflineBanner}</Text>
+      <Text style={styles.text}>{t.chatOfflineBanner}</Text>
       {onDismiss ? (
         <Pressable
           onPress={onDismiss}
           accessibilityRole="button"
-          accessibilityLabel={fr.chatDismissBanner}
+          accessibilityLabel={t.chatDismissBanner}
           style={styles.close}
         >
           <Ionicons name="close" size={18} color={palette.warningText} />

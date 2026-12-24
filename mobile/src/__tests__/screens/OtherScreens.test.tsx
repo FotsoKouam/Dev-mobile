@@ -1,18 +1,16 @@
 import React from 'react';
 import { Alert } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { CreateFolderScreen } from '../../features/conversations/CreateFolderScreen';
-import { DocumentsScreen } from '../../features/documents/DocumentsScreen';
 import { LoadingScreen } from '../../features/loading/LoadingScreen';
 import { HelpScreen } from '../../features/profile/HelpScreen';
 import { NotificationsScreen } from '../../features/profile/NotificationsScreen';
-import { ProfileScreen } from '../../features/profile/ProfileScreen';
 import { SettingsScreen } from '../../features/profile/SettingsScreen';
 import { fr } from '../../i18n/fr';
 import { resetFolders, useFolders } from '../../mocks/folders-store';
-import { mockProfile } from '../../mocks/profile';
+import { en } from '../../i18n/en';
 import { renderHook } from '@testing-library/react-native';
 
 describe('Créer un dossier', () => {
@@ -36,28 +34,27 @@ describe('Créer un dossier', () => {
   });
 });
 
-describe('Documents', () => {
-  it('liste et filtre les documents', async () => {
-    await render(<DocumentsScreen />);
-    expect(screen.getByText('Cours_Maths_TS.pdf')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText(fr.documentsSearch), 'physique');
-    expect(screen.getByText('Physique_Chimie.pdf')).toBeTruthy();
-    expect(screen.queryByText('Cours_Maths_TS.pdf')).toBeNull();
-    await fireEvent.changeText(screen.getByLabelText(fr.documentsSearch), 'zzz');
-    expect(screen.getByText(fr.documentsEmpty)).toBeTruthy();
-  });
-});
-
 describe('Paramètres', () => {
-  it('affiche les rubriques et déconnecte', async () => {
+  it('affiche les rubriques (sans « Compte ») et déconnecte', async () => {
     await SecureStore.setItemAsync('accessToken', 'x');
     await render(<SettingsScreen />);
-    for (const label of [fr.settingsAccount, fr.settingsNotifications, fr.settingsAppearance, fr.settingsLanguage, fr.settingsStorage, fr.settingsHelp]) {
+    for (const label of [fr.settingsNotifications, fr.settingsAppearance, fr.settingsLanguage, fr.settingsStorage, fr.settingsHelp]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
+    expect(screen.queryByText('Compte')).toBeNull();
     await fireEvent.press(screen.getByTestId('logout'));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(await SecureStore.getItemAsync('accessToken')).toBeNull();
+  });
+
+  it('affiche le nom et l’email sans lien vers une page profil', async () => {
+    await SecureStore.setItemAsync('userName', 'Camille Martin');
+    await SecureStore.setItemAsync('userEmail', 'camille@example.test');
+    await render(<SettingsScreen />);
+    await fireEvent.press(await screen.findByText('Camille Martin'));
+    expect(screen.getByText('camille@example.test')).toBeTruthy();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('ouvre les notifications', async () => {
@@ -65,15 +62,27 @@ describe('Paramètres', () => {
     await fireEvent.press(screen.getByLabelText(fr.settingsNotifications));
     expect(router.push).toHaveBeenCalledWith('/profile/notifications');
   });
-});
 
-describe('Mon profil', () => {
-  it('affiche le nom de la session et les rubriques', async () => {
-    await SecureStore.setItemAsync('userName', mockProfile.name);
-    await render(<ProfileScreen />);
-    expect(await screen.findByText(mockProfile.name)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText(fr.profilePreferences));
-    expect(router.push).toHaveBeenCalledWith('/profile/settings');
+  it('passe l’application en anglais puis revient en français, et mémorise le choix', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<SettingsScreen />);
+    expect(screen.getByText(fr.languageNames.fr)).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('settings-language'));
+    const buttons = alert.mock.calls[0][2] ?? [];
+    expect(buttons.map((b) => b.text)).toEqual(['Français', 'English', fr.cancel]);
+    await act(async () => buttons[1].onPress?.());
+
+    expect(await screen.findByText(en.settingsTitle)).toBeTruthy();
+    expect(screen.getByText(en.logout)).toBeTruthy();
+    expect(screen.getByText('English')).toBeTruthy();
+    expect(await SecureStore.getItemAsync('language')).toBe('en');
+
+    await fireEvent.press(screen.getByTestId('settings-language'));
+    const again = alert.mock.calls[1][2] ?? [];
+    await act(async () => again[0].onPress?.());
+    expect(await screen.findByText(fr.settingsTitle)).toBeTruthy();
+    expect(await SecureStore.getItemAsync('language')).toBe('fr');
   });
 });
 

@@ -13,6 +13,7 @@ jest.mock('../../features/chat/use-chat', () => ({
     errorMessage: null,
     online: true,
     send: jest.fn(),
+    retry: jest.fn(),
   }),
 }));
 
@@ -25,7 +26,15 @@ describe('ChatScreen (tiroir)', () => {
     expect(router.navigate).toHaveBeenCalledWith('/conversations');
   });
 
-  it('l’avatar ouvre le profil', async () => {
+  it('le tiroir ne propose plus Documents ; le nom ouvre les paramètres', async () => {
+    await render(<ChatScreen />);
+    await fireEvent.press(screen.getByLabelText(fr.openMenu));
+    expect(screen.queryByText('Documents')).toBeNull();
+    await fireEvent.press(screen.getByTestId('drawer-user'));
+    expect(router.navigate).toHaveBeenCalledWith('/profile');
+  });
+
+  it('l’avatar ouvre les paramètres', async () => {
     await render(<ChatScreen />);
     await fireEvent.press(screen.getByLabelText(fr.openProfile));
     expect(router.navigate).toHaveBeenCalledWith('/profile');

@@ -44,6 +44,7 @@ jest.mock('expo-router', () => {
 beforeEach(() => {
   jest.clearAllMocks();
   require('expo-secure-store').__reset();
+  require('./src/i18n').__resetLanguageForTests();
   const NetInfo = require('@react-native-community/netinfo');
   NetInfo.useNetInfo.mockReturnValue({ isConnected: true, isInternetReachable: true });
 });

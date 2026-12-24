@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { fonts, palette, TOUCH_MIN } from '../../theme/campus';
 import { Ionicons } from './icon';
 
@@ -11,13 +11,14 @@ interface Props {
 
 /** En-tête des écrans secondaires : flèche retour + titre serif. */
 export function ScreenHeader({ title, onBack }: Props) {
+  const t = useT();
   return (
     <View style={styles.bar}>
       {onBack ? (
         <Pressable
           onPress={onBack}
           accessibilityRole="button"
-          accessibilityLabel={fr.back}
+          accessibilityLabel={t.back}
           style={styles.back}
         >
           <Ionicons name="arrow-back" size={22} color={palette.navy} />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsOnline } from '../../hooks/use-network-status';
 import { useSessionExpired } from '../../hooks/use-session-expired';
 import { createConversation, getConversation, postMessage } from '../../services/conversations';
+import { ApiError } from '../../services/http';
 import { isUnauthorized, messageForError } from '../../services/error-messages';
 import type { ChatMessage } from '../../types/chat';
 
@@ -17,6 +18,8 @@ export interface UseChatResult {
   errorMessage: string | null;
   online: boolean;
   send: (question: string) => void;
+  /** Renvoie une question restée « Non envoyé ». */
+  retry: (messageId: string) => void;
 }
 
 /**
@@ -82,7 +85,13 @@ export function useChat(initialId?: string): UseChatResult {
       try {
         let id = idRef.current;
         if (!id) {
-          const created = await createConversation(local.content.slice(0, TITLE_MAX));
+          let created;
+          try {
+            created = await createConversation(local.content.slice(0, TITLE_MAX));
+          } catch (e) {
+            // 404 sur la création = route absente du serveur (backend non à jour), pas une conversation perdue.
+            throw e instanceof ApiError && e.kind === 'notFound' ? new ApiError('unavailable', 404) : e;
+          }
           id = created.id;
           idRef.current = id;
           setConversationId(id);
@@ -117,6 +126,16 @@ export function useChat(initialId?: string): UseChatResult {
     [online, deliver],
   );
 
+  const retry = useCallback(
+    (messageId: string) => {
+      const failed = messages.find((m) => m.id === messageId && m.status === 'failed');
+      if (!failed || sending) return;
+      if (online) void deliver(failed);
+      else setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, status: 'pending' } : m)));
+    },
+    [messages, sending, online, deliver],
+  );
+
   // Retour du réseau : envoie les questions en attente, une à la fois.
   useEffect(() => {
     if (!online || sending || loading) return;
@@ -124,5 +143,5 @@ export function useChat(initialId?: string): UseChatResult {
     if (next) void deliver(next);
   }, [online, sending, loading, messages, deliver]);
 
-  return { conversationId, title, messages, loading, sending, errorMessage, online, send };
+  return { conversationId, title, messages, loading, sending, errorMessage, online, send, retry };
 }

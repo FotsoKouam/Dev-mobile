@@ -1,12 +1,13 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette, radius } from '../../theme/campus';
 import type { Folder } from '../../types/chat';
 import { Ionicons } from './icon';
 
 export function FolderCard({ folder, onPress }: { folder: Folder; onPress?: () => void }) {
-  const count = fr.folderCount(folder.conversationCount);
+  const t = useT();
+  const count = t.folderCount(folder.conversationCount);
   return (
     <Pressable
       onPress={onPress}

@@ -1,20 +1,21 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT, type Strings } from '../../i18n';
 import { palette, radius } from '../../theme/campus';
 import type { Reference } from '../../types/chat';
 import { Ionicons } from './icon';
 
 /** « Chapitre 4 · p. 12 » */
-export function referenceMeta(ref: Reference): string {
-  return [ref.location, ref.page != null ? fr.referencePage(ref.page) : undefined]
+export function referenceMeta(ref: Reference, t: Strings): string {
+  return [ref.location, ref.page != null ? t.referencePage(ref.page) : undefined]
     .filter(Boolean)
     .join(' · ');
 }
 
 /** Passage cité : document, chapitre/page et, si demandé, extrait. */
 export function ReferenceItem({ reference, showExcerpt }: { reference: Reference; showExcerpt?: boolean }) {
-  const meta = referenceMeta(reference);
+  const t = useT();
+  const meta = referenceMeta(reference, t);
   return (
     <View style={styles.row}>
       <View style={styles.thumb}>

@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { routes } from '../../navigation/routes';
 import { getAccessToken } from '../../services/session';
 import { fonts, palette } from '../../theme/campus';
 
 /** Chargement : vérifie la présence d'une session puis ouvre le chat (ou la connexion). */
 export function LoadingScreen() {
+  const t = useT();
   const router = useRouter();
 
   useEffect(() => {
@@ -23,8 +24,8 @@ export function LoadingScreen() {
   return (
     <View style={styles.container} accessibilityLiveRegion="polite">
       <ActivityIndicator size="large" color={palette.accent} />
-      <Text style={styles.title}>{fr.loadingTitle}</Text>
-      <Text style={styles.body}>{fr.loadingBody}</Text>
+      <Text style={styles.title}>{t.loadingTitle}</Text>
+      <Text style={styles.body}>{t.loadingBody}</Text>
     </View>
   );
 }

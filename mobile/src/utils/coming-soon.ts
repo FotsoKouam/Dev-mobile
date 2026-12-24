@@ -1,7 +1,8 @@
 import { Alert } from 'react-native';
-import { fr } from '../i18n/fr';
+import { getStrings } from '../i18n';
 
 /** Fonctionnalité affichée dans la maquette mais pas encore disponible. */
 export function showComingSoon() {
-  Alert.alert(fr.comingSoonTitle, fr.comingSoonBody);
+  const t = getStrings();
+  Alert.alert(t.comingSoonTitle, t.comingSoonBody);
 }

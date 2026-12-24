@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { fonts, palette, TOUCH_MIN } from '../../theme/campus';
 import { Avatar } from './Avatar';
 import { ConnectionStatus } from './ConnectionStatus';
@@ -16,12 +16,13 @@ interface Props {
 
 /** Bannière du chat : menu à gauche, titre + connexion au centre, avatar à droite. */
 export function AppHeader({ title, online, userName, onMenuPress, onAvatarPress }: Props) {
+  const t = useT();
   return (
     <View style={styles.bar}>
       <Pressable
         onPress={onMenuPress}
         accessibilityRole="button"
-        accessibilityLabel={fr.openMenu}
+        accessibilityLabel={t.openMenu}
         style={styles.side}
         hitSlop={4}
       >
@@ -34,7 +35,7 @@ export function AppHeader({ title, online, userName, onMenuPress, onAvatarPress 
         <ConnectionStatus online={online} />
       </View>
       <View style={styles.side}>
-        <Avatar name={userName} size={30} onPress={onAvatarPress} accessibilityLabel={fr.openProfile} />
+        <Avatar name={userName} size={30} onPress={onAvatarPress} accessibilityLabel={t.openProfile} />
       </View>
     </View>
   );

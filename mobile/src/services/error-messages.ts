@@ -1,26 +1,27 @@
-import { fr } from '../i18n/fr';
+import { getStrings } from '../i18n';
 import { ApiError } from './http';
 
 /** Message utilisateur pour une erreur d'API (jamais de détail technique). */
 export function messageForError(error: unknown): string {
-  if (!(error instanceof ApiError)) return fr.errorServer;
+  const t = getStrings();
+  if (!(error instanceof ApiError)) return t.errorServer;
   switch (error.kind) {
     case 'unauthorized':
-      return fr.sessionExpired;
+      return t.sessionExpired;
     case 'forbidden':
-      return fr.chatForbidden;
+      return t.chatForbidden;
     case 'unavailable':
-      return fr.chatUnavailable;
+      return t.chatUnavailable;
     case 'notFound':
-      return fr.conversationNotFound;
+      return t.conversationNotFound;
     case 'validation':
-      return fr.chatQuestionHint;
+      return t.chatQuestionHint;
     case 'network':
-      return fr.errorNetwork;
+      return t.errorNetwork;
     case 'config':
-      return fr.errorConfig;
+      return t.errorConfig;
     default:
-      return fr.errorServer;
+      return t.errorServer;
   }
 }
 

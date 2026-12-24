@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { fonts, palette, radius, TOUCH_MIN } from '../../theme/campus';
 import type { Reference } from '../../types/chat';
 import { Ionicons } from './icon';
@@ -15,18 +15,19 @@ interface Props {
 
 /** Panneau des références : liste des passages cités (document, chapitre, page, extrait). */
 export function ReferencesSheet({ visible, references, onClose }: Props) {
+  const t = useT();
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent>
       <View style={styles.backdrop}>
         <SafeAreaView style={styles.sheet} edges={['bottom']}>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">
-              {fr.referencesTitle(references.length)}
+              {t.referencesTitle(references.length)}
             </Text>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel={fr.close}
+              accessibilityLabel={t.close}
               style={styles.close}
               testID="references-close"
             >

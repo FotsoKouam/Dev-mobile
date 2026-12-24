@@ -5,11 +5,11 @@ import { useRouter } from 'expo-router';
 import { Button } from '../../components/ui/Buttons';
 import { Ionicons } from '../../components/ui/icon';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
-import { fr } from '../../i18n/fr';
+import { useT, type Strings } from '../../i18n';
 import { addFolder } from '../../mocks/folders-store';
 import { palette, radius, TOUCH_MIN } from '../../theme/campus';
 
-type ColorKey = keyof typeof fr.folderColorNames;
+type ColorKey = keyof Strings['folderColorNames'];
 
 const COLORS: { key: ColorKey; hex: string }[] = [
   { key: 'navy', hex: palette.navy },
@@ -21,6 +21,7 @@ const COLORS: { key: ColorKey; hex: string }[] = [
 
 /** Créer un dossier — enregistré dans le magasin simulé (pas d'API dossiers côté backend). */
 export function CreateFolderScreen() {
+  const t = useT();
   const router = useRouter();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -31,7 +32,7 @@ export function CreateFolderScreen() {
   const submit = () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      setError(fr.folderNameRequired);
+      setError(t.folderNameRequired);
       return;
     }
     addFolder({ name: trimmed, description: description.trim() || undefined, color: colorValue });
@@ -40,7 +41,7 @@ export function CreateFolderScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title={fr.createFolder} onBack={() => router.back()} />
+      <ScreenHeader title={t.createFolder} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.preview}>
           <View style={[styles.previewIcon, { backgroundColor: colorValue }]}>
@@ -48,7 +49,7 @@ export function CreateFolderScreen() {
           </View>
           <View style={styles.flex}>
             <Text style={styles.previewName} numberOfLines={1}>
-              {name.trim() || fr.folderPreviewName}
+              {name.trim() || t.folderPreviewName}
             </Text>
             {description.trim() ? (
               <Text style={styles.previewDesc} numberOfLines={1}>
@@ -58,16 +59,16 @@ export function CreateFolderScreen() {
           </View>
         </View>
 
-        <Text style={styles.label}>{fr.folderNameLabel}</Text>
+        <Text style={styles.label}>{t.folderNameLabel}</Text>
         <TextInput
           value={name}
           onChangeText={(t) => {
             setName(t);
             if (error) setError(null);
           }}
-          placeholder={fr.folderNamePlaceholder}
+          placeholder={t.folderNamePlaceholder}
           placeholderTextColor={palette.textMuted}
-          accessibilityLabel={fr.folderNameLabel}
+          accessibilityLabel={t.folderNameLabel}
           maxLength={80}
           style={styles.input}
           testID="folder-name"
@@ -78,19 +79,19 @@ export function CreateFolderScreen() {
           </Text>
         ) : null}
 
-        <Text style={styles.label}>{fr.folderDescriptionLabel}</Text>
+        <Text style={styles.label}>{t.folderDescriptionLabel}</Text>
         <TextInput
           value={description}
           onChangeText={setDescription}
-          placeholder={fr.folderDescriptionPlaceholder}
+          placeholder={t.folderDescriptionPlaceholder}
           placeholderTextColor={palette.textMuted}
-          accessibilityLabel={fr.folderDescriptionLabel}
+          accessibilityLabel={t.folderDescriptionLabel}
           maxLength={200}
           multiline
           style={[styles.input, styles.textarea]}
         />
 
-        <Text style={styles.label}>{fr.folderColorLabel}</Text>
+        <Text style={styles.label}>{t.folderColorLabel}</Text>
         <View style={styles.colors} accessibilityRole="radiogroup">
           {COLORS.map((c) => {
             const selected = c.key === color;
@@ -100,7 +101,7 @@ export function CreateFolderScreen() {
                 onPress={() => setColor(c.key)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
-                accessibilityLabel={fr.folderColorA11y(fr.folderColorNames[c.key])}
+                accessibilityLabel={t.folderColorA11y(t.folderColorNames[c.key])}
                 style={styles.colorHit}
               >
                 <View style={[styles.swatch, { backgroundColor: c.hex }, selected && styles.swatchSelected]} />
@@ -111,10 +112,10 @@ export function CreateFolderScreen() {
 
         <View style={styles.actions}>
           <View style={styles.flex}>
-            <Button label={fr.cancel} variant="secondary" onPress={() => router.back()} />
+            <Button label={t.cancel} variant="secondary" onPress={() => router.back()} />
           </View>
           <View style={styles.flex}>
-            <Button label={fr.create} onPress={submit} testID="folder-create" />
+            <Button label={t.create} onPress={submit} testID="folder-create" />
           </View>
         </View>
       </ScrollView>

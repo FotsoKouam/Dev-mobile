@@ -6,27 +6,28 @@ import { Card } from '../../components/ui/Card';
 import type { IconName } from '../../components/ui/icon';
 import { ListRow } from '../../components/ui/ListRow';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette } from '../../theme/campus';
 import { showComingSoon } from '../../utils/coming-soon';
 
-const ITEMS: { label: string; icon: IconName }[] = [
-  { label: fr.helpGuide, icon: 'book-outline' },
-  { label: fr.helpFaq, icon: 'help-circle-outline' },
-  { label: fr.helpContact, icon: 'mail-outline' },
-  { label: fr.helpTerms, icon: 'document-text-outline' },
-  { label: fr.helpLegal, icon: 'shield-checkmark-outline' },
+const ITEMS: { label: 'helpGuide' | 'helpFaq' | 'helpContact' | 'helpTerms' | 'helpLegal'; icon: IconName }[] = [
+  { label: 'helpGuide', icon: 'book-outline' },
+  { label: 'helpFaq', icon: 'help-circle-outline' },
+  { label: 'helpContact', icon: 'mail-outline' },
+  { label: 'helpTerms', icon: 'document-text-outline' },
+  { label: 'helpLegal', icon: 'shield-checkmark-outline' },
 ];
 
 export function HelpScreen() {
+  const t = useT();
   const router = useRouter();
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title={fr.helpTitle} onBack={() => router.back()} />
+      <ScreenHeader title={t.helpTitle} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
         <Card>
           {ITEMS.map((item, i) => (
-            <ListRow key={item.label} icon={item.icon} label={item.label} onPress={showComingSoon} divider={i > 0} />
+            <ListRow key={item.label} icon={item.icon} label={t[item.label]} onPress={showComingSoon} divider={i > 0} />
           ))}
         </Card>
       </ScrollView>

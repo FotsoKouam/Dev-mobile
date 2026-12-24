@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { AppDrawer, type DrawerDestination } from '../../components/ui/AppDrawer';
 import { useProfile } from '../../hooks/use-profile';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { drawerRoutes, routes } from '../../navigation/routes';
 import { ChatView } from './ChatView';
 import { useChat } from './use-chat';
 
 /** Écran chat : branché sur l'API via useChat (une conversation existante ou nouvelle). */
 export function ChatScreen({ conversationId }: { conversationId?: string }) {
+  const t = useT();
   const router = useRouter();
   const profile = useProfile();
   const chat = useChat(conversationId);
@@ -22,7 +23,7 @@ export function ChatScreen({ conversationId }: { conversationId?: string }) {
   return (
     <>
       <ChatView
-        title={chat.title ?? fr.chatNewConversationTitle}
+        title={chat.title ?? t.chatNewConversationTitle}
         online={chat.online}
         userName={profile.name}
         messages={chat.messages}
@@ -30,8 +31,9 @@ export function ChatScreen({ conversationId }: { conversationId?: string }) {
         sending={chat.sending}
         errorMessage={chat.errorMessage}
         onSend={chat.send}
+        onRetry={chat.retry}
         onMenuPress={() => setDrawerOpen(true)}
-        onAvatarPress={() => router.navigate(routes.profile)}
+        onAvatarPress={() => router.navigate(routes.settings)}
       />
       <AppDrawer
         visible={drawerOpen}
