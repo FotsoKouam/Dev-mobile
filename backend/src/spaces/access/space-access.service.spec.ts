@@ -18,7 +18,10 @@ describe('SpaceAccessService', () => {
   let assignments: any[];
   let spaceMembers: any[];
 
+  let sqlClauses: string[] = [];
+
   beforeEach(() => {
+    sqlClauses = [];
     users = [];
     spaces = [];
     assignments = [];
@@ -43,7 +46,8 @@ describe('SpaceAccessService', () => {
             queryParams = { ...queryParams, ...params };
             return qb;
           }),
-          andWhere: vi.fn().mockImplementation((_clause: string, params: any) => {
+          andWhere: vi.fn().mockImplementation((clause: string, params: any) => {
+            sqlClauses.push(clause);
             queryParams = { ...queryParams, ...params };
             return qb;
           }),
@@ -405,5 +409,16 @@ describe('SpaceAccessService', () => {
     expect(res).toContain('sp-1');
     expect(res).toContain('sp-2');
     expect(res).not.toContain('sp-inactive');
+  });
+
+  // Régression : roles.code (enum roles_code_enum) comparé à spaces.scope_role_code (varchar)
+  // provoquait « operator does not exist: roles_code_enum = character varying » en production.
+  it('Portée rôle : compare role.code converti en texte à scope_role_code (pas de comparaison enum = varchar)', async () => {
+    users.push({ id: 'u-1', status: UserStatus.ACTIVE });
+    await service.getAccessibleSpaceIds({ id: 'u-1', isPlatformAdmin: false });
+
+    const sql = sqlClauses.join('\n');
+    expect(sql).toContain('role.code::text = space.scope_role_code');
+    expect(sql).not.toMatch(/role\.code\s*=\s*space\.scope_role_code/);
   });
 });

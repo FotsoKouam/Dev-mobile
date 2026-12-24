@@ -43,6 +43,10 @@ export class SpaceAccessService {
    *   4. Membre explicite : ligne dans space_members pour cet utilisateur et cet espace.
    *
    * Note convention : noms de propriétés d'entité utilisés dans le QueryBuilder TypeORM.
+   *
+   * Note typage : roles.code est un enum PostgreSQL (roles_code_enum) alors que
+   * spaces.scope_role_code est un varchar. PostgreSQL n'a pas d'opérateur enum = varchar :
+   * on compare donc role.code::text à la colonne varchar.
    */
   async getAccessibleSpaceIds(user: SpaceAccessUser): Promise<string[]> {
     if (!user || !user.id) {
@@ -87,7 +91,7 @@ export class SpaceAccessService {
               AND (
                 (space.scope = :scopeSchool AND assignment.school_id = space.school_id)
                 OR (space.scope = :scopeProgram AND assignment.program_id = space.scope_program_id)
-                OR (space.scope = :scopeRole AND assignment.school_id = space.school_id AND role.code = space.scope_role_code)
+                OR (space.scope = :scopeRole AND assignment.school_id = space.school_id AND role.code::text = space.scope_role_code)
               )
           ))
           OR (EXISTS (
