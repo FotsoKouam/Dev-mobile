@@ -7,20 +7,24 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import * as Google from 'expo-auth-session/providers/google';
-import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { fr } from '../i18n/fr';
+import { saveSession } from '../services/session';
 
 // Required for OAuth redirect flow to close the browser session automatically
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { reason } = useLocalSearchParams<{ reason?: string }>();
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Retour après un 401 : on l'indique à l'utilisateur
+  const [errorMsg, setErrorMsg] = useState<string | null>(
+    reason === 'expired' ? fr.sessionExpired : null,
+  );
 
   // useAuthRequest hook from expo-auth-session – the recommended approach
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
@@ -29,6 +33,11 @@ export default function LoginScreen() {
 
   // Handle the auth response whenever it changes
   useEffect(() => {
+    // Échec côté navigateur d'authentification : message générique, aucun détail technique
+    if (response?.type === 'error') {
+      setErrorMsg(fr.errorGoogleSignIn);
+      return;
+    }
     if (response?.type !== 'success') return;
 
     const idToken = (response.params as Record<string, string>)?.id_token;
@@ -56,12 +65,10 @@ export default function LoginScreen() {
         }
 
         const data = await res.json();
-        // Store tokens securely – never log them
-        await SecureStore.setItemAsync('accessToken', data.accessToken ?? '');
-        await SecureStore.setItemAsync('refreshToken', data.refreshToken ?? '');
-        await SecureStore.setItemAsync('userName', data.user?.name ?? '');
+        // Jetons stockés dans expo-secure-store – jamais journalisés
+        await saveSession(data);
 
-        router.replace('/home-placeholder' as Href);
+        router.replace('/loading' as Href);
       } catch {
         // No sensitive data in logs
         setErrorMsg(fr.errorNetwork);
