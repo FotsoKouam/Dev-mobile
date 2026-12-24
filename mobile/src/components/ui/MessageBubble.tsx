@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useT } from '../../i18n';
-import { palette, radius } from '../../theme/campus';
+import { radius } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import type { ChatMessage } from '../../types/chat';
 import { formatTime } from '../../utils/format';
 import { Ionicons } from './icon';
@@ -15,6 +16,8 @@ interface Props {
 }
 
 export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   if (message.role === 'user') {
     const failed = message.status === 'failed';
@@ -49,7 +52,7 @@ export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
   return (
     <View style={styles.assistantCard}>
       <View style={styles.assistantRow}>
-        <Ionicons name="sparkles-outline" size={16} color={palette.navy} />
+        <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
         <Text style={styles.assistantText}>{message.content}</Text>
       </View>
       <ReferencesSummary references={message.references} onOpen={() => onOpenReferences(message)} />
@@ -57,28 +60,28 @@ export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   userWrap: { alignItems: 'flex-end', gap: 4 },
   retry: { width: '100%', alignItems: 'flex-end', minHeight: 44 },
   userBubble: {
     maxWidth: '82%',
-    backgroundColor: palette.navy,
+    backgroundColor: c.navy,
     borderRadius: radius.md,
     borderBottomRightRadius: 4,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  userBubbleWaiting: { backgroundColor: palette.navyMid },
-  userText: { color: palette.onNavy, fontSize: 14, fontWeight: '600', lineHeight: 20 },
-  userStatus: { color: palette.onNavyMuted, fontSize: 11, marginTop: 4 },
-  time: { alignSelf: 'flex-start', fontSize: 11, color: palette.textMuted },
+  userBubbleWaiting: { backgroundColor: c.navyMid },
+  userText: { color: c.onNavy, fontSize: 14, fontWeight: '600', lineHeight: 20 },
+  userStatus: { color: c.onNavyMuted, fontSize: 11, marginTop: 4 },
+  time: { alignSelf: 'flex-start', fontSize: 11, color: c.textMuted },
   assistantCard: {
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     padding: 12,
   },
   assistantRow: { flexDirection: 'row', gap: 8 },
-  assistantText: { flex: 1, fontSize: 14, color: palette.text, lineHeight: 21 },
-});
+  assistantText: { flex: 1, fontSize: 14, color: c.text, lineHeight: 21 },
+}));

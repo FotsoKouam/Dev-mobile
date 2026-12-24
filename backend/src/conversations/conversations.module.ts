@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Conversation } from './conversation.entity.js';
 import { Message } from './message.entity.js';
+import { Folder } from '../folders/folder.entity.js';
 import { Assignment } from '../assignments/assignment.entity.js';
 import { SearchModule } from '../search/search.module.js';
 import { ConversationsService } from './conversations.service.js';
@@ -9,7 +10,7 @@ import { ConversationsController } from './conversations.controller.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Conversation, Message, Assignment]),
+    TypeOrmModule.forFeature([Conversation, Message, Assignment, Folder]),
     SearchModule,
   ],
   controllers: [ConversationsController],

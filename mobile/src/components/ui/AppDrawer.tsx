@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useT, type Strings } from '../../i18n';
-import { fonts, palette, radius, TOUCH_MIN } from '../../theme/campus';
+import { fonts, radius, TOUCH_MIN } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import { Avatar } from './Avatar';
 import { ConnectionStatus } from './ConnectionStatus';
 import { Ionicons, type IconName } from './icon';
@@ -27,6 +28,8 @@ const ITEMS: { key: DrawerDestination; label: keyof Strings; icon: IconName }[] 
 
 /** Tiroir de navigation (panneau bleu marine), ouvert depuis la bannière du chat. */
 export function AppDrawer({ visible, userName, userRole, online, active, onClose, onNavigate }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -46,7 +49,7 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
               </Text>
               {userRole ? <Text style={styles.userRole}>{userRole}</Text> : null}
             </View>
-            <Ionicons name="chevron-forward" size={18} color={palette.onNavyMuted} />
+            <Ionicons name="chevron-forward" size={18} color={colors.onNavyMuted} />
           </Pressable>
 
           <View style={styles.menu}>
@@ -62,7 +65,7 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
                   accessibilityState={{ selected }}
                   style={[styles.item, selected && styles.itemActive]}
                 >
-                  <Ionicons name={item.icon} size={18} color={palette.onNavy} />
+                  <Ionicons name={item.icon} size={18} color={colors.onNavy} />
                   <Text style={styles.itemText}>{label}</Text>
                 </Pressable>
               );
@@ -85,14 +88,14 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   root: { flex: 1, flexDirection: 'row' },
-  panel: { width: '78%', maxWidth: 320, backgroundColor: palette.navy, paddingHorizontal: 12 },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  panel: { width: '78%', maxWidth: 320, backgroundColor: c.panel, paddingHorizontal: 12 },
+  scrim: { flex: 1, backgroundColor: c.scrim },
   user: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, paddingVertical: 12 },
   userTexts: { flex: 1 },
-  userName: { fontFamily: fonts.serif, fontSize: 16, fontWeight: '700', color: palette.onNavy },
-  userRole: { fontSize: 12, color: palette.onNavyMuted },
+  userName: { fontFamily: fonts.serif, fontSize: 16, fontWeight: '700', color: c.onNavy },
+  userRole: { fontSize: 12, color: c.onNavyMuted },
   menu: { marginTop: 16, gap: 4 },
   item: {
     flexDirection: 'row',
@@ -102,7 +105,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.sm,
   },
-  itemActive: { backgroundColor: palette.navyMid },
-  itemText: { fontSize: 14, color: palette.onNavy, fontWeight: '600' },
+  itemActive: { backgroundColor: c.panelActive },
+  itemText: { fontSize: 14, color: c.onNavy, fontWeight: '600' },
   footer: { marginTop: 'auto', paddingVertical: 16 },
-});
+}));

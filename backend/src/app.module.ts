@@ -15,6 +15,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { SearchModule } from './search/search.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
+import { FoldersModule } from './folders/folders.module.js';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { ConversationsModule } from './conversations/conversations.module.js';
     AuditModule,
     SearchModule,
     ConversationsModule,
+    FoldersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

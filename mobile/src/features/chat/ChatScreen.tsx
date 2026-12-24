@@ -7,12 +7,15 @@ import { drawerRoutes, routes } from '../../navigation/routes';
 import { ChatView } from './ChatView';
 import { useChat } from './use-chat';
 
-/** Écran chat : branché sur l'API via useChat (une conversation existante ou nouvelle). */
-export function ChatScreen({ conversationId }: { conversationId?: string }) {
+/**
+ * Écran chat : branché sur l'API via useChat (une conversation existante ou nouvelle ;
+ * `folderId` range la nouvelle conversation dans ce dossier).
+ */
+export function ChatScreen({ conversationId, folderId }: { conversationId?: string; folderId?: string }) {
   const t = useT();
   const router = useRouter();
   const profile = useProfile();
-  const chat = useChat(conversationId);
+  const chat = useChat(conversationId, folderId);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navigate = (destination: DrawerDestination) => {

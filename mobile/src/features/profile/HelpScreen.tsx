@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Card } from '../../components/ui/Card';
@@ -7,7 +7,7 @@ import type { IconName } from '../../components/ui/icon';
 import { ListRow } from '../../components/ui/ListRow';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useT } from '../../i18n';
-import { palette } from '../../theme/campus';
+import { makeStyles } from '../../theme/theme';
 import { showComingSoon } from '../../utils/coming-soon';
 
 const ITEMS: { label: 'helpGuide' | 'helpFaq' | 'helpContact' | 'helpTerms' | 'helpLegal'; icon: IconName }[] = [
@@ -19,6 +19,7 @@ const ITEMS: { label: 'helpGuide' | 'helpFaq' | 'helpContact' | 'helpTerms' | 'h
 ];
 
 export function HelpScreen() {
+  const styles = useStyles();
   const t = useT();
   const router = useRouter();
   return (
@@ -35,7 +36,7 @@ export function HelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: palette.background },
+const useStyles = makeStyles((c) => ({
+  safe: { flex: 1, backgroundColor: c.background },
   content: { padding: 14 },
-});
+}));

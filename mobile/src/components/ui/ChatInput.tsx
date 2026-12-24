@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { useT } from '../../i18n';
-import { palette, radius, TOUCH_MIN } from '../../theme/campus';
+import { radius, TOUCH_MIN } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import { Ionicons } from './icon';
 
 export const QUESTION_MIN = 3;
@@ -14,6 +15,8 @@ interface Props {
 
 /** Zone de saisie : la question doit faire entre 3 et 500 caractères (règle du backend). */
 export function ChatInput({ onSend, disabled }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   const [text, setText] = useState('');
   const trimmed = text.trim();
@@ -31,7 +34,7 @@ export function ChatInput({ onSend, disabled }: Props) {
         value={text}
         onChangeText={setText}
         placeholder={t.chatInputPlaceholder}
-        placeholderTextColor={palette.textMuted}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={t.chatInputPlaceholder}
         accessibilityHint={t.chatQuestionHint}
         maxLength={QUESTION_MAX}
@@ -48,13 +51,13 @@ export function ChatInput({ onSend, disabled }: Props) {
         style={[styles.send, !canSend && styles.sendDisabled]}
         testID="chat-send"
       >
-        <Ionicons name="send" size={18} color={palette.onNavy} />
+        <Ionicons name="send" size={18} color={colors.onNavy} />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   box: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -63,19 +66,19 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 4,
     paddingVertical: 4,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: palette.accent,
+    borderColor: c.accent,
   },
-  input: { flex: 1, minHeight: TOUCH_MIN - 4, maxHeight: 120, fontSize: 14, color: palette.text, paddingVertical: 10 },
+  input: { flex: 1, minHeight: TOUCH_MIN - 4, maxHeight: 120, fontSize: 14, color: c.text, paddingVertical: 10 },
   send: {
     width: TOUCH_MIN,
     height: TOUCH_MIN,
     borderRadius: radius.sm,
-    backgroundColor: palette.navy,
+    backgroundColor: c.navy,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendDisabled: { opacity: 0.45 },
-});
+}));

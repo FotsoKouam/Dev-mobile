@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import { palette, radius, TOUCH_MIN } from '../../theme/campus';
+import { TextInput, View } from 'react-native';
+import { radius, TOUCH_MIN } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import { Ionicons } from './icon';
 
 interface Props {
@@ -10,14 +11,16 @@ interface Props {
 }
 
 export function SearchField({ value, onChangeText, placeholder }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.box}>
-      <Ionicons name="search" size={18} color={palette.textMuted} />
+      <Ionicons name="search" size={18} color={colors.textMuted} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={palette.textMuted}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={placeholder}
         style={styles.input}
         returnKeyType="search"
@@ -27,17 +30,17 @@ export function SearchField({ value, onChangeText, placeholder }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     minHeight: TOUCH_MIN,
     paddingHorizontal: 12,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
   },
-  input: { flex: 1, fontSize: 14, color: palette.text, paddingVertical: 8 },
-});
+  input: { flex: 1, fontSize: 14, color: c.text, paddingVertical: 8 },
+}));

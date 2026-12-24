@@ -3,12 +3,12 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   Image,
   SafeAreaView,
 } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useT } from '../i18n';
+import { makeStyles } from '../theme/theme';
 import { resolveStartRoute } from '../services/onboarding';
 
 /**
@@ -17,6 +17,7 @@ import { resolveStartRoute } from '../services/onboarding';
  * sinon (première ouverture) → splash puis onboarding.
  */
 export default function StartScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const [showSplash, setShowSplash] = useState(false);
 
@@ -42,6 +43,7 @@ export default function StartScreen() {
 }
 
 function SplashScreen() {
+  const styles = useStyles();
   const t = useT();
   const router = useRouter();
 
@@ -88,11 +90,11 @@ function SplashScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  boot: { flex: 1, backgroundColor: '#001F3F' },
+const useStyles = makeStyles((c) => ({
+  boot: { flex: 1, backgroundColor: c.navyDeep },
   safe: {
     flex: 1,
-    backgroundColor: '#EDF2F7', // light blue-grey background from screenshot
+    backgroundColor: c.splashBg,
     overflow: 'hidden',
   },
   topWaveOuter: {
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
     width: 340,
     height: 300,
     borderRadius: 160,
-    backgroundColor: '#163A5F',
+    backgroundColor: c.navyMid,
     transform: [{ rotate: '-15deg' }],
   },
   topWaveInner: {
@@ -112,7 +114,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 270,
     borderRadius: 150,
-    backgroundColor: '#0D2744',
+    backgroundColor: c.navyDeep,
     transform: [{ rotate: '-10deg' }],
   },
   bottomWaveOuter: {
@@ -123,7 +125,7 @@ const styles = StyleSheet.create({
     height: 320,
     borderTopLeftRadius: 240,
     borderTopRightRadius: 180,
-    backgroundColor: '#D0DCE8',
+    backgroundColor: c.decorSoft,
     transform: [{ rotate: '-4deg' }],
   },
   bottomWaveInner: {
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
     height: 290,
     borderTopLeftRadius: 220,
     borderTopRightRadius: 260,
-    backgroundColor: '#B8C9DC',
+    backgroundColor: c.decorSofter,
     transform: [{ rotate: '5deg' }],
   },
   container: {
@@ -154,28 +156,28 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#001F3F',
+    color: c.brand,
     letterSpacing: 0.3,
   },
   appNameAccent: {
-    color: '#F59E0B',
+    color: c.accent,
   },
   tagline: {
     fontSize: 14,
-    color: '#6B7280',
+    color: c.textMuted,
     marginBottom: 40,
   },
   heading: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: c.accent,
     textAlign: 'center',
     marginBottom: 16,
     lineHeight: 30,
   },
   body: {
     fontSize: 15,
-    color: '#374151',
+    color: c.textBody,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -184,15 +186,15 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   button: {
-    backgroundColor: '#001F3F',
+    backgroundColor: c.navy,
     paddingVertical: 16,
     borderRadius: 10,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
-});
+}));

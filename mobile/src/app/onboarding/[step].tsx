@@ -4,12 +4,12 @@ import {
   Text,
   Image,
   Pressable,
-  StyleSheet,
   SafeAreaView,
   type ImageSourcePropType,
 } from 'react-native';
 import { useRouter, useLocalSearchParams, type Href } from 'expo-router';
 import { useT } from '../../i18n';
+import { makeStyles } from '../../theme/theme';
 import { markOnboardingSeen } from '../../services/onboarding';
 
 type StepKey = '1' | '2' | '3' | '4';
@@ -48,6 +48,7 @@ const STEPS: Record<StepKey, StepData> = {
 const TOTAL_STEPS = 4;
 
 export default function OnboardingStep() {
+  const styles = useStyles();
   const t = useT();
   const router = useRouter();
   const { step } = useLocalSearchParams<{ step: string }>();
@@ -108,10 +109,10 @@ export default function OnboardingStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   safe: {
     flex: 1,
-    backgroundColor: '#F5F6FA',
+    backgroundColor: c.background,
   },
   container: {
     flex: 1,
@@ -127,14 +128,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#F59E0B', // orange per design
+    color: c.accent,
     textAlign: 'center',
     marginBottom: 12,
     lineHeight: 30,
   },
   desc: {
     fontSize: 15,
-    color: '#374151',
+    color: c.textBody,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 32,
@@ -149,24 +150,24 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   dotActive: {
-    backgroundColor: '#001F3F', // navy
+    backgroundColor: c.navy,
   },
   dotInactive: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: c.dotInactive,
   },
   footer: {
     paddingHorizontal: 24,
     paddingBottom: 32,
   },
   button: {
-    backgroundColor: '#001F3F',
+    backgroundColor: c.navy,
     paddingVertical: 16,
     borderRadius: 10,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
-});
+}));

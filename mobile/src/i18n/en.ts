@@ -80,16 +80,25 @@ export const en: typeof fr = {
   lastWeekSection: 'Last week',
   olderSection: 'Older',
   folderCount: (n: number) => `${n} conversation${n > 1 ? 's' : ''}`,
-  seeMoreFolders: 'See more folders',
   conversationsEmpty: 'No conversations yet.',
   conversationsNoResult: 'No conversation matches your search.',
+  conversationMenu: (title: string) => `Options for conversation “${title}”`,
+  moveToFolderTitle: 'Move to a folder',
+  noFolder: 'No folder',
+  moveOffline: 'A connection is required to move a conversation.',
+
+  // ── Folder ───────────────────────────────────────────────────────────────
+  folderNewConversation: 'New conversation in this folder',
+  folderEmpty: 'No conversations in this folder.',
+  folderNotFound: 'Folder not found.',
+  folderCreateOffline: 'A connection is required to create a folder.',
 
   // ── Create a folder ──────────────────────────────────────────────────────
   folderNameLabel: 'Folder name',
   folderNamePlaceholder: 'E.g. Final exam revision 2025',
   folderDescriptionLabel: 'Description (optional)',
   folderDescriptionPlaceholder: 'E.g. Summary sheets and corrected past papers',
-  folderColorLabel: 'Space colour',
+  folderColorLabel: 'Folder colour',
   folderNameRequired: 'The folder name is required.',
   folderPreviewName: 'New folder',
   folderColorA11y: (name: string) => `${name} colour`,
@@ -109,23 +118,14 @@ export const en: typeof fr = {
 
   // ── Settings ─────────────────────────────────────────────────────────────
   settingsTitle: 'Settings',
-  settingsNotifications: 'Notifications',
   settingsAppearance: 'Appearance',
-  settingsAppearanceValue: 'System',
+  settingsAppearanceChoose: 'Choose appearance',
+  appearanceNames: { light: 'Light', dark: 'Dark', system: 'System' },
   settingsLanguage: 'Language',
   settingsLanguageChoose: 'Choose language',
   languageNames: { fr: 'Français', en: 'English' },
-  settingsStorage: 'Storage',
   settingsHelp: 'Help & support',
   logout: 'Log out',
-
-  // ── Notifications ────────────────────────────────────────────────────────
-  notificationsTitle: 'Notifications',
-  notifNewAnswers: 'New answers',
-  notifNewDocuments: 'Documents added',
-  notifReminders: 'Revision reminders',
-  notifStudentLife: 'Student life',
-  notifAdmin: 'Administrative',
 
   // ── Help ─────────────────────────────────────────────────────────────────
   helpTitle: 'Help',

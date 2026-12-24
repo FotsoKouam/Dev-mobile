@@ -1,4 +1,4 @@
-import type { Db } from './db';
+import { inTransaction, type Db } from './db';
 
 /**
  * File d'attente persistante des questions à envoyer.
@@ -86,7 +86,7 @@ export async function removeFromOutbox(db: Db, localId: string): Promise<void> {
 
 /** La conversation locale a été créée sur le serveur : les questions suivantes y sont rattachées. */
 export async function resolveLocalConversation(db: Db, localKey: string, serverId: string): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.runAsync('INSERT OR REPLACE INTO local_conversations (local_key, server_id) VALUES (?, ?)', [
       localKey,
       serverId,
@@ -101,4 +101,20 @@ export async function serverIdForLocalKey(db: Db, localKey: string): Promise<str
     [localKey],
   );
   return row?.server_id ?? null;
+}
+
+/** Conversation pas encore créée, ouverte depuis un dossier : elle y sera rangée à sa création. */
+export async function setLocalConversationFolder(db: Db, localKey: string, folderId: string): Promise<void> {
+  await db.runAsync('INSERT OR REPLACE INTO local_conversation_folders (local_key, folder_id) VALUES (?, ?)', [
+    localKey,
+    folderId,
+  ]);
+}
+
+export async function folderForLocalKey(db: Db, localKey: string): Promise<string | null> {
+  const row = await db.getFirstAsync<{ folder_id: string }>(
+    'SELECT folder_id FROM local_conversation_folders WHERE local_key = ?',
+    [localKey],
+  );
+  return row?.folder_id ?? null;
 }

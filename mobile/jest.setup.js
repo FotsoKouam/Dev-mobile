@@ -21,6 +21,22 @@ jest.mock('expo-secure-store', () => {
 // SQLite réel (sql.js) à la place du module natif.
 jest.mock('expo-sqlite', () => require('./jest/expo-sqlite-mock'));
 
+// Stockage clé-valeur non sensible d'expo-sqlite (apparence) : en mémoire.
+jest.mock('expo-sqlite/kv-store', () => {
+  const store = new Map();
+  const Storage = {
+    getItem: jest.fn(async (k) => (store.has(k) ? store.get(k) : null)),
+    setItem: jest.fn(async (k, v) => {
+      store.set(k, v);
+    }),
+    removeItem: jest.fn(async (k) => {
+      store.delete(k);
+    }),
+    __reset: () => store.clear(),
+  };
+  return { __esModule: true, default: Storage };
+});
+
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
 // Routeur simulé : les tests vérifient les navigations via `require('expo-router').router`.
@@ -51,6 +67,8 @@ beforeEach(async () => {
   jest.clearAllMocks();
   require('expo-secure-store').__reset();
   require('./src/i18n').__resetLanguageForTests();
+  require('expo-sqlite/kv-store').default.__reset();
+  require('./src/theme/theme').__resetThemeForTests();
   const NetInfo = require('@react-native-community/netinfo');
   NetInfo.useNetInfo.mockReturnValue({ isConnected: true, isInternetReachable: true });
 });

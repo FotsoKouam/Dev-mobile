@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { palette } from '../../theme/campus';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, useTheme } from '../../theme/theme';
 import { Ionicons, type IconName } from './icon';
 
 interface Props {
@@ -29,11 +29,13 @@ export function ListRow({
   divider = false,
   testID,
 }: Props) {
-  const color = destructive ? palette.danger : palette.text;
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const color = destructive ? colors.danger : colors.text;
   const content = (
     <>
       {icon ? (
-        <Ionicons name={icon} size={20} color={destructive ? palette.danger : palette.accentText} />
+        <Ionicons name={icon} size={20} color={destructive ? colors.danger : colors.accentText} />
       ) : null}
       <View style={styles.texts}>
         <Text style={[styles.label, { color }]}>{label}</Text>
@@ -41,7 +43,7 @@ export function ListRow({
       </View>
       {value ? <Text style={styles.valueText}>{value}</Text> : null}
       {right}
-      {showChevron ? <Ionicons name="chevron-forward" size={18} color={palette.textMuted} /> : null}
+      {showChevron ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null}
     </>
   );
   const rowStyle = [styles.row, divider && styles.divider];
@@ -65,7 +67,7 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,12 +75,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
   },
-  divider: { borderTopWidth: 1, borderTopColor: palette.border },
-  pressed: { backgroundColor: palette.background },
+  divider: { borderTopWidth: 1, borderTopColor: c.border },
+  pressed: { backgroundColor: c.background },
   texts: { flex: 1 },
   label: { fontSize: 15, fontWeight: '600' },
-  subtitle: { fontSize: 12, color: palette.textMuted, marginTop: 2 },
-  valueText: { fontSize: 13, color: palette.textMuted },
-});
+  subtitle: { fontSize: 12, color: c.textMuted, marginTop: 2 },
+  valueText: { fontSize: 13, color: c.textMuted },
+}));

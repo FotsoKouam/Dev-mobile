@@ -16,7 +16,7 @@ import { MessageBubble } from '../../components/ui/MessageBubble';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ReferencesSheet } from '../../components/ui/ReferencesSheet';
 import { useT } from '../../i18n';
-import { palette } from '../../theme/campus';
+import { makeStyles, useTheme } from '../../theme/theme';
 import type { ChatMessage, Reference } from '../../types/chat';
 
 /** Android (edge-to-edge depuis le SDK 54) ne redimensionne plus la fenêtre : « padding » sur les deux plateformes. */
@@ -49,6 +49,8 @@ export function ChatView({
   onMenuPress,
   onAvatarPress,
 }: ChatViewProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const t = useT();
   const [openRefs, setOpenRefs] = useState<Reference[] | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -78,7 +80,7 @@ export function ChatView({
       <KeyboardAvoidingView style={styles.flex} behavior={CHAT_KEYBOARD_BEHAVIOR} testID="chat-keyboard-area">
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator color={palette.navy} />
+            <ActivityIndicator color={colors.brand} />
           </View>
         ) : messages.length === 0 ? (
           <EmptyState icon="chatbox-ellipses-outline" title={t.chatEmptyTitle} body={t.chatEmptyBody} />
@@ -94,7 +96,7 @@ export function ChatView({
             ))}
             {sending ? (
               <View style={styles.typing} accessibilityLiveRegion="polite">
-                <ActivityIndicator size="small" color={palette.navy} />
+                <ActivityIndicator size="small" color={colors.brand} />
                 <Text style={styles.typingText}>{t.chatSending}</Text>
               </View>
             ) : null}
@@ -114,12 +116,12 @@ export function ChatView({
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: palette.background },
+const useStyles = makeStyles((c) => ({
+  safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 14, gap: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  typingText: { fontSize: 13, color: palette.textMuted },
-  error: { marginHorizontal: 14, marginTop: 6, fontSize: 13, color: palette.danger, textAlign: 'center' },
-});
+  typingText: { fontSize: 13, color: c.textMuted },
+  error: { marginHorizontal: 14, marginTop: 6, fontSize: 13, color: c.danger, textAlign: 'center' },
+}));
