@@ -1,3 +1,4 @@
-import { ProfileScreen } from '../../../features/profile/ProfileScreen';
+import { SettingsScreen } from '../../../features/profile/SettingsScreen';
 
-export default ProfileScreen;
+// L'onglet « Profil » ouvre directement les paramètres (la page « Mon profil » a été retirée).
+export default SettingsScreen;

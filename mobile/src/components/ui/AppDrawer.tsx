@@ -1,13 +1,13 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { fr } from '../../i18n/fr';
+import { useT, type Strings } from '../../i18n';
 import { fonts, palette, radius, TOUCH_MIN } from '../../theme/campus';
 import { Avatar } from './Avatar';
 import { ConnectionStatus } from './ConnectionStatus';
 import { Ionicons, type IconName } from './icon';
 
-export type DrawerDestination = 'profile' | 'conversations' | 'documents' | 'settings' | 'help';
+export type DrawerDestination = 'conversations' | 'settings' | 'help';
 
 interface Props {
   visible: boolean;
@@ -19,21 +19,22 @@ interface Props {
   onNavigate: (destination: DrawerDestination) => void;
 }
 
-const ITEMS: { key: DrawerDestination; label: string; icon: IconName }[] = [
-  { key: 'conversations', label: fr.drawerMyConversations, icon: 'chatbox-outline' },
-  { key: 'documents', label: fr.drawerDocuments, icon: 'document-outline' },
-  { key: 'settings', label: fr.drawerSettings, icon: 'settings-outline' },
-  { key: 'help', label: fr.drawerHelp, icon: 'help-circle-outline' },
+const ITEMS: { key: DrawerDestination; label: keyof Strings; icon: IconName }[] = [
+  { key: 'conversations', label: 'drawerMyConversations', icon: 'chatbox-outline' },
+  { key: 'settings', label: 'drawerSettings', icon: 'settings-outline' },
+  { key: 'help', label: 'drawerHelp', icon: 'help-circle-outline' },
 ];
 
 /** Tiroir de navigation (panneau bleu marine), ouvert depuis la bannière du chat. */
 export function AppDrawer({ visible, userName, userRole, online, active, onClose, onNavigate }: Props) {
+  const t = useT();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.root}>
         <SafeAreaView style={styles.panel} edges={['top', 'bottom', 'left']}>
           <Pressable
-            onPress={() => onNavigate('profile')}
+            onPress={() => onNavigate('settings')}
+            testID="drawer-user"
             accessibilityRole="button"
             accessibilityLabel={[userName, userRole].filter(Boolean).join(', ')}
             style={styles.user}
@@ -51,17 +52,18 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
           <View style={styles.menu}>
             {ITEMS.map((item) => {
               const selected = item.key === active;
+              const label = t[item.label] as string;
               return (
                 <Pressable
                   key={item.key}
                   onPress={() => onNavigate(item.key)}
                   accessibilityRole="button"
-                  accessibilityLabel={item.label}
+                  accessibilityLabel={label}
                   accessibilityState={{ selected }}
                   style={[styles.item, selected && styles.itemActive]}
                 >
                   <Ionicons name={item.icon} size={18} color={palette.onNavy} />
-                  <Text style={styles.itemText}>{item.label}</Text>
+                  <Text style={styles.itemText}>{label}</Text>
                 </Pressable>
               );
             })}
@@ -75,7 +77,7 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
           style={styles.scrim}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel={fr.drawerClose}
+          accessibilityLabel={t.drawerClose}
           testID="drawer-scrim"
         />
       </View>

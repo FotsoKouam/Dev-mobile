@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,9 +15,12 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { MessageBubble } from '../../components/ui/MessageBubble';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ReferencesSheet } from '../../components/ui/ReferencesSheet';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette } from '../../theme/campus';
 import type { ChatMessage, Reference } from '../../types/chat';
+
+/** Android (edge-to-edge depuis le SDK 54) ne redimensionne plus la fenêtre : « padding » sur les deux plateformes. */
+export const CHAT_KEYBOARD_BEHAVIOR = 'padding' as const;
 
 export interface ChatViewProps {
   title: string;
@@ -28,6 +31,7 @@ export interface ChatViewProps {
   sending?: boolean;
   errorMessage?: string | null;
   onSend: (question: string) => void;
+  onRetry?: (messageId: string) => void;
   onMenuPress: () => void;
   onAvatarPress: () => void;
 }
@@ -41,9 +45,11 @@ export function ChatView({
   sending,
   errorMessage,
   onSend,
+  onRetry,
   onMenuPress,
   onAvatarPress,
 }: ChatViewProps) {
+  const t = useT();
   const [openRefs, setOpenRefs] = useState<Reference[] | null>(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -57,6 +63,12 @@ export function ChatView({
     scrollRef.current?.scrollToEnd({ animated: true });
   }, [messages.length, sending]);
 
+  // Clavier ouvert : la liste se réduit, on garde le dernier message visible au-dessus du champ.
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => scrollRef.current?.scrollToEnd({ animated: true }));
+    return () => sub.remove();
+  }, []);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <AppHeader
@@ -68,25 +80,27 @@ export function ChatView({
       />
       {!online && !bannerDismissed ? <OfflineBanner onDismiss={() => setBannerDismissed(true)} /> : null}
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.flex} behavior={CHAT_KEYBOARD_BEHAVIOR} testID="chat-keyboard-area">
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={palette.navy} />
           </View>
         ) : messages.length === 0 ? (
-          <EmptyState icon="chatbox-ellipses-outline" title={fr.chatEmptyTitle} body={fr.chatEmptyBody} />
+          <EmptyState icon="chatbox-ellipses-outline" title={t.chatEmptyTitle} body={t.chatEmptyBody} />
         ) : (
-          <ScrollView ref={scrollRef} contentContainerStyle={styles.list}>
+          <ScrollView ref={scrollRef} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
             {messages.map((m) => (
-              <MessageBubble key={m.id} message={m} onOpenReferences={(msg) => setOpenRefs(msg.references)} />
+              <MessageBubble
+                key={m.id}
+                message={m}
+                onOpenReferences={(msg) => setOpenRefs(msg.references)}
+                onRetry={onRetry ? (msg) => onRetry(msg.id) : undefined}
+              />
             ))}
             {sending ? (
               <View style={styles.typing} accessibilityLiveRegion="polite">
                 <ActivityIndicator size="small" color={palette.navy} />
-                <Text style={styles.typingText}>{fr.chatSending}</Text>
+                <Text style={styles.typingText}>{t.chatSending}</Text>
               </View>
             ) : null}
           </ScrollView>

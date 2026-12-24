@@ -40,11 +40,3 @@ export interface Folder {
   color: string;
   conversationCount: number;
 }
-
-export interface DocumentItem {
-  id: string;
-  name: string;
-  type: 'pdf' | 'doc' | 'other';
-  date: string;
-  sizeLabel: string;
-}

@@ -9,36 +9,37 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 import { useRouter, useLocalSearchParams, type Href } from 'expo-router';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 
 type StepKey = '1' | '2' | '3' | '4';
+type TextKey = 'onboarding1Title' | 'onboarding1Desc' | 'onboarding2Title' | 'onboarding2Desc' | 'onboarding3Title' | 'onboarding3Desc' | 'onboarding4Title' | 'onboarding4Desc';
 
 interface StepData {
-  title: string;
-  desc: string;
+  title: TextKey;
+  desc: TextKey;
   // TODO: replace require() paths with actual onboarding illustrations
   image: ImageSourcePropType;
 }
 
 const STEPS: Record<StepKey, StepData> = {
   '1': {
-    title: fr.onboarding1Title,
-    desc: fr.onboarding1Desc,
+    title: 'onboarding1Title',
+    desc: 'onboarding1Desc',
     image: require('../../../assets/onboarding/step1.png'),
   },
   '2': {
-    title: fr.onboarding2Title,
-    desc: fr.onboarding2Desc,
+    title: 'onboarding2Title',
+    desc: 'onboarding2Desc',
     image: require('../../../assets/onboarding/step2.png'),
   },
   '3': {
-    title: fr.onboarding3Title,
-    desc: fr.onboarding3Desc,
+    title: 'onboarding3Title',
+    desc: 'onboarding3Desc',
     image: require('../../../assets/onboarding/step3.png'),
   },
   '4': {
-    title: fr.onboarding4Title,
-    desc: fr.onboarding4Desc,
+    title: 'onboarding4Title',
+    desc: 'onboarding4Desc',
     image: require('../../../assets/onboarding/step4.png'),
   },
 };
@@ -46,6 +47,7 @@ const STEPS: Record<StepKey, StepData> = {
 const TOTAL_STEPS = 4;
 
 export default function OnboardingStep() {
+  const t = useT();
   const router = useRouter();
   const { step } = useLocalSearchParams<{ step: string }>();
 
@@ -72,8 +74,8 @@ export default function OnboardingStep() {
         <Image source={stepData.image} style={styles.image} resizeMode="contain" />
 
         {/* Text */}
-        <Text style={styles.title}>{stepData.title}</Text>
-        <Text style={styles.desc}>{stepData.desc}</Text>
+        <Text style={styles.title}>{t[stepData.title]}</Text>
+        <Text style={styles.desc}>{t[stepData.desc]}</Text>
 
         {/* Pagination dots */}
         <View style={styles.dots}>
@@ -92,10 +94,10 @@ export default function OnboardingStep() {
           style={styles.button}
           onPress={handleNext}
           accessibilityRole="button"
-          accessibilityLabel={isLast ? fr.splashButton : fr.nextButton}
+          accessibilityLabel={isLast ? t.splashButton : t.nextButton}
         >
           <Text style={styles.buttonText}>
-            {isLast ? fr.splashButton : fr.nextButton}
+            {isLast ? t.splashButton : t.nextButton}
           </Text>
         </Pressable>
       </View>

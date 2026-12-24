@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette, TOUCH_MIN } from '../../theme/campus';
 import type { Reference } from '../../types/chat';
 import { Ionicons } from './icon';
@@ -13,14 +13,15 @@ interface Props {
 
 /** Pastille « Références (n) » sous une réponse, avec l'aperçu des documents cités. */
 export function ReferencesSummary({ references, onOpen }: Props) {
+  const t = useT();
   if (references.length === 0) return null;
-  const title = fr.referencesTitle(references.length);
+  const title = t.referencesTitle(references.length);
   return (
     <View style={styles.box}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${title}. ${fr.referencesOpen}`}
+        accessibilityLabel={`${title}. ${t.referencesOpen}`}
         style={styles.pill}
         testID="references-pill"
       >

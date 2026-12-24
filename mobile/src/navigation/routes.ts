@@ -9,17 +9,14 @@ export const routes = {
   chatConversation: (id: string) => `/chat/${id}` as Href,
   conversations: '/conversations' as Href,
   newFolder: '/conversations/new-folder' as Href,
-  documents: '/documents' as Href,
-  profile: '/profile' as Href,
-  settings: '/profile/settings' as Href,
+  // L'onglet « Profil » affiche directement les paramètres.
+  settings: '/profile' as Href,
   notifications: '/profile/notifications' as Href,
   help: '/profile/help' as Href,
 };
 
 export const drawerRoutes: Record<DrawerDestination, Href> = {
-  profile: routes.profile,
   conversations: routes.conversations,
-  documents: routes.documents,
   settings: routes.settings,
   help: routes.help,
 };

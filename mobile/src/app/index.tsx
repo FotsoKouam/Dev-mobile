@@ -8,9 +8,10 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n';
 
 export default function SplashScreen() {
+  const t = useT();
   const router = useRouter();
 
   return (
@@ -35,10 +36,10 @@ export default function SplashScreen() {
         <Text style={styles.appName}>
           Campus<Text style={styles.appNameAccent}>IA</Text>
         </Text>
-        <Text style={styles.tagline}>{fr.splashAppTagline}</Text>
+        <Text style={styles.tagline}>{t.splashAppTagline}</Text>
 
-        <Text style={styles.heading}>{fr.splashHeading}</Text>
-        <Text style={styles.body}>{fr.splashBody}</Text>
+        <Text style={styles.heading}>{t.splashHeading}</Text>
+        <Text style={styles.body}>{t.splashBody}</Text>
       </View>
 
       {/* Button pinned to bottom like the design */}
@@ -47,9 +48,9 @@ export default function SplashScreen() {
           style={styles.button}
           onPress={() => router.replace('/onboarding/1' as Href)}
           accessibilityRole="button"
-          accessibilityLabel={fr.splashButton}
+          accessibilityLabel={t.splashButton}
         >
-          <Text style={styles.buttonText}>{fr.splashButton} →</Text>
+          <Text style={styles.buttonText}>{t.splashButton} →</Text>
         </Pressable>
       </View>
     </SafeAreaView>

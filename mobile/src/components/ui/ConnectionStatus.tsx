@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette } from '../../theme/campus';
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
 
 /** Pastille + libellé « En ligne » / « Hors ligne » (le libellé porte l'information, pas la couleur seule). */
 export function ConnectionStatus({ online, tone = 'light' }: Props) {
-  const label = online ? fr.online : fr.offline;
+  const t = useT();
+  const label = online ? t.online : t.offline;
   return (
     <View style={styles.row} accessible accessibilityLabel={label}>
       <View style={[styles.dot, { backgroundColor: online ? palette.online : palette.offline }]} />

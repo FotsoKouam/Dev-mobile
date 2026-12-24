@@ -11,19 +11,20 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
-import { fr } from '../i18n/fr';
+import { useT } from '../i18n';
 import { saveSession } from '../services/session';
 
 // Required for OAuth redirect flow to close the browser session automatically
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
+  const t = useT();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const [loading, setLoading] = useState(false);
   // Retour après un 401 : on l'indique à l'utilisateur
   const [errorMsg, setErrorMsg] = useState<string | null>(
-    reason === 'expired' ? fr.sessionExpired : null,
+    reason === 'expired' ? t.sessionExpired : null,
   );
 
   // useAuthRequest hook from expo-auth-session – the recommended approach
@@ -35,14 +36,14 @@ export default function LoginScreen() {
   useEffect(() => {
     // Échec côté navigateur d'authentification : message générique, aucun détail technique
     if (response?.type === 'error') {
-      setErrorMsg(fr.errorGoogleSignIn);
+      setErrorMsg(t.errorGoogleSignIn);
       return;
     }
     if (response?.type !== 'success') return;
 
     const idToken = (response.params as Record<string, string>)?.id_token;
     if (!idToken) {
-      setErrorMsg(fr.errorNetwork);
+      setErrorMsg(t.errorNetwork);
       return;
     }
 
@@ -57,10 +58,10 @@ export default function LoginScreen() {
         });
 
         if (!res.ok) {
-          if (res.status === 401) setErrorMsg(fr.error401);
-          else if (res.status === 403) setErrorMsg(fr.error403);
-          else if (res.status >= 500) setErrorMsg(fr.errorServer);
-          else setErrorMsg(fr.errorNetwork);
+          if (res.status === 401) setErrorMsg(t.error401);
+          else if (res.status === 403) setErrorMsg(t.error403);
+          else if (res.status >= 500) setErrorMsg(t.errorServer);
+          else setErrorMsg(t.errorNetwork);
           return;
         }
 
@@ -71,7 +72,7 @@ export default function LoginScreen() {
         router.replace('/loading' as Href);
       } catch {
         // No sensitive data in logs
-        setErrorMsg(fr.errorNetwork);
+        setErrorMsg(t.errorNetwork);
       } finally {
         setLoading(false);
       }
@@ -98,10 +99,10 @@ export default function LoginScreen() {
       <Text style={styles.appName}>
         Campus<Text style={styles.appNameAccent}>IA</Text>
       </Text>
-      <Text style={styles.appTagline}>{fr.loginAppTagline}</Text>
+      <Text style={styles.appTagline}>{t.loginAppTagline}</Text>
 
-      <Text style={styles.title}>{fr.loginTitle}</Text>
-      <Text style={styles.desc}>{fr.loginDesc}</Text>
+      <Text style={styles.title}>{t.loginTitle}</Text>
+      <Text style={styles.desc}>{t.loginDesc}</Text>
 
       {errorMsg && <Text style={styles.error}>{errorMsg}</Text>}
 
@@ -111,7 +112,7 @@ export default function LoginScreen() {
         onPress={handleGooglePress}
         disabled={!request || loading}
         accessibilityRole="button"
-        accessibilityLabel={fr.googleButton}
+        accessibilityLabel={t.googleButton}
       >
         {loading ? (
           <ActivityIndicator color="#555" />
@@ -119,7 +120,7 @@ export default function LoginScreen() {
           <>
             {/* Google "G" logo placeholder text – replace with actual SVG/PNG */}
             <Text style={styles.googleLogo}>G</Text>
-            <Text style={styles.googleButtonText}>{fr.googleButton}</Text>
+            <Text style={styles.googleButtonText}>{t.googleButton}</Text>
           </>
         )}
       </Pressable>
@@ -127,10 +128,10 @@ export default function LoginScreen() {
       {/* Legal links */}
       <View style={styles.linksContainer}>
         <Pressable accessibilityRole="link">
-          <Text style={styles.link}>{fr.termsLink}</Text>
+          <Text style={styles.link}>{t.termsLink}</Text>
         </Pressable>
         <Pressable accessibilityRole="link">
-          <Text style={styles.link}>{fr.legalLink}</Text>
+          <Text style={styles.link}>{t.legalLink}</Text>
         </Pressable>
       </View>
     </View>

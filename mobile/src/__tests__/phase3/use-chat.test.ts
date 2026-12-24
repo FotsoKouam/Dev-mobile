@@ -111,4 +111,30 @@ describe('useChat', () => {
     await waitFor(() => expect(result.current.messages.map((m) => m.id)).toEqual(['u5', 'a5']));
     expect(mocked.postMessage).toHaveBeenCalledTimes(1);
   });
+  it('404 à la création (route absente du serveur) : message « indisponible », pas « introuvable »', async () => {
+    mocked.createConversation.mockRejectedValue(new ApiError('notFound', 404));
+    const { result } = await renderHook(() => useChat());
+    await act(async () => result.current.send(QUESTION));
+    await waitFor(() => expect(result.current.errorMessage).toBe(fr.chatUnavailable));
+    expect(result.current.errorMessage).not.toBe(fr.conversationNotFound);
+    expect(result.current.messages[0].status).toBe('failed');
+  });
+
+  it('retry : renvoie une question « Non envoyé » et affiche la réponse', async () => {
+    mocked.createConversation
+      .mockRejectedValueOnce(new ApiError('unavailable', 503))
+      .mockResolvedValueOnce({ id: 'c6', title: 'T', updatedAt: '' });
+    mocked.postMessage.mockResolvedValue({
+      userMessage: msg('u6', 'user', QUESTION),
+      assistantMessage: msg('a6', 'assistant', 'R'),
+    });
+    const { result } = await renderHook(() => useChat());
+    await act(async () => result.current.send(QUESTION));
+    await waitFor(() => expect(result.current.messages[0].status).toBe('failed'));
+    const failedId = result.current.messages[0].id;
+    await act(async () => result.current.retry(failedId));
+    await waitFor(() => expect(result.current.messages.map((m) => m.id)).toEqual(['u6', 'a6']));
+    expect(result.current.errorMessage).toBeNull();
+    expect(mocked.postMessage).toHaveBeenCalledWith('c6', QUESTION);
+  });
 });

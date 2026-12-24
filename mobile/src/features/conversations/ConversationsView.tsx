@@ -7,7 +7,7 @@ import { FolderCard } from '../../components/ui/FolderCard';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { SearchField } from '../../components/ui/SearchField';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette } from '../../theme/campus';
 import type { ConversationSummary, Folder } from '../../types/chat';
 import { groupConversations } from './group';
@@ -35,6 +35,7 @@ export function ConversationsView({
   onNewConversation,
   onCreateFolder,
 }: ConversationsViewProps) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const folderById = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
   const filtered = useMemo(() => {
@@ -62,17 +63,17 @@ export function ConversationsView({
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title={fr.conversationsTitle} onBack={onBack} />
+      <ScreenHeader title={t.conversationsTitle} onBack={onBack} />
       {!online ? <OfflineBanner /> : null}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <SearchField value={query} onChangeText={setQuery} placeholder={fr.conversationsSearch} />
-        <Button label={fr.newConversation} icon="chatbox-ellipses-outline" onPress={onNewConversation} />
-        <Button label={fr.createFolder} icon="folder-open-outline" variant="secondary" onPress={onCreateFolder} />
+        <SearchField value={query} onChangeText={setQuery} placeholder={t.conversationsSearch} />
+        <Button label={t.newConversation} icon="chatbox-ellipses-outline" onPress={onNewConversation} />
+        <Button label={t.createFolder} icon="folder-open-outline" variant="secondary" onPress={onCreateFolder} />
 
         {folders.length > 0 ? (
           <View style={styles.section}>
             <Text style={styles.sectionTitle} accessibilityRole="header">
-              {fr.foldersSection}
+              {t.foldersSection}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.folders}>
               {folders.map((f) => (
@@ -89,12 +90,12 @@ export function ConversationsView({
           </Text>
         ) : null}
 
-        {section(fr.recentSection, groups.recent)}
-        {section(fr.lastWeekSection, groups.lastWeek)}
-        {section(fr.olderSection, groups.older)}
+        {section(t.recentSection, groups.recent)}
+        {section(t.lastWeekSection, groups.lastWeek)}
+        {section(t.olderSection, groups.older)}
 
         {!loading && !errorMessage && filtered.length === 0 ? (
-          <Text style={styles.empty}>{query.trim() ? fr.conversationsNoResult : fr.conversationsEmpty}</Text>
+          <Text style={styles.empty}>{query.trim() ? t.conversationsNoResult : t.conversationsEmpty}</Text>
         ) : null}
       </ScrollView>
     </SafeAreaView>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette, radius, TOUCH_MIN } from '../../theme/campus';
 import { Ionicons } from './icon';
 
@@ -14,6 +14,7 @@ interface Props {
 
 /** Zone de saisie : la question doit faire entre 3 et 500 caractères (règle du backend). */
 export function ChatInput({ onSend, disabled }: Props) {
+  const t = useT();
   const [text, setText] = useState('');
   const trimmed = text.trim();
   const canSend = !disabled && trimmed.length >= QUESTION_MIN && trimmed.length <= QUESTION_MAX;
@@ -29,10 +30,10 @@ export function ChatInput({ onSend, disabled }: Props) {
       <TextInput
         value={text}
         onChangeText={setText}
-        placeholder={fr.chatInputPlaceholder}
+        placeholder={t.chatInputPlaceholder}
         placeholderTextColor={palette.textMuted}
-        accessibilityLabel={fr.chatInputPlaceholder}
-        accessibilityHint={fr.chatQuestionHint}
+        accessibilityLabel={t.chatInputPlaceholder}
+        accessibilityHint={t.chatQuestionHint}
         maxLength={QUESTION_MAX}
         multiline
         style={styles.input}
@@ -42,7 +43,7 @@ export function ChatInput({ onSend, disabled }: Props) {
         onPress={submit}
         disabled={!canSend}
         accessibilityRole="button"
-        accessibilityLabel={fr.chatSend}
+        accessibilityLabel={t.chatSend}
         accessibilityState={{ disabled: !canSend }}
         style={[styles.send, !canSend && styles.sendDisabled]}
         testID="chat-send"

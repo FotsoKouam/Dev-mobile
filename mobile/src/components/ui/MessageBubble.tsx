@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { fr } from '../../i18n/fr';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useT } from '../../i18n';
 import { palette, radius } from '../../theme/campus';
 import type { ChatMessage } from '../../types/chat';
 import { formatTime } from '../../utils/format';
@@ -10,23 +10,38 @@ import { ReferencesSummary } from './ReferencesSummary';
 interface Props {
   message: ChatMessage;
   onOpenReferences: (message: ChatMessage) => void;
+  /** Renvoi d'une question « Non envoyé ». */
+  onRetry?: (message: ChatMessage) => void;
 }
 
-const STATUS_LABEL: Partial<Record<ChatMessage['status'], string>> = {
-  pending: fr.chatPending,
-  failed: fr.chatFailed,
-};
-
-export function MessageBubble({ message, onOpenReferences }: Props) {
+export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
+  const t = useT();
   if (message.role === 'user') {
-    const statusLabel = STATUS_LABEL[message.status];
-    const waiting = message.status === 'pending' || message.status === 'failed';
+    const failed = message.status === 'failed';
+    const waiting = message.status === 'pending' || failed;
+    const statusLabel =
+      message.status === 'pending' ? t.chatPending : failed ? `${t.chatFailed} · ${t.chatRetry}` : null;
+    const bubble = (
+      <View style={[styles.userBubble, waiting && styles.userBubbleWaiting]}>
+        <Text style={styles.userText}>{message.content}</Text>
+        {statusLabel ? <Text style={styles.userStatus}>{statusLabel}</Text> : null}
+      </View>
+    );
     return (
       <View style={styles.userWrap}>
-        <View style={[styles.userBubble, waiting && styles.userBubbleWaiting]}>
-          <Text style={styles.userText}>{message.content}</Text>
-          {statusLabel ? <Text style={styles.userStatus}>{statusLabel}</Text> : null}
-        </View>
+        {failed && onRetry ? (
+          <Pressable
+            onPress={() => onRetry(message)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.chatFailed}. ${t.chatRetry}`}
+            style={styles.retry}
+            testID="message-retry"
+          >
+            {bubble}
+          </Pressable>
+        ) : (
+          bubble
+        )}
         {message.status === 'sent' ? <Text style={styles.time}>{formatTime(message.createdAt)}</Text> : null}
       </View>
     );
@@ -44,6 +59,7 @@ export function MessageBubble({ message, onOpenReferences }: Props) {
 
 const styles = StyleSheet.create({
   userWrap: { alignItems: 'flex-end', gap: 4 },
+  retry: { width: '100%', alignItems: 'flex-end', minHeight: 44 },
   userBubble: {
     maxWidth: '82%',
     backgroundColor: palette.navy,

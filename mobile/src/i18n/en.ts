@@ -1,0 +1,150 @@
+import type { fr } from './fr';
+
+// English UI strings. Must keep exactly the same keys as fr.ts (checked by TypeScript).
+export const en: typeof fr = {
+  // ── Splash ──────────────────────────────────────────────────────────────
+  splashTitle: 'CampusIA',
+  splashAppTagline: 'AI document assistant',
+  splashHeading: 'Your documents,\nyour questions, our answers.',
+  splashBody:
+    "The AI that relies on your school's documents to give you reliable, verifiable answers.",
+  splashButton: 'Get started',
+
+  // ── Onboarding ──────────────────────────────────────────────────────────
+  onboarding1Title: 'Ask your questions with confidence',
+  onboarding1Desc: "The assistant relies only on the school's documents to answer your questions.",
+
+  onboarding2Title: 'Sourced, verifiable answers',
+  onboarding2Desc: 'Every answer comes with precise references: document, page and excerpt.',
+
+  onboarding3Title: 'Even offline',
+  onboarding3Desc: 'Access your already synced conversations and documents, even without a network.',
+
+  onboarding4Title: 'One app for every profile',
+  onboarding4Desc: 'Students, staff and technicians: a single app, with content suited to your needs.',
+
+  nextButton: 'Next',
+
+  // ── Login ────────────────────────────────────────────────────────────────
+  loginAppTagline: 'AI document assistant',
+  loginTitle: 'Ask your questions,\nget sourced answers',
+  loginDesc: 'Sign in to access your space\nand get started.',
+  googleButton: 'Continue with Google',
+  termsLink: 'Terms of use',
+  legalLink: 'Legal notice',
+
+  // ── Common ───────────────────────────────────────────────────────────────
+  back: 'Back',
+  cancel: 'Cancel',
+  create: 'Create',
+  close: 'Close',
+  online: 'Online',
+  offline: 'Offline',
+  openMenu: 'Open menu',
+  openProfile: 'Open settings',
+  comingSoonTitle: 'Coming soon',
+  comingSoonBody: 'This feature is coming soon.',
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  tabChat: 'Chat',
+  tabConversations: 'Conversations',
+  tabProfile: 'Profile',
+
+  // ── Loading ──────────────────────────────────────────────────────────────
+  loadingTitle: 'Loading…',
+  loadingBody: 'Getting your space ready.',
+
+  // ── Chat ─────────────────────────────────────────────────────────────────
+  chatNewConversationTitle: 'New conversation',
+  chatEmptyTitle: 'Ask your first question',
+  chatEmptyBody: "The assistant will look for the answer in the selected space's documents.",
+  chatInputPlaceholder: 'Ask your question…',
+  chatSend: 'Send question',
+  chatOfflineBanner: 'Offline — synced content available',
+  chatDismissBanner: 'Hide banner',
+  chatPending: 'Waiting for connection…',
+  chatSending: 'The assistant is writing its answer…',
+  chatFailed: 'Not sent',
+  chatRetry: 'Tap to retry',
+  chatQuestionHint: 'The question must be between 3 and 500 characters.',
+  referencesTitle: (n: number) => `References (${n})`,
+  referencesOpen: 'See references',
+  referencePage: (p: number) => `p. ${p}`,
+
+  // ── Conversations ────────────────────────────────────────────────────────
+  conversationsTitle: 'My conversations',
+  conversationsSearch: 'Search a conversation…',
+  newConversation: 'New conversation',
+  createFolder: 'Create a folder',
+  foldersSection: 'Folders',
+  recentSection: 'Most recent',
+  lastWeekSection: 'Last week',
+  olderSection: 'Older',
+  folderCount: (n: number) => `${n} conversation${n > 1 ? 's' : ''}`,
+  seeMoreFolders: 'See more folders',
+  conversationsEmpty: 'No conversations yet.',
+  conversationsNoResult: 'No conversation matches your search.',
+
+  // ── Create a folder ──────────────────────────────────────────────────────
+  folderNameLabel: 'Folder name',
+  folderNamePlaceholder: 'E.g. Final exam revision 2025',
+  folderDescriptionLabel: 'Description (optional)',
+  folderDescriptionPlaceholder: 'E.g. Summary sheets and corrected past papers',
+  folderColorLabel: 'Space colour',
+  folderNameRequired: 'The folder name is required.',
+  folderPreviewName: 'New folder',
+  folderColorA11y: (name: string) => `${name} colour`,
+  folderColorNames: {
+    navy: 'Navy',
+    orange: 'Orange',
+    green: 'Green',
+    red: 'Red',
+    light: 'Light blue',
+  },
+
+  // ── Drawer ───────────────────────────────────────────────────────────────
+  drawerMyConversations: 'My conversations',
+  drawerSettings: 'Settings',
+  drawerHelp: 'Help',
+  drawerClose: 'Close menu',
+
+  // ── Settings ─────────────────────────────────────────────────────────────
+  settingsTitle: 'Settings',
+  settingsNotifications: 'Notifications',
+  settingsAppearance: 'Appearance',
+  settingsAppearanceValue: 'System',
+  settingsLanguage: 'Language',
+  settingsLanguageChoose: 'Choose language',
+  languageNames: { fr: 'Français', en: 'English' },
+  settingsStorage: 'Storage',
+  settingsHelp: 'Help & support',
+  logout: 'Log out',
+
+  // ── Notifications ────────────────────────────────────────────────────────
+  notificationsTitle: 'Notifications',
+  notifNewAnswers: 'New answers',
+  notifNewDocuments: 'Documents added',
+  notifReminders: 'Revision reminders',
+  notifStudentLife: 'Student life',
+  notifAdmin: 'Administrative',
+
+  // ── Help ─────────────────────────────────────────────────────────────────
+  helpTitle: 'Help',
+  helpGuide: 'Quick guide',
+  helpFaq: 'FAQ',
+  helpContact: 'Contact support',
+  helpTerms: 'Terms of use',
+  helpLegal: 'Legal notice',
+
+  // ── Errors ───────────────────────────────────────────────────────────────
+  error401: 'Invalid credentials. Please try again.',
+  error403: 'Access denied. Your account is not authorised.',
+  errorNetwork: 'Network problem. Check your connection.',
+  errorServer: 'Server error. Please try again later.',
+  sessionExpired: 'Your session has expired.',
+  chatForbidden: 'Chat is reserved for user accounts.',
+  chatUnavailable: 'The answer is temporarily unavailable.',
+  conversationNotFound: 'Conversation not found.',
+  errorConfig: 'The service is not configured. Contact support.',
+  errorGoogleSignIn: 'Google sign-in failed. Please try again.',
+};

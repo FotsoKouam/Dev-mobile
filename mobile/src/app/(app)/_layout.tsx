@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { Ionicons, type IconName } from '../../components/ui/icon';
-import { fr } from '../../i18n/fr';
+import { useT } from '../../i18n';
 import { palette } from '../../theme/campus';
 
 const icon =
@@ -11,8 +11,9 @@ const icon =
     <Ionicons name={name} color={color as string} size={size} />
   );
 
-/** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Documents, Profil. */
+/** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Profil (paramètres). */
 export default function AppTabsLayout() {
+  const t = useT();
   return (
     <Tabs
       screenOptions={{
@@ -25,14 +26,13 @@ export default function AppTabsLayout() {
     >
       <Tabs.Screen
         name="chat"
-        options={{ title: fr.tabChat, tabBarIcon: icon('chatbox-outline'), tabBarStyle: { display: 'none' } }}
+        options={{ title: t.tabChat, tabBarIcon: icon('chatbox-outline'), tabBarStyle: { display: 'none' } }}
       />
       <Tabs.Screen
         name="conversations"
-        options={{ title: fr.tabConversations, tabBarIcon: icon('chatbubbles-outline') }}
+        options={{ title: t.tabConversations, tabBarIcon: icon('chatbubbles-outline') }}
       />
-      <Tabs.Screen name="documents" options={{ title: fr.tabDocuments, tabBarIcon: icon('folder-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: fr.tabProfile, tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: t.tabProfile, tabBarIcon: icon('person-outline') }} />
     </Tabs>
   );
 }

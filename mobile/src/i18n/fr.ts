@@ -1,4 +1,4 @@
-// French translations for mobile app UI
+// Textes français de l'application (référence : en.ts doit avoir exactement les mêmes clés).
 export const fr = {
   // ── Splash ──────────────────────────────────────────────────────────────
   splashTitle: 'CampusIA',
@@ -35,10 +35,6 @@ export const fr = {
   termsLink: "Conditions d'utilisation",
   legalLink: 'Mentions légales',
 
-  // ── Home placeholder ─────────────────────────────────────────────────────
-  homeWelcome: 'Connecté en tant que',
-  logoutButton: 'Se déconnecter',
-
   // ── Commun ───────────────────────────────────────────────────────────────
   back: 'Retour',
   cancel: 'Annuler',
@@ -47,14 +43,13 @@ export const fr = {
   online: 'En ligne',
   offline: 'Hors ligne',
   openMenu: 'Ouvrir le menu',
-  openProfile: 'Ouvrir le profil',
+  openProfile: 'Ouvrir les paramètres',
   comingSoonTitle: 'Bientôt disponible',
   comingSoonBody: 'Cette fonctionnalité arrive prochainement.',
 
   // ── Onglets ──────────────────────────────────────────────────────────────
   tabChat: 'Chat',
   tabConversations: 'Conversations',
-  tabDocuments: 'Documents',
   tabProfile: 'Profil',
 
   // ── Chargement ───────────────────────────────────────────────────────────
@@ -72,6 +67,7 @@ export const fr = {
   chatPending: 'En attente de connexion…',
   chatSending: "L'assistant rédige sa réponse…",
   chatFailed: 'Non envoyé',
+  chatRetry: 'Toucher pour réessayer',
   chatQuestionHint: 'La question doit contenir entre 3 et 500 caractères.',
   referencesTitle: (n: number) => `Références (${n})`,
   referencesOpen: 'Voir les références',
@@ -110,34 +106,21 @@ export const fr = {
 
   // ── Tiroir ───────────────────────────────────────────────────────────────
   drawerMyConversations: 'Mes conversations',
-  drawerDocuments: 'Documents',
   drawerSettings: 'Paramètres',
   drawerHelp: 'Aide',
   drawerClose: 'Fermer le menu',
 
-  // ── Documents ────────────────────────────────────────────────────────────
-  documentsTitle: 'Documents',
-  documentsSearch: 'Rechercher un document…',
-  documentsEmpty: 'Aucun document trouvé.',
-
   // ── Paramètres ───────────────────────────────────────────────────────────
   settingsTitle: 'Paramètres',
-  settingsAccount: 'Compte',
   settingsNotifications: 'Notifications',
   settingsAppearance: 'Apparence',
   settingsAppearanceValue: 'Système',
   settingsLanguage: 'Langue',
-  settingsLanguageValue: 'Français',
+  settingsLanguageChoose: 'Choisir la langue',
+  languageNames: { fr: 'Français', en: 'English' },
   settingsStorage: 'Stockage',
   settingsHelp: 'Aide & support',
   logout: 'Déconnexion',
-
-  // ── Profil ───────────────────────────────────────────────────────────────
-  profileTitle: 'Mon profil',
-  profileSpaces: 'Mes espaces',
-  profileDownloads: 'Téléchargements',
-  profilePreferences: 'Préférences',
-  profileHelp: 'Aide',
 
   // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',

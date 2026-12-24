@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ChatView, type ChatViewProps } from '../../features/chat/ChatView';
+import { CHAT_KEYBOARD_BEHAVIOR, ChatView, type ChatViewProps } from '../../features/chat/ChatView';
 import { fr } from '../../i18n/fr';
 import { mockMessages, mockPendingMessage, mockReferences } from '../../mocks/chat';
 
@@ -70,5 +70,22 @@ describe('ChatView', () => {
   it('affiche le message d’erreur fourni', async () => {
     await setup({ errorMessage: fr.errorServer });
     expect(screen.getByText(fr.errorServer)).toBeTruthy();
+  });
+  it('question « Non envoyé » : toucher la bulle relance l’envoi', async () => {
+    const onRetry = jest.fn();
+    const failed = { ...mockPendingMessage, id: 'local-9', status: 'failed' as const };
+    await setup({ messages: [failed], onRetry });
+    expect(screen.getByText(`${fr.chatFailed} · ${fr.chatRetry}`)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('message-retry'));
+    expect(onRetry).toHaveBeenCalledWith('local-9');
+  });
+
+  it('clavier : la zone liste + saisie est poussée au-dessus du clavier sur Android comme sur iOS', async () => {
+    await setup();
+    expect(CHAT_KEYBOARD_BEHAVIOR).toBe('padding');
+    const area = screen.getByTestId('chat-keyboard-area');
+    // Le champ de saisie est bien dans la zone qui remonte avec le clavier.
+    expect(screen.getByTestId('chat-input')).toBeTruthy();
+    expect(area).toContainElement(screen.getByTestId('chat-input'));
   });
 });
