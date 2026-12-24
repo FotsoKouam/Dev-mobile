@@ -63,7 +63,6 @@ export const fr = {
   chatInputPlaceholder: 'Pose ta question…',
   chatSend: 'Envoyer la question',
   chatOfflineBanner: 'Hors ligne — contenu synchronisé disponible',
-  chatDismissBanner: 'Masquer le bandeau',
   chatPending: 'En attente de connexion…',
   chatSending: "L'assistant rédige sa réponse…",
   chatFailed: 'Non envoyé',

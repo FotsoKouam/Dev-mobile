@@ -51,12 +51,19 @@ describe('ChatView', () => {
     expect(screen.queryByText(mockReferences[0].excerpt!)).toBeNull();
   });
 
-  it('hors ligne : bandeau masquable et message « En attente de connexion »', async () => {
+  it('hors ligne : bandeau toujours visible, « En attente de connexion », références consultables', async () => {
     await setup({ online: false, messages: [...mockMessages, mockPendingMessage] });
     expect(screen.getByText(fr.chatOfflineBanner)).toBeTruthy();
+    expect(screen.queryByLabelText('Masquer le bandeau')).toBeNull();
     expect(screen.getByText(fr.chatPending)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText(fr.chatDismissBanner));
-    expect(screen.queryByText(fr.chatOfflineBanner)).toBeNull();
+    await fireEvent.press(screen.getByTestId('references-pill'));
+    expect(screen.getByText(mockReferences[0].excerpt!)).toBeTruthy();
+    expect(screen.getByText(fr.chatOfflineBanner)).toBeTruthy();
+  });
+
+  it('en ligne : pas de bandeau', async () => {
+    await setup({ online: true, messages: mockMessages });
+    expect(screen.queryByTestId('offline-banner')).toBeNull();
   });
 
   it('bannière : menu et avatar déclenchent leurs actions', async () => {

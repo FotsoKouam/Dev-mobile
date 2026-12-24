@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,39 @@ import {
 } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useT } from '../i18n';
+import { resolveStartRoute } from '../services/onboarding';
 
-export default function SplashScreen() {
+/**
+ * Point d'entrée « / » : relit la session au lancement.
+ * Session présente → chat (via /loading) ; onboarding déjà vu → connexion ;
+ * sinon (première ouverture) → splash puis onboarding.
+ */
+export default function StartScreen() {
+  const router = useRouter();
+  const [showSplash, setShowSplash] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    resolveStartRoute()
+      .then((route) => {
+        if (!active) return;
+        if (route) router.replace(route);
+        else setShowSplash(true);
+      })
+      .catch(() => {
+        if (active) setShowSplash(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  // Pendant la lecture (quelques millisecondes) : même fond que l'écran de démarrage natif.
+  if (!showSplash) return <View style={styles.boot} testID="start-pending" />;
+  return <SplashScreen />;
+}
+
+function SplashScreen() {
   const t = useT();
   const router = useRouter();
 
@@ -58,6 +89,7 @@ export default function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
+  boot: { flex: 1, backgroundColor: '#001F3F' },
   safe: {
     flex: 1,
     backgroundColor: '#EDF2F7', // light blue-grey background from screenshot

@@ -51,13 +51,7 @@ export function ChatView({
 }: ChatViewProps) {
   const t = useT();
   const [openRefs, setOpenRefs] = useState<Reference[] | null>(null);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-
-  // Le bandeau réapparaît à chaque nouvelle perte de connexion.
-  useEffect(() => {
-    if (online) setBannerDismissed(false);
-  }, [online]);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -78,7 +72,8 @@ export function ChatView({
         onMenuPress={onMenuPress}
         onAvatarPress={onAvatarPress}
       />
-      {!online && !bannerDismissed ? <OfflineBanner onDismiss={() => setBannerDismissed(true)} /> : null}
+      {/* Hors ligne : bandeau toujours visible (contenu synchronisé consultable, questions mises en file). */}
+      {!online ? <OfflineBanner /> : null}
 
       <KeyboardAvoidingView style={styles.flex} behavior={CHAT_KEYBOARD_BEHAVIOR} testID="chat-keyboard-area">
         {loading ? (

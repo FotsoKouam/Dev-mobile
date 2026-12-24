@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams, type Href } from 'expo-router';
 import { useT } from '../../i18n';
+import { markOnboardingSeen } from '../../services/onboarding';
 
 type StepKey = '1' | '2' | '3' | '4';
 type TextKey = 'onboarding1Title' | 'onboarding1Desc' | 'onboarding2Title' | 'onboarding2Desc' | 'onboarding3Title' | 'onboarding3Desc' | 'onboarding4Title' | 'onboarding4Desc';
@@ -59,8 +60,10 @@ export default function OnboardingStep() {
   const stepData = useMemo(() => STEPS[stepKey], [stepKey]);
   const isLast = stepNum === TOTAL_STEPS;
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (isLast) {
+      // Onboarding terminé : il ne sera plus proposé aux prochaines ouvertures.
+      await markOnboardingSeen();
       router.replace('/login' as Href);
     } else {
       router.replace(`/onboarding/${stepNum + 1}` as Href);
