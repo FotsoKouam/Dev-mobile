@@ -15,6 +15,7 @@
     },
     "android": {
       "package": "com.campusia.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#001F3F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,7 +38,8 @@
           "imageWidth": 160
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/with-upload-signing"
     ],
     "experiments": {
       "typedRoutes": true,
