@@ -4,10 +4,12 @@ import { downloadDocument, removeDownload, syncDocumentList } from '../../offlin
 import { getCachedDocument, listCachedDocuments, markDocumentDownloaded } from '../../offline/documents-cache';
 import * as files from '../../offline/document-files';
 import * as api from '../../services/documents';
+import * as notifier from '../../notifications/notifier';
 import type { UserDocument } from '../../types/documents';
 
 jest.mock('../../services/documents');
 jest.mock('../../offline/document-files');
+jest.mock('../../notifications/notifier', () => ({ notifyDocumentsAdded: jest.fn() }));
 
 const apiMock = api as jest.Mocked<typeof api>;
 const filesMock = files as jest.Mocked<typeof files>;
@@ -47,6 +49,25 @@ afterEach(async () => {
 });
 
 describe('synchronisation des documents', () => {
+  it('notifie les nouveaux documents, mais pas le tout premier chargement', async () => {
+    const { db: d } = await db();
+    const notify = notifier.notifyDocumentsAdded as jest.Mock;
+    notify.mockClear();
+    apiMock.fetchDocumentsManifest.mockResolvedValue(manifestOf(['a']));
+    apiMock.listUserDocuments.mockResolvedValue({ items: [doc('a')], total: 1 });
+    await syncDocumentList(d);
+    expect(notify).not.toHaveBeenCalled();
+
+    apiMock.fetchDocumentsManifest.mockResolvedValue(manifestOf(['a', 'b', 'c']));
+    apiMock.listUserDocuments.mockResolvedValue({ items: [doc('a'), doc('b'), doc('c')], total: 3 });
+    await syncDocumentList(d);
+    expect(notify).toHaveBeenCalledWith(2);
+
+    notify.mockClear();
+    await syncDocumentList(d);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('enregistre la liste du serveur, page par page', async () => {
     const { db: d } = await db();
     apiMock.fetchDocumentsManifest.mockResolvedValue(manifestOf(['a', 'b']));
