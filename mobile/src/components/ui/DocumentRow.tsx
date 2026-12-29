@@ -4,6 +4,7 @@ import { useT } from '../../i18n';
 import { radius, TOUCH_MIN } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import type { CachedDocument } from '../../types/documents';
+import { formatShortDate } from '../../utils/format';
 import { formatSize } from '../../utils/format-size';
 import { Ionicons } from './icon';
 
@@ -44,13 +45,13 @@ function DocumentRowBase({ document: doc, progress, onDownload, onRemove, onOpen
         testID={`document-open-${doc.id}`}
       >
       <View style={styles.icon}>
-        <Ionicons name="document-text-outline" size={20} color={colors.brand} />
+        <Ionicons name="document-text-outline" size={20} color={colors.danger} />
       </View>
       <View style={styles.texts}>
         <Text style={styles.title} numberOfLines={2}>
           {doc.name}
         </Text>
-        <Text style={styles.meta}>{[doc.spaceName, size].join(' · ')}</Text>
+        <Text style={styles.meta}>{[formatShortDate(doc.updatedAt), size].filter(Boolean).join(' · ')}</Text>
         {state ? (
           <Text style={[styles.state, doc.outdated && styles.stateWarning]}>
             {downloading ? `${state} ${Math.round((progress ?? 0) * 100)} %` : state}
@@ -111,7 +112,7 @@ const useStyles = makeStyles((c) => ({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: c.background,
+    backgroundColor: c.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
