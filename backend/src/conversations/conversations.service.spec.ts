@@ -155,7 +155,7 @@ describe('ConversationsService', () => {
       const res = await service.listConversations(mockStudentUser, 1, 10);
 
       expect(conversationsRepoMock.findAndCount).toHaveBeenCalledWith({
-        where: { userId: mockStudentUser.id },
+        where: { userId: mockStudentUser.id, status: ConversationStatus.ACTIVE },
         order: { updatedAt: 'DESC' },
         skip: 0,
         take: 10,
@@ -453,7 +453,7 @@ describe('ConversationsService', () => {
       });
       expect(conversationsRepoMock.findAndCount).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { userId: mockStudentUser.id, folderId: ownFolder.id },
+          where: { userId: mockStudentUser.id, folderId: ownFolder.id, status: ConversationStatus.ACTIVE },
         }),
       );
       expect(res.data[0].folderId).toBe(ownFolder.id);
