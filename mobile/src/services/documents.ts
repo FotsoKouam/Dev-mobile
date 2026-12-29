@@ -1,5 +1,6 @@
 import { API_URL } from '../config/env';
 import type { ManifestItem, UserDocument } from '../types/documents';
+import { isDemoToken } from './demo-backend';
 import { ApiError, apiRequest } from './http';
 import { getAccessToken } from './session';
 
@@ -35,8 +36,9 @@ export async function fetchDocumentsManifest(): Promise<ManifestItem[]> {
 export async function documentDownloadRequest(
   documentId: string,
 ): Promise<{ url: string; headers: Record<string, string> }> {
-  if (!API_URL) throw new ApiError('config');
   const token = await getAccessToken();
+  if (isDemoToken(token)) return { url: 'demo://download', headers: {} };
+  if (!API_URL) throw new ApiError('config');
   return {
     url: `${API_URL.replace(/\/+$/, '')}/api/me/documents/${encodeURIComponent(documentId)}/download`,
     headers: token ? { Authorization: `Bearer ${token}` } : {},

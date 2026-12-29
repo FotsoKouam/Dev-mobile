@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { demoDocumentContent } from '../services/demo-backend';
 import { documentDownloadRequest } from '../services/documents';
 import type { UserDocument } from '../types/documents';
 
@@ -45,13 +46,19 @@ export async function downloadDocumentFile(
   const { url, headers } = await documentDownloadRequest(doc.id);
 
   try {
-    await File.downloadFileAsync(url, partFile, {
-      headers,
-      idempotent: true,
-      onProgress: (p) => {
-        if (onProgress && p.totalBytes > 0) onProgress(Math.min(1, p.bytesWritten / p.totalBytes));
-      },
-    });
+    if (__DEV__ && url === 'demo://download') {
+      // Mode démo : le fichier est fabriqué sur place (aucun serveur).
+      partFile.create({ overwrite: true });
+      partFile.write(demoDocumentContent(doc.id));
+    } else {
+      await File.downloadFileAsync(url, partFile, {
+        headers,
+        idempotent: true,
+        onProgress: (p) => {
+          if (onProgress && p.totalBytes > 0) onProgress(Math.min(1, p.bytesWritten / p.totalBytes));
+        },
+      });
+    }
     if (partFile.size !== doc.sizeBytes) throw new DocumentDownloadError('incomplete');
     if (finalFile.exists) finalFile.delete();
     partFile.move(finalFile);
