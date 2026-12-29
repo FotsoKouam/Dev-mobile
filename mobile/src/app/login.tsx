@@ -243,7 +243,7 @@ const useStyles = makeStyles((c) => ({
     textDecorationLine: 'underline',
   },
   error: {
-    color: c.danger,
+    color: c.dangerText,
     fontSize: 13,
     marginBottom: 12,
     textAlign: 'center',

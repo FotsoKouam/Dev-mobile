@@ -201,5 +201,5 @@ const useStyles = makeStyles((c) => ({
   list: { padding: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   typingText: { fontSize: 13, color: c.textMuted },
-  error: { marginHorizontal: 14, marginTop: 6, fontSize: 13, color: c.danger, textAlign: 'center' },
+  error: { marginHorizontal: 14, marginTop: 6, fontSize: 13, color: c.dangerText, textAlign: 'center' },
 }));

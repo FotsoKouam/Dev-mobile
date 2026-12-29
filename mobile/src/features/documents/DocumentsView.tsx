@@ -106,7 +106,7 @@ const useStyles = makeStyles((c) => ({
   content: { padding: 14, paddingBottom: 32 },
   header: { gap: 10, marginBottom: 12 },
   storage: { fontSize: 12, color: c.textMuted },
-  message: { fontSize: 13, color: c.danger, textAlign: 'center' },
+  message: { fontSize: 13, color: c.dangerText, textAlign: 'center' },
   loader: { marginTop: 24 },
   empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 24 },
 }));

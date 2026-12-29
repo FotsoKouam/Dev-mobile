@@ -94,7 +94,7 @@ const useStyles = makeStyles((c) => ({
   list: { padding: 14, paddingBottom: 32 },
   header: { gap: 10, marginBottom: 12 },
   hint: { fontSize: 12, color: c.textMuted },
-  error: { fontSize: 13, color: c.danger, textAlign: 'center' },
+  error: { fontSize: 13, color: c.dangerText, textAlign: 'center' },
   empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 24 },
   card: {
     backgroundColor: c.surface,

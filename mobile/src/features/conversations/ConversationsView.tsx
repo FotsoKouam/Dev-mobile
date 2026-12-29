@@ -154,6 +154,6 @@ const useStyles = makeStyles((c) => ({
   sectionTitle: { fontSize: 12, fontWeight: '700', color: c.textMuted },
   folders: { gap: 8 },
   loader: { marginTop: 12 },
-  error: { fontSize: 13, color: c.danger, textAlign: 'center', marginTop: 8 },
+  error: { fontSize: 13, color: c.dangerText, textAlign: 'center', marginTop: 8 },
   empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 16 },
 }));

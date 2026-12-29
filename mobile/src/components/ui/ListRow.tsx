@@ -31,7 +31,7 @@ export function ListRow({
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const color = destructive ? colors.danger : colors.text;
+  const color = destructive ? colors.dangerText : colors.text;
   const content = (
     <>
       {icon ? (

@@ -68,5 +68,5 @@ const useStyles = makeStyles((c) => ({
   pressed: { backgroundColor: c.background },
   cancelText: { fontSize: 15, fontWeight: '600', color: c.textMuted },
   confirmText: { fontSize: 15, fontWeight: '700', color: c.brand },
-  destructive: { color: c.danger },
+  destructive: { color: c.dangerText },
 }));

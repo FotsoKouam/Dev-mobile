@@ -121,6 +121,6 @@ const useStyles = makeStyles((c) => ({
   count: { fontSize: 13, fontWeight: '700', color: c.text },
   description: { fontSize: 12, color: c.textMuted, marginTop: 2 },
   loader: { marginTop: 12 },
-  error: { fontSize: 13, color: c.danger, textAlign: 'center', marginTop: 8 },
+  error: { fontSize: 13, color: c.dangerText, textAlign: 'center', marginTop: 8 },
   empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 16 },
 }));
