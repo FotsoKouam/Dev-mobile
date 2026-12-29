@@ -5,6 +5,7 @@ import { useSessionExpired } from '../../hooks/use-session-expired';
 import { currentDb } from '../../offline/db';
 import { DocumentDownloadError } from '../../offline/document-files';
 import { downloadedBytes, listCachedDocuments } from '../../offline/documents-cache';
+import { openDocumentFile, type OpenResult } from '../../offline/open-document';
 import { downloadDocument, removeDownload, syncDocumentList } from '../../offline/documents-sync';
 import { getStrings } from '../../i18n';
 import { isUnauthorized, messageForError } from '../../services/error-messages';
@@ -24,6 +25,8 @@ export interface UseDocumentsResult {
   setSearch: (text: string) => void;
   download: (doc: CachedDocument) => Promise<void>;
   remove: (doc: CachedDocument) => Promise<void>;
+  /** Consulte un document téléchargé ; renvoie du texte à afficher en mode démo. */
+  open: (doc: CachedDocument) => Promise<OpenResult | undefined>;
 }
 
 /**
@@ -115,6 +118,21 @@ export function useDocuments(): UseDocumentsResult {
     [online, reload, onSessionExpired],
   );
 
+  const open = useCallback(async (doc: CachedDocument) => {
+    const t = getStrings();
+    if (!doc.downloaded || !doc.localPath) {
+      setMessage(t.documentsNeedsDownload);
+      return undefined;
+    }
+    setMessage(null);
+    try {
+      return await openDocumentFile(doc);
+    } catch {
+      setMessage(t.documentsOpenFailed);
+      return undefined;
+    }
+  }, []);
+
   const remove = useCallback(
     async (doc: CachedDocument) => {
       await removeDownload(doc.id);
@@ -123,5 +141,5 @@ export function useDocuments(): UseDocumentsResult {
     [reload],
   );
 
-  return { documents, loading, online, message, storageBytes, progress, search, setSearch, download, remove };
+  return { documents, loading, online, message, storageBytes, progress, search, setSearch, download, remove, open };
 }

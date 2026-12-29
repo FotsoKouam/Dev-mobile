@@ -13,10 +13,12 @@ interface Props {
   progress?: number;
   onDownload: (doc: CachedDocument) => void;
   onRemove: (doc: CachedDocument) => void;
+  /** Consulte le document (téléchargé : ouvert ; sinon : invite à le télécharger). */
+  onOpen: (doc: CachedDocument) => void;
 }
 
 /** Ligne d'un document : nom, espace, taille, état, et action de téléchargement ou de suppression. */
-function DocumentRowBase({ document: doc, progress, onDownload, onRemove }: Props) {
+function DocumentRowBase({ document: doc, progress, onDownload, onRemove, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -33,7 +35,14 @@ function DocumentRowBase({ document: doc, progress, onDownload, onRemove }: Prop
   const actionLabel = doc.outdated ? t.documentsUpdate : t.documentsDownload;
 
   return (
-    <View style={styles.row} accessible accessibilityLabel={t.documentRowLabel(doc.name, state, size)}>
+    <View style={styles.row}>
+      <Pressable
+        style={styles.open}
+        onPress={() => onOpen(doc)}
+        accessibilityRole="button"
+        accessibilityLabel={`${t.documentOpenLabel(doc.name)}, ${t.documentRowLabel(doc.name, state, size)}`}
+        testID={`document-open-${doc.id}`}
+      >
       <View style={styles.icon}>
         <Ionicons name="document-text-outline" size={20} color={colors.brand} />
       </View>
@@ -48,6 +57,7 @@ function DocumentRowBase({ document: doc, progress, onDownload, onRemove }: Prop
           </Text>
         ) : null}
       </View>
+      </Pressable>
       {downloading ? (
         <View style={styles.action} accessibilityRole="progressbar" accessibilityLabel={t.documentsDownloading}>
           <ActivityIndicator color={colors.brand} />
@@ -105,6 +115,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   texts: { flex: 1, paddingVertical: 10 },
   title: { fontSize: 14, fontWeight: '700', color: c.text },
   meta: { fontSize: 12, color: c.textMuted, marginTop: 2 },

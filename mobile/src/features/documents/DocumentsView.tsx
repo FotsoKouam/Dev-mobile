@@ -21,6 +21,7 @@ export interface DocumentsViewProps {
   onSearchChange: (text: string) => void;
   onDownload: (doc: CachedDocument) => void;
   onRemove: (doc: CachedDocument) => void;
+  onOpen: (doc: CachedDocument) => void;
   onBack?: () => void;
 }
 
@@ -38,6 +39,7 @@ export function DocumentsView({
   onSearchChange,
   onDownload,
   onRemove,
+  onOpen,
   onBack,
 }: DocumentsViewProps) {
   const { colors } = useTheme();
@@ -47,9 +49,9 @@ export function DocumentsView({
 
   const renderItem = useCallback(
     ({ item }: { item: CachedDocument }) => (
-      <DocumentRow document={item} progress={progress[item.id]} onDownload={onDownload} onRemove={onRemove} />
+      <DocumentRow document={item} progress={progress[item.id]} onDownload={onDownload} onRemove={onRemove} onOpen={onOpen} />
     ),
-    [progress, onDownload, onRemove],
+    [progress, onDownload, onRemove, onOpen],
   );
 
   const header = (
