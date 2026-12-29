@@ -192,14 +192,27 @@ export const fr = {
   settingsLanguageChoose: 'Choisir la langue',
   languageNames: { fr: 'Français', en: 'English' },
   settingsNotifications: 'Notifications',
+  settingsAccount: 'Compte',
+  settingsStorage: 'Stockage',
+  storageQuota: '2 Go',
   settingsHelp: 'Aide & support',
   logout: 'Déconnexion',
 
+  // ── Mon Profil ───────────────────────────────────────────────────────────
+  profileTitle: 'Mon Profil',
+  profileRoleStudent: 'Étudiant',
+  profileSpaces: 'Mes espaces',
+  profileDownloads: 'Téléchargements',
+  profilePreferences: 'Préférences',
+  profileHelp: 'Aide',
+
   // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',
-  notificationsAnswers: 'Réponses de l’assistant',
-  notificationsDocuments: 'Nouveaux documents',
-  notificationsReminders: 'Rappels',
+  notificationsAnswers: 'Nouvelles réponses',
+  notificationsDocuments: 'Documents ajoutés',
+  notificationsReminders: 'Rappels de révision',
+  notificationsStudentLife: 'Vie étudiante',
+  notificationsAdmin: 'Administratif',
 
   // ── Aide ─────────────────────────────────────────────────────────────────
   helpTitle: 'Aide',

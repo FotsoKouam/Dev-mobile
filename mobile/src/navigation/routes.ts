@@ -18,8 +18,9 @@ export const routes = {
   folder: (id: string) => `/conversations/folder/${id}` as Href,
   /** Nouvelle conversation rangée dans un dossier. */
   newChatInFolder: (folderId: string) => `/chat?folderId=${encodeURIComponent(folderId)}` as Href,
-  // L'onglet « Profil » affiche directement les paramètres.
-  settings: '/profile' as Href,
+  // L'onglet « Profil » ouvre « Mon Profil » ; les paramètres sont une page à part.
+  profile: '/profile' as Href,
+  settings: '/profile/settings' as Href,
   notifications: '/profile/notifications' as Href,
   help: '/profile/help' as Href,
 };

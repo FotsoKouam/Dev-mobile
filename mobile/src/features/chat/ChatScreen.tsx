@@ -48,7 +48,7 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
           )
         }
         onMenuPress={() => setDrawerOpen(true)}
-        onAvatarPress={() => router.navigate(routes.settings)}
+        onAvatarPress={() => router.navigate(routes.profile)}
       />
       <AppDrawer
         visible={drawerOpen}

@@ -190,14 +190,27 @@ export const en: typeof fr = {
   settingsLanguageChoose: 'Choose language',
   languageNames: { fr: 'Français', en: 'English' },
   settingsNotifications: 'Notifications',
+  settingsAccount: 'Account',
+  settingsStorage: 'Storage',
+  storageQuota: '2 GB',
   settingsHelp: 'Help & support',
   logout: 'Log out',
 
+  // ── My profile ───────────────────────────────────────────────────────────
+  profileTitle: 'My Profile',
+  profileRoleStudent: 'Student',
+  profileSpaces: 'My spaces',
+  profileDownloads: 'Downloads',
+  profilePreferences: 'Preferences',
+  profileHelp: 'Help',
+
   // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',
-  notificationsAnswers: 'Assistant answers',
-  notificationsDocuments: 'New documents',
-  notificationsReminders: 'Reminders',
+  notificationsAnswers: 'New answers',
+  notificationsDocuments: 'Documents added',
+  notificationsReminders: 'Revision reminders',
+  notificationsStudentLife: 'Student life',
+  notificationsAdmin: 'Administrative',
 
   // ── Help ─────────────────────────────────────────────────────────────────
   helpTitle: 'Help',
