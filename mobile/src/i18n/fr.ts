@@ -191,8 +191,15 @@ export const fr = {
   settingsLanguage: 'Langue',
   settingsLanguageChoose: 'Choisir la langue',
   languageNames: { fr: 'Français', en: 'English' },
+  settingsNotifications: 'Notifications',
   settingsHelp: 'Aide & support',
   logout: 'Déconnexion',
+
+  // ── Notifications ────────────────────────────────────────────────────────
+  notificationsTitle: 'Notifications',
+  notificationsAnswers: 'Réponses de l’assistant',
+  notificationsDocuments: 'Nouveaux documents',
+  notificationsReminders: 'Rappels',
 
   // ── Aide ─────────────────────────────────────────────────────────────────
   helpTitle: 'Aide',

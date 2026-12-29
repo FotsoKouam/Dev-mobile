@@ -189,8 +189,15 @@ export const en: typeof fr = {
   settingsLanguage: 'Language',
   settingsLanguageChoose: 'Choose language',
   languageNames: { fr: 'Français', en: 'English' },
+  settingsNotifications: 'Notifications',
   settingsHelp: 'Help & support',
   logout: 'Log out',
+
+  // ── Notifications ────────────────────────────────────────────────────────
+  notificationsTitle: 'Notifications',
+  notificationsAnswers: 'Assistant answers',
+  notificationsDocuments: 'New documents',
+  notificationsReminders: 'Reminders',
 
   // ── Help ─────────────────────────────────────────────────────────────────
   helpTitle: 'Help',
