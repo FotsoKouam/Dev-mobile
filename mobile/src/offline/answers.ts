@@ -10,8 +10,8 @@ export interface AnswerReport {
   reason: ReportReason;
   comment?: string;
   createdAt: string;
-  /** pending : à envoyer au serveur ; sent : reçu par le serveur. */
-  status: 'pending' | 'sent';
+  /** pending : à envoyer au serveur ; sent : reçu par le serveur ; rejected : refusé définitivement par le serveur. */
+  status: 'pending' | 'sent' | 'rejected';
 }
 
 interface ReportRow {
@@ -20,7 +20,7 @@ interface ReportRow {
   reason: ReportReason;
   comment: string | null;
   created_at: string;
-  status: 'pending' | 'sent';
+  status: 'pending' | 'sent' | 'rejected';
 }
 
 const toReport = (r: ReportRow): AnswerReport => ({
@@ -96,4 +96,9 @@ export async function listPendingReports(db: Db): Promise<AnswerReport[]> {
 
 export async function markReportSent(db: Db, localId: string): Promise<void> {
   await db.runAsync("UPDATE answer_reports SET status = 'sent' WHERE local_id = ?", [localId]);
+}
+
+/** Le serveur refuse ce signalement de façon définitive (données invalides) : inutile de le renvoyer. */
+export async function markReportRejected(db: Db, localId: string): Promise<void> {
+  await db.runAsync("UPDATE answer_reports SET status = 'rejected' WHERE local_id = ?", [localId]);
 }
