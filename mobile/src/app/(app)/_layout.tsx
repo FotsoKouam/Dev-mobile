@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { Text, type ColorValue } from 'react-native';
 import { Ionicons, type IconName } from '../../components/ui/icon';
 import { useT } from '../../i18n';
+import { useNotifications } from '../../notifications/use-notifications';
 import { useOfflineSync } from '../../offline/use-offline-sync';
 import { useTheme } from '../../theme/theme';
 
@@ -14,6 +15,8 @@ export default function AppTabsLayout() {
   const { colors } = useTheme();
   // Synchronisation hors ligne : au démarrage et au retour du réseau.
   useOfflineSync();
+  // Notifications locales : autorisation, réglages et ouverture de la bonne page au clic.
+  useNotifications();
 
   // Maquette : onglet actif = icône dorée et titre bleu gras ; onglets inactifs = icône et titre grisés.
   const icon =
