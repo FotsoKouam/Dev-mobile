@@ -26,7 +26,7 @@ export async function syncDocumentList(db: Db): Promise<number> {
     db,
     manifest.map((m) => m.id),
   );
-  removedPaths.forEach(deleteDocumentFile);
+  for (const path of removedPaths) deleteDocumentFile(path);
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const { items, total } = await listUserDocuments(page, PAGE_SIZE);
