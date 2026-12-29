@@ -137,6 +137,8 @@ export const fr = {
   documentsDownloadFailed: 'Le téléchargement a échoué. Réessayez.',
   documentsDownloadIncomplete: 'Le fichier reçu est incomplet. Réessayez.',
   documentsRemovedNotice: 'Certains documents ne sont plus accessibles et ont été retirés de ce téléphone.',
+  documentRowLabel: (name: string, state: string, size: string) => `${name}, ${state}, ${size}`,
+  documentActionLabel: (action: string, name: string) => `${action} : ${name}`,
   sizeBytes: 'o',
   sizeKilobytes: 'Ko',
   sizeMegabytes: 'Mo',

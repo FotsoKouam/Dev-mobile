@@ -135,6 +135,8 @@ export const en: typeof fr = {
   documentsDownloadFailed: 'The download failed. Please try again.',
   documentsDownloadIncomplete: 'The received file is incomplete. Please try again.',
   documentsRemovedNotice: 'Some documents are no longer accessible and were removed from this phone.',
+  documentRowLabel: (name: string, state: string, size: string) => `${name}, ${state}, ${size}`,
+  documentActionLabel: (action: string, name: string) => `${action}: ${name}`,
   sizeBytes: 'B',
   sizeKilobytes: 'KB',
   sizeMegabytes: 'MB',
