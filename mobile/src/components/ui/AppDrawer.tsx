@@ -5,6 +5,7 @@ import { useT, type Strings } from '../../i18n';
 import { fonts, radius, TOUCH_MIN } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import { Avatar } from './Avatar';
+import { DrawerWaves } from './DrawerWaves';
 import { ConnectionStatus } from './ConnectionStatus';
 import { Ionicons, type IconName } from './icon';
 
@@ -106,6 +107,7 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
           {...pan.panHandlers}
         >
           <SafeAreaView style={[styles.panel, light && styles.panelLight]} edges={['top', 'bottom', 'left']}>
+            <DrawerWaves tone={light ? 'light' : 'dark'} width={panelWidth} />
             <Pressable
               onPress={() => onNavigate('settings')}
               testID="drawer-user"
@@ -159,7 +161,7 @@ const useStyles = makeStyles((c) => ({
   scrimLayer: { ...StyleSheet.absoluteFill, backgroundColor: c.scrim },
   scrim: { ...StyleSheet.absoluteFill },
   panelWrap: { position: 'absolute', top: 0, bottom: 0, left: 0 },
-  panel: { flex: 1, backgroundColor: c.panel, paddingHorizontal: 12 },
+  panel: { flex: 1, backgroundColor: c.panel, paddingHorizontal: 12, overflow: 'hidden' },
   // Thème clair : fond blanc, filet à droite.
   panelLight: { backgroundColor: c.surface, borderRightWidth: 1, borderRightColor: c.border },
   textLight: { color: c.brand },
