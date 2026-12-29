@@ -12,7 +12,7 @@ const icon =
     <Ionicons name={name} color={color as string} size={size} />
   );
 
-/** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Profil (paramètres). */
+/** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Documents, Profil (paramètres). */
 export default function AppTabsLayout() {
   const t = useT();
   const { colors } = useTheme();
@@ -36,6 +36,10 @@ export default function AppTabsLayout() {
       <Tabs.Screen
         name="conversations"
         options={{ title: t.tabConversations, tabBarIcon: icon('chatbubbles-outline') }}
+      />
+      <Tabs.Screen
+        name="documents"
+        options={{ title: t.tabDocuments, tabBarIcon: icon('document-text-outline') }}
       />
       <Tabs.Screen name="profile" options={{ title: t.tabProfile, tabBarIcon: icon('person-outline') }} />
     </Tabs>
