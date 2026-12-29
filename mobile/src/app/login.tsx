@@ -11,6 +11,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { useT } from '../i18n';
+import { fonts } from '../theme/campus';
 import { makeStyles, useTheme } from '../theme/theme';
 import { markOnboardingSeen } from '../services/onboarding';
 import { saveSession } from '../services/session';
@@ -172,6 +173,7 @@ const useStyles = makeStyles((c) => ({
     marginBottom: 32,
   },
   title: {
+    fontFamily: fonts.serif,
     fontSize: 24,
     fontWeight: '800',
     color: c.brand,
