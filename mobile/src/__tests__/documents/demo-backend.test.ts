@@ -47,6 +47,17 @@ describe('mode démo', () => {
     expect(detail.messages).toHaveLength(2);
   });
 
+  it('la recherche trouve un mot (même court, sans accent) n’importe où dans le texte des documents', async () => {
+    const pile = await call('/api/search/passages', 'POST', { question: 'pile', limit: 10 });
+    expect(pile.length).toBeGreaterThan(0);
+    expect(pile.every((p: any) => p.content.toLowerCase().includes('pile'))).toBe(true);
+    expect(pile[0].pageNumber).toBeGreaterThanOrEqual(1);
+    const accent = await call('/api/search/passages', 'POST', { question: 'recursivite', limit: 10 });
+    expect(accent.some((p: any) => p.content.includes('récursivité'))).toBe(true);
+    const none = await call('/api/search/passages', 'POST', { question: 'zzzzqq', limit: 10 });
+    expect(none).toEqual([]);
+  });
+
   it('range une conversation dans un dossier et met à jour le compteur', async () => {
     const before = (await call('/api/folders')).find((f: any) => f.id === 'fo-2').conversationCount;
     await call('/api/conversations/cv-2', 'PATCH', { folderId: 'fo-2' });

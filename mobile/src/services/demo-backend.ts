@@ -6,7 +6,7 @@
  * ET le jeton factice. Une version publiée ne peut donc jamais entrer dans ce mode.
  */
 import { ApiError } from './http-error';
-import { buildDemoDocument } from './demo-documents';
+import { buildDemoDocument, PAGE_MARKER } from './demo-documents';
 
 export const DEMO_TOKEN = 'demo-token';
 
@@ -127,6 +127,54 @@ const conversations: DemoConversation[] = [
 const words = (text: string) =>
   text.toLocaleLowerCase('fr').split(/[^a-zàâçéèêëîïôûùüÿœ0-9]+/).filter((w) => w.length >= 4);
 
+/** Minuscules sans accents : « Résumé » et « resume » se valent dans la recherche de démonstration. */
+const fold = (text: string) =>
+  text.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/**
+ * Recherche de démonstration dans TOUT le texte des documents (pas seulement les passages cités) :
+ * un mot, même court, retrouve les paragraphes qui le contiennent, avec leur page.
+ */
+function searchDemoText(query: string, limit: number): Passage[] {
+  const terms = fold(query).split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return [];
+  const results: { p: Passage; score: number }[] = [];
+  for (const doc of DOCS) {
+    let page = 1;
+    demoDocumentContent(doc.id)
+      .split('\n')
+      .forEach((line, index) => {
+        const marker = PAGE_MARKER.exec(line);
+        if (marker) {
+          page = Number(marker[1]);
+          return;
+        }
+        if (page === 1 && index < 2) return; // titre du document
+        const text = line.trim();
+        if (!text) return;
+        const folded = fold(text);
+        const score = terms.filter((term) => folded.includes(term)).length;
+        if (score === 0) return;
+        results.push({
+          score,
+          p: {
+            chunkId: `${doc.id}-p${page}-${index}`,
+            documentId: doc.id,
+            documentName: doc.name,
+            spaceId: doc.spaceId,
+            spaceName: doc.spaceName,
+            pageNumber: page,
+            content: text,
+          },
+        });
+      });
+  }
+  return results
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((r) => r.p);
+}
+
 function findPassages(question: string, limit: number): Passage[] {
   const q = new Set(words(question));
   return PASSAGES.map((p) => ({ p, score: words(p.content).filter((w) => q.has(w)).length }))
@@ -215,7 +263,7 @@ export async function demoRequest(path: string, method: string, body: any, query
   }
 
   if (url === '/api/search/passages') {
-    return findPassages(String(body?.question ?? ''), Number(body?.limit ?? 10));
+    return searchDemoText(String(body?.question ?? ''), Number(body?.limit ?? 10));
   }
 
   if (url.startsWith('/api/answer-reports/') && method === 'DELETE') return {};
