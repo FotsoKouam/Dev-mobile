@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import Storage from 'expo-sqlite/kv-store';
 
 /** Préférences de notifications : simples réglages locaux, rangés dans le stockage clé-valeur. */
-export type NotificationKey = 'answers' | 'documents' | 'reminders';
-export const NOTIFICATION_KEYS: NotificationKey[] = ['answers', 'documents', 'reminders'];
+export type NotificationKey = 'answers' | 'documents' | 'reminders' | 'studentLife' | 'admin';
+export const NOTIFICATION_KEYS: NotificationKey[] = ['answers', 'documents', 'reminders', 'studentLife', 'admin'];
 
 export type NotificationPreferences = Record<NotificationKey, boolean>;
 
 const STORAGE_KEY = 'notification-preferences';
-const DEFAULTS: NotificationPreferences = { answers: true, documents: true, reminders: false };
+const DEFAULTS: NotificationPreferences = { answers: true, documents: true, reminders: false, studentLife: false, admin: false };
 
 export async function loadNotificationPreferences(): Promise<NotificationPreferences> {
   try {
@@ -19,6 +19,8 @@ export async function loadNotificationPreferences(): Promise<NotificationPrefere
       answers: parsed.answers ?? DEFAULTS.answers,
       documents: parsed.documents ?? DEFAULTS.documents,
       reminders: parsed.reminders ?? DEFAULTS.reminders,
+      studentLife: parsed.studentLife ?? DEFAULTS.studentLife,
+      admin: parsed.admin ?? DEFAULTS.admin,
     };
   } catch {
     return DEFAULTS;

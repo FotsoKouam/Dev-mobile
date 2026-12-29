@@ -11,9 +11,11 @@ import { makeStyles, useTheme } from '../../theme/theme';
 import { NOTIFICATION_KEYS, useNotificationPreferences, type NotificationKey } from './notification-preferences';
 
 const ICONS: Record<NotificationKey, IconName> = {
-  answers: 'chatbubble-ellipses-outline',
-  documents: 'document-text-outline',
-  reminders: 'notifications-outline',
+  answers: 'time-outline',
+  documents: 'notifications-outline',
+  reminders: 'time-outline',
+  studentLife: 'people-outline',
+  admin: 'information-circle-outline',
 };
 
 /** Page « Notifications » : un interrupteur par type de notification. */
@@ -27,6 +29,8 @@ export function NotificationsScreen() {
     answers: t.notificationsAnswers,
     documents: t.notificationsDocuments,
     reminders: t.notificationsReminders,
+    studentLife: t.notificationsStudentLife,
+    admin: t.notificationsAdmin,
   };
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
