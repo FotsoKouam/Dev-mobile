@@ -31,8 +31,10 @@ describe('DocumentsService', () => {
   let storageService: Partial<Record<keyof StorageService, any>>;
   let dataSource: Partial<Record<keyof DataSource, any>>;
   let ingestionService: any;
+  let virusScanService: { assertClean: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    virusScanService = { assertClean: vi.fn().mockResolvedValue(undefined) };
     documentsRepo = {
       create: vi.fn((dto) => ({ id: 'doc-1', ...dto })),
       save: vi.fn((doc) => Promise.resolve({ id: 'doc-1', ...doc })),
@@ -87,6 +89,7 @@ describe('DocumentsService', () => {
       dataSource as any,
       ingestionService as any,
       documentStatusService as any,
+      virusScanService as any,
     );
   });
 
@@ -119,6 +122,24 @@ describe('DocumentsService', () => {
       const res = await service.setStatus('doc-1', DocumentStatus.ERROR, 'Nouveau message d erreur');
       expect(res.status).toBe(DocumentStatus.ERROR);
       expect(res.errorMessage).toBe('Nouveau message d erreur');
+    });
+  });
+
+  describe('antivirus', () => {
+    it('un fichier infecté est refusé et rien n’est enregistré', async () => {
+      const spaceQbMock: any = {
+        leftJoinAndSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue({ id: 'space-1', status: SpaceStatus.ACTIVE, programId: 'prog-1' }),
+      };
+      spacesRepo.createQueryBuilder = vi.fn().mockReturnValue(spaceQbMock);
+      virusScanService.assertClean.mockRejectedValue(new Error('virus'));
+      const file: UploadedFilePayload = { buffer: Buffer.from('%PDF-1.4 x'), originalname: 'a.pdf', size: 10 };
+      await expect(
+        service.upload('space-1', file, {} as any, { id: 'user-1', roles: ['platform_admin'] } as UserContext),
+      ).rejects.toThrow('virus');
+      expect(documentsRepo.save).not.toHaveBeenCalled();
+      expect(storageService.saveFile).not.toHaveBeenCalled();
     });
   });
 
