@@ -68,6 +68,9 @@ export const en: typeof fr = {
   chatRetry: 'Tap to retry',
   chatQuestionHint: 'The question must be between 3 and 500 characters.',
   referencesTitle: (n: number) => `References (${n})`,
+  referenceOpenPassage: 'Open the passage in the document',
+  referenceCitedPassage: 'Cited passage',
+  referenceNoExcerpt: 'The text of this passage is not available.',
   referencesOpen: 'See references',
   referencePage: (p: number) => `p. ${p}`,
 

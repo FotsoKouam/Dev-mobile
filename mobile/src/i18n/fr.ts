@@ -71,6 +71,9 @@ export const fr = {
   chatQuestionHint: 'La question doit contenir entre 3 et 500 caractères.',
   referencesTitle: (n: number) => `Références (${n})`,
   referencesOpen: 'Voir les références',
+  referenceOpenPassage: 'Ouvrir le passage dans le document',
+  referenceCitedPassage: 'Passage cité',
+  referenceNoExcerpt: "Le texte de ce passage n'est pas disponible.",
   referencePage: (p: number) => `p. ${p}`,
 
   // ── Conversations ────────────────────────────────────────────────────────
