@@ -19,8 +19,6 @@ export interface DocumentsViewProps {
   progress: Record<string, number>;
   search: string;
   onSearchChange: (text: string) => void;
-  onDownload: (doc: CachedDocument) => void;
-  onRemove: (doc: CachedDocument) => void;
   onOpen: (doc: CachedDocument) => void;
   onBack?: () => void;
 }
@@ -37,8 +35,6 @@ export function DocumentsView({
   progress,
   search,
   onSearchChange,
-  onDownload,
-  onRemove,
   onOpen,
   onBack,
 }: DocumentsViewProps) {
@@ -49,9 +45,9 @@ export function DocumentsView({
 
   const renderItem = useCallback(
     ({ item }: { item: CachedDocument }) => (
-      <DocumentRow document={item} progress={progress[item.id]} onDownload={onDownload} onRemove={onRemove} onOpen={onOpen} />
+      <DocumentRow document={item} progress={progress[item.id]} onOpen={onOpen} />
     ),
-    [progress, onDownload, onRemove, onOpen],
+    [progress, onOpen],
   );
 
   const header = (

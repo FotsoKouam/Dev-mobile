@@ -12,13 +12,9 @@ export function DocumentsScreen() {
   const router = useRouter();
   const t = useT();
   const d = useDocuments();
-  const [toRemove, setToRemove] = useState<CachedDocument | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const { download, remove, open } = d;
-  // Callbacks stables : pendant un téléchargement, seule la ligne concernée est redessinée.
-  const onDownload = useCallback((doc: CachedDocument) => void download(doc), [download]);
-  // Suppression : jamais directe, une confirmation est demandée d'abord.
-  const onRemove = useCallback((doc: CachedDocument) => setToRemove(doc), []);
+  const { open } = d;
+  // Callback stable : pendant un téléchargement, seule la ligne concernée est redessinée.
   const onOpen = useCallback(
     async (doc: CachedDocument) => {
       const result = await open(doc);
@@ -38,24 +34,8 @@ export function DocumentsScreen() {
         progress={d.progress}
         search={d.search}
         onSearchChange={d.setSearch}
-        onDownload={onDownload}
-        onRemove={onRemove}
         onOpen={onOpen}
         onBack={() => router.navigate(routes.chat)}
-      />
-      <ConfirmDialog
-        visible={toRemove !== null}
-        title={t.removeDocumentTitle}
-        message={toRemove ? t.removeDocumentBody(toRemove.name) : undefined}
-        confirmLabel={t.deleteAction}
-        destructive
-        onConfirm={() => {
-          const doc = toRemove;
-          setToRemove(null);
-          if (doc) void remove(doc);
-        }}
-        onCancel={() => setToRemove(null)}
-        testID="remove-document-dialog"
       />
       <ConfirmDialog
         visible={unavailable}

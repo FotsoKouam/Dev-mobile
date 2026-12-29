@@ -12,14 +12,12 @@ interface Props {
   document: CachedDocument;
   /** Progression (0 à 1) du téléchargement en cours, absente sinon. */
   progress?: number;
-  onDownload: (doc: CachedDocument) => void;
-  onRemove: (doc: CachedDocument) => void;
   /** Consulte le document (téléchargé : ouvert ; sinon : invite à le télécharger). */
   onOpen: (doc: CachedDocument) => void;
 }
 
-/** Ligne d'un document : nom, espace, taille, état, et action de téléchargement ou de suppression. */
-function DocumentRowBase({ document: doc, progress, onDownload, onRemove, onOpen }: Props) {
+/** Ligne d'un document : nom, date, taille, état ; toucher la ligne (ou la flèche) consulte le document. */
+function DocumentRowBase({ document: doc, progress, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -32,8 +30,6 @@ function DocumentRowBase({ document: doc, progress, onDownload, onRemove, onOpen
       : doc.downloaded
         ? t.documentsDownloaded
         : '';
-  const needsDownload = !doc.downloaded || doc.outdated;
-  const actionLabel = doc.outdated ? t.documentsUpdate : t.documentsDownload;
 
   return (
     <View style={styles.row}>
@@ -58,37 +54,13 @@ function DocumentRowBase({ document: doc, progress, onDownload, onRemove, onOpen
           </Text>
         ) : null}
       </View>
+        {downloading ? null : <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
       </Pressable>
       {downloading ? (
         <View style={styles.action} accessibilityRole="progressbar" accessibilityLabel={t.documentsDownloading}>
           <ActivityIndicator color={colors.brand} />
         </View>
-      ) : (
-        <>
-          {doc.downloaded ? (
-            <Pressable
-              onPress={() => onRemove(doc)}
-              accessibilityRole="button"
-              accessibilityLabel={t.documentActionLabel(t.documentsRemove, doc.name)}
-              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-              testID={`document-remove-${doc.id}`}
-            >
-              <Ionicons name="trash-outline" size={20} color={colors.danger} />
-            </Pressable>
-          ) : null}
-          {needsDownload ? (
-            <Pressable
-              onPress={() => onDownload(doc)}
-              accessibilityRole="button"
-              accessibilityLabel={t.documentActionLabel(actionLabel, doc.name)}
-              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-              testID={`document-download-${doc.id}`}
-            >
-              <Ionicons name="cloud-download-outline" size={22} color={colors.brand} />
-            </Pressable>
-          ) : null}
-        </>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -116,7 +88,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
   texts: { flex: 1, paddingVertical: 10 },
   title: { fontSize: 14, fontWeight: '700', color: c.text },
   meta: { fontSize: 12, color: c.textMuted, marginTop: 2 },
