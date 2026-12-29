@@ -1,6 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '../../components/ui/icon';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { SearchField } from '../../components/ui/SearchField';
@@ -19,6 +20,8 @@ export interface SearchViewProps {
   online: boolean;
   errorMessage: string | null;
   onBack?: () => void;
+  /** Ouvre le document au passage trouvé. */
+  onOpenPassage?: (passage: SearchPassage) => void;
 }
 
 const keyExtractor = (p: SearchPassage) => p.chunkId;
@@ -34,6 +37,7 @@ export function SearchView({
   online,
   errorMessage,
   onBack,
+  onOpenPassage,
 }: SearchViewProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -63,21 +67,27 @@ export function SearchView({
         ListHeaderComponent={header}
         ListEmptyComponent={searched && !loading ? <Text style={styles.empty}>{t.searchNoResult}</Text> : undefined}
         renderItem={({ item }) => (
-          <View
+          <Pressable
             style={styles.card}
-            accessible
+            disabled={!onOpenPassage}
+            onPress={() => onOpenPassage?.(item)}
+            accessibilityRole={onOpenPassage ? 'button' : undefined}
             accessibilityLabel={`${item.documentName}, ${t.searchPassageMeta(item.spaceName, item.page)}. ${item.content}`}
+            testID={`search-result-${item.chunkId}`}
           >
-            <Text style={styles.name} numberOfLines={1}>
-              {item.documentName}
-            </Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.name} numberOfLines={1}>
+                {item.documentName}
+              </Text>
+              {onOpenPassage ? <Ionicons name="chevron-forward" size={16} color={colors.textMuted} /> : null}
+            </View>
             {item.spaceName || item.page != null ? (
               <Text style={styles.meta}>{t.searchPassageMeta(item.spaceName, item.page)}</Text>
             ) : null}
             <Text style={styles.content} numberOfLines={6}>
               {item.content}
             </Text>
-          </View>
+          </Pressable>
         )}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         contentContainerStyle={styles.list}
@@ -104,7 +114,8 @@ const useStyles = makeStyles((c) => ({
     padding: 12,
     gap: 4,
   },
-  name: { fontSize: 14, fontWeight: '700', color: c.text },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flex: 1, fontSize: 14, fontWeight: '700', color: c.text },
   meta: { fontSize: 12, color: c.textMuted },
   content: { fontSize: 13, color: c.textBody, lineHeight: 19, marginTop: 4 },
 }));
