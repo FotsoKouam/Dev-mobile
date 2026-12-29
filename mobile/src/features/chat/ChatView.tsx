@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
+  Pressable,
   FlatList,
   StyleSheet,
   Text,
@@ -45,6 +46,10 @@ export interface ChatViewProps {
   onCancelReport?: (messageId: string) => void;
   /** Ouvre un passage cité dans son document. */
   onOpenReference?: (reference: Reference) => void;
+  /** Raccourci « Ajouter la conversation à un dossier » (absent : non affiché). */
+  onAddToFolder?: () => void;
+  /** Message d'état venant de l'extérieur (ex. conversation rangée). */
+  statusNotice?: string | null;
   onMenuPress: () => void;
   onAvatarPress: () => void;
 }
@@ -63,6 +68,8 @@ export function ChatView({
   reportedIds,
   onToggleSave,
   onOpenReference,
+  onAddToFolder,
+  statusNotice,
   onReport,
   onCancelReport,
   onMenuPress,
@@ -124,6 +131,7 @@ export function ChatView({
               <MessageBubble
                 message={m}
                 onOpenReferences={(msg) => setOpenRefs(msg.references)}
+                onOpenReference={onOpenReference}
                 onRetry={onRetry ? (msg) => onRetry(msg.id) : undefined}
                 saved={savedIds?.has(m.id)}
                 reported={reportedIds?.has(m.id)}
@@ -157,12 +165,23 @@ export function ChatView({
             {errorMessage}
           </Text>
         ) : null}
+        {onAddToFolder ? (
+          <Pressable
+            onPress={onAddToFolder}
+            accessibilityRole="button"
+            accessibilityLabel={t.addToFolder}
+            style={styles.shortcut}
+            testID="add-to-folder"
+          >
+            <Text style={styles.shortcutText}>{t.addToFolder}</Text>
+          </Pressable>
+        ) : null}
         <ChatInput onSend={onSend} disabled={sending} />
       </KeyboardAvoidingView>
 
-      {notice ? (
+      {statusNotice ?? notice ? (
         <Text style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {notice}
+          {statusNotice ?? notice}
         </Text>
       ) : null}
       <ReportReasonSheet
@@ -197,6 +216,8 @@ const useStyles = makeStyles((c) => ({
   safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  shortcut: { paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
+  shortcutText: { fontSize: 12, color: c.brand },
   notice: { fontSize: 12, color: c.textMuted, textAlign: 'center', paddingVertical: 6 },
   list: { padding: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },

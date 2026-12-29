@@ -4,7 +4,11 @@ import { AppDrawer, type DrawerDestination } from '../../components/ui/AppDrawer
 import { useProfile } from '../../hooks/use-profile';
 import { useT } from '../../i18n';
 import { drawerRoutes, routes } from '../../navigation/routes';
+import { OptionsSheet } from '../../components/ui/OptionsSheet';
+import { useFolders } from '../conversations/use-folders';
+import { useMoveConversation } from '../conversations/use-move-conversation';
 import { ChatView } from './ChatView';
+import { useConversationFolder } from './use-conversation-folder';
 import { useAnswerActions } from './use-answer-actions';
 import { useChat } from './use-chat';
 
@@ -19,6 +23,22 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
   const chat = useChat(conversationId, folderId);
   const answers = useAnswerActions();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [folderSheetOpen, setFolderSheetOpen] = useState(false);
+  const [placedIn, setPlacedIn] = useState<string | null>(null);
+  const { folders } = useFolders();
+  const { move, error: moveError } = useMoveConversation();
+  const currentFolder = useConversationFolder(chat.conversationId);
+  // Raccourci proposé tant que la conversation (déjà créée, avec des messages) n'est dans aucun dossier.
+  const canShortcut = !!chat.conversationId && !folderId && !currentFolder && !placedIn && chat.messages.length > 0;
+
+  const chooseFolder = (key: string) => {
+    setFolderSheetOpen(false);
+    const folder = folders.find((f) => f.id === key);
+    if (!chat.conversationId || !folder) return;
+    void move(chat.conversationId, folder.id).then((ok) => {
+      if (ok) setPlacedIn(folder.name);
+    });
+  };
 
   const navigate = (destination: DrawerDestination) => {
     setDrawerOpen(false);
@@ -47,8 +67,22 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
             routes.reference({ name: ref.documentName, location: ref.location, page: ref.page, excerpt: ref.excerpt }),
           )
         }
+        onAddToFolder={
+          canShortcut
+            ? () => (folders.length > 0 ? setFolderSheetOpen(true) : router.push(routes.newFolder))
+            : undefined
+        }
+        statusNotice={moveError ?? (placedIn ? t.addedToFolder(placedIn) : null)}
         onMenuPress={() => setDrawerOpen(true)}
         onAvatarPress={() => router.navigate(routes.profile)}
+      />
+      <OptionsSheet
+        visible={folderSheetOpen}
+        title={t.addToFolderTitle}
+        options={folders.map((f) => ({ key: f.id, label: f.name, swatch: f.color }))}
+        onSelect={chooseFolder}
+        onClose={() => setFolderSheetOpen(false)}
+        testID="chat-folder-sheet"
       />
       <AppDrawer
         visible={drawerOpen}
