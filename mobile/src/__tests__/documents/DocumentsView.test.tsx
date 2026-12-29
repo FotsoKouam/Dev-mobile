@@ -33,6 +33,7 @@ async function setup(overrides: Partial<DocumentsViewProps> = {}) {
     onSearchChange: jest.fn(),
     onDownload: jest.fn(),
     onRemove: jest.fn(),
+    onOpen: jest.fn(),
     ...overrides,
   };
   await render(<DocumentsView {...props} />);
@@ -88,5 +89,13 @@ describe('DocumentsView', () => {
   it('message d\'erreur annoncé aux lecteurs d\'écran', async () => {
     await setup({ message: fr.documentsDownloadFailed });
     expect(screen.getByRole('alert', { name: fr.documentsDownloadFailed })).toBeTruthy();
+  });
+});
+
+describe('Consultation d’un document', () => {
+  it('appuyer sur une ligne demande son ouverture', async () => {
+    const { props } = await setup();
+    await fireEvent.press(screen.getByTestId('document-open-b'));
+    expect(props.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
   });
 });
