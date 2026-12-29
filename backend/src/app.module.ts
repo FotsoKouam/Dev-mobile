@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { HealthController } from './monitoring/health.controller.js';
+import { RequestTimingInterceptor } from './monitoring/request-timing.interceptor.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { SchoolsModule } from './schools/schools.module.js';
@@ -56,7 +59,7 @@ import { FoldersModule } from './folders/folders.module.js';
     ConversationsModule,
     FoldersModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, HealthController],
+  providers: [AppService, { provide: APP_INTERCEPTOR, useClass: RequestTimingInterceptor }],
 })
 export class AppModule {}
