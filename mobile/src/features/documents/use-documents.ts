@@ -125,8 +125,10 @@ export function useDocuments(): UseDocumentsResult {
     async (doc: CachedDocument) => {
       const t = getStrings();
       let target = doc;
-      if (!doc.downloaded || !doc.localPath) {
-        if (!online) return { kind: 'unavailable' as const };
+      // Pas encore téléchargé, ou périmé et réseau disponible : on (re)télécharge avant d'ouvrir.
+      const needsFetch = !doc.downloaded || !doc.localPath || (doc.outdated && online);
+      if (needsFetch) {
+        if (!online && (!doc.downloaded || !doc.localPath)) return { kind: 'unavailable' as const };
         await download(doc);
         const ctx = await currentDb();
         const fresh = ctx ? await getCachedDocument(ctx.db, doc.id) : null;
