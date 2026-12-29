@@ -8,7 +8,7 @@ import { Avatar } from './Avatar';
 import { ConnectionStatus } from './ConnectionStatus';
 import { Ionicons, type IconName } from './icon';
 
-export type DrawerDestination = 'conversations' | 'settings' | 'help';
+export type DrawerDestination = 'conversations' | 'documents' | 'settings' | 'help';
 
 interface Props {
   visible: boolean;
@@ -22,6 +22,7 @@ interface Props {
 
 const ITEMS: { key: DrawerDestination; label: keyof Strings; icon: IconName }[] = [
   { key: 'conversations', label: 'drawerMyConversations', icon: 'chatbox-outline' },
+  { key: 'documents', label: 'drawerDocuments', icon: 'document-text-outline' },
   { key: 'settings', label: 'drawerSettings', icon: 'settings-outline' },
   { key: 'help', label: 'drawerHelp', icon: 'help-circle-outline' },
 ];
