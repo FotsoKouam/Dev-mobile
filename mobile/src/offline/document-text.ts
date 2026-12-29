@@ -1,16 +1,13 @@
 import { File } from 'expo-file-system';
-import { demoDocumentTextByName, isDemoToken } from '../services/demo-backend';
-import { getAccessToken } from '../services/session';
 import { currentDb } from './db';
 
 /**
  * Texte d'un document pour l'afficher avec le passage cité surligné.
- * Disponible pour les documents texte déjà téléchargés (et les documents de démonstration) ;
- * un PDF n'est pas lisible ici : l'écran se contente alors du passage cité.
+ * Disponible pour les documents texte (.txt, .md) déjà téléchargés ; un PDF n'est pas lisible ici :
+ * l'écran se contente alors du passage cité.
  */
 export async function loadDocumentText(documentName: string): Promise<string | null> {
   try {
-    if (isDemoToken(await getAccessToken())) return demoDocumentTextByName(documentName);
     const ctx = await currentDb();
     if (!ctx) return null;
     const row = await ctx.db.getFirstAsync<{ local_path: string | null; file_type: string }>(

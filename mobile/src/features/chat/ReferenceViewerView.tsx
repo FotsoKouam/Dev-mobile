@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '../../components/ui/icon';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useT } from '../../i18n';
-import { PAGE_MARKER } from '../../services/demo-documents';
 import { radius } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 
@@ -27,6 +26,9 @@ interface DocPage {
   page: number | null;
   paragraphs: string[];
 }
+
+/** Ligne qui sépare les pages dans un document texte : « --- Page 3 --- ». */
+const PAGE_MARKER = /^--- Page (\d+) ---$/;
 
 const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 

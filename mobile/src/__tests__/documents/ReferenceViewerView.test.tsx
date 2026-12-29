@@ -47,12 +47,24 @@ describe('routes.reference', () => {
   });
 });
 
-import { buildDemoDocument } from '../../services/demo-documents';
 import { parseDocument, splitAroundExcerpt } from '../../features/chat/ReferenceViewerView';
 
 describe('document de plusieurs pages', () => {
   const passage = { pageNumber: 4, content: 'Le passage cité se trouve en page quatre.' };
-  const text = buildDemoDocument('Cours.pdf', 'algo', [passage]);
+  // Document texte de 5 pages : le passage cité est à la page 4, entouré d'autres paragraphes.
+  const text = [
+    'Cours.pdf',
+    '',
+    ...[1, 2, 3, 4, 5].flatMap((page) => [
+      `--- Page ${page} ---`,
+      '',
+      `Premier paragraphe de la page ${page}.`,
+      '',
+      ...(page === 4 ? [passage.content, ''] : []),
+      `Dernier paragraphe de la page ${page}.`,
+      '',
+    ]),
+  ].join('\n');
 
   it('place le passage en profondeur dans le document', () => {
     const pages = parseDocument(text);
