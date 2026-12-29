@@ -1,3 +1,4 @@
+import { notifyDocumentsAdded } from '../notifications/notifier';
 import { fetchDocumentsManifest, listUserDocuments } from '../services/documents';
 import type { CachedDocument } from '../types/documents';
 import { currentDb, type Db } from './db';
@@ -28,11 +29,16 @@ export async function syncDocumentList(db: Db): Promise<number> {
   );
   for (const path of removedPaths) deleteDocumentFile(path);
 
+  // Premier chargement (liste locale vide) : rien n'est « nouveau », pas de notification.
+  const known = new Set((await db.getAllAsync<{ id: string }>('SELECT id FROM documents')).map((r) => r.id));
+  let added = 0;
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const { items, total } = await listUserDocuments(page, PAGE_SIZE);
     await upsertDocuments(db, items);
+    added += items.filter((d) => !known.has(d.id)).length;
     if (page * PAGE_SIZE >= total || items.length === 0) break;
   }
+  if (known.size > 0 && added > 0) void notifyDocumentsAdded(added);
   return removedPaths.length;
 }
 
