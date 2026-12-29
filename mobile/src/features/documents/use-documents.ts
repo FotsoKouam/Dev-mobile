@@ -4,7 +4,7 @@ import { useIsOnline } from '../../hooks/use-network-status';
 import { useSessionExpired } from '../../hooks/use-session-expired';
 import { currentDb } from '../../offline/db';
 import { DocumentDownloadError } from '../../offline/document-files';
-import { downloadedBytes, listCachedDocuments } from '../../offline/documents-cache';
+import { downloadedBytes, getCachedDocument, listCachedDocuments } from '../../offline/documents-cache';
 import { openDocumentFile, type OpenResult } from '../../offline/open-document';
 import { downloadDocument, removeDownload, syncDocumentList } from '../../offline/documents-sync';
 import { getStrings } from '../../i18n';
@@ -25,8 +25,11 @@ export interface UseDocumentsResult {
   setSearch: (text: string) => void;
   download: (doc: CachedDocument) => Promise<void>;
   remove: (doc: CachedDocument) => Promise<void>;
-  /** Consulte un document téléchargé ; renvoie du texte à afficher en mode démo. */
-  open: (doc: CachedDocument) => Promise<OpenResult | undefined>;
+  /**
+   * Consulte un document. Téléchargé : ouvert (même sans réseau). Pas téléchargé : avec du réseau il est
+   * d'abord téléchargé puis ouvert ; sans réseau il est indisponible (`unavailable`).
+   */
+  open: (doc: CachedDocument) => Promise<OpenResult | { kind: 'unavailable' } | undefined>;
 }
 
 /**
@@ -118,20 +121,28 @@ export function useDocuments(): UseDocumentsResult {
     [online, reload, onSessionExpired],
   );
 
-  const open = useCallback(async (doc: CachedDocument) => {
-    const t = getStrings();
-    if (!doc.downloaded || !doc.localPath) {
-      setMessage(t.documentsNeedsDownload);
-      return undefined;
-    }
-    setMessage(null);
-    try {
-      return await openDocumentFile(doc);
-    } catch {
-      setMessage(t.documentsOpenFailed);
-      return undefined;
-    }
-  }, []);
+  const open = useCallback(
+    async (doc: CachedDocument) => {
+      const t = getStrings();
+      let target = doc;
+      if (!doc.downloaded || !doc.localPath) {
+        if (!online) return { kind: 'unavailable' as const };
+        await download(doc);
+        const ctx = await currentDb();
+        const fresh = ctx ? await getCachedDocument(ctx.db, doc.id) : null;
+        if (!fresh?.downloaded || !fresh.localPath) return undefined;
+        target = fresh;
+      }
+      setMessage(null);
+      try {
+        return await openDocumentFile(target);
+      } catch {
+        setMessage(t.documentsOpenFailed);
+        return undefined;
+      }
+    },
+    [online, download],
+  );
 
   const remove = useCallback(
     async (doc: CachedDocument) => {
