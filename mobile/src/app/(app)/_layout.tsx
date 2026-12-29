@@ -1,16 +1,12 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
+import { Text, type ColorValue } from 'react-native';
 import { Ionicons, type IconName } from '../../components/ui/icon';
 import { useT } from '../../i18n';
 import { useOfflineSync } from '../../offline/use-offline-sync';
 import { useTheme } from '../../theme/theme';
 
-const icon =
-  (name: IconName) =>
-  ({ color, size }: { color: ColorValue; size: number }) => (
-    <Ionicons name={name} color={color as string} size={size} />
-  );
+type TabIconProps = { focused: boolean; color: ColorValue; size: number };
 
 /** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Documents, Profil (paramètres). */
 export default function AppTabsLayout() {
@@ -18,16 +14,25 @@ export default function AppTabsLayout() {
   const { colors } = useTheme();
   // Synchronisation hors ligne : au démarrage et au retour du réseau.
   useOfflineSync();
+
+  // Maquette : onglet actif = icône dorée et titre bleu gras ; onglets inactifs = icône et titre grisés.
+  const icon =
+    (name: IconName) =>
+    ({ focused, size }: TabIconProps) => <Ionicons name={name} color={focused ? colors.accent : colors.textMuted} size={size} />;
+  const label = ({ focused, children }: { focused: boolean; children: string }) => (
+    <Text style={{ fontSize: 11, fontWeight: focused ? '700' : '500', color: focused ? colors.brand : colors.textMuted }}>
+      {children}
+    </Text>
+  );
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         animation: 'shift',
-        tabBarActiveTintColor: colors.accentText,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { borderTopColor: colors.accentSoft, backgroundColor: colors.surface },
+        tabBarLabel: label,
+        // Filet doré au-dessus de la barre, comme sur la maquette.
+        tabBarStyle: { borderTopColor: colors.accent, borderTopWidth: 1, backgroundColor: colors.surface },
         sceneStyle: { backgroundColor: colors.background },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
       <Tabs.Screen

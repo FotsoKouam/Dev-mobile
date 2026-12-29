@@ -52,7 +52,7 @@ const useStyles = makeStyles((c) => ({
     paddingVertical: 6,
     backgroundColor: c.surface,
     borderBottomWidth: 1,
-    borderBottomColor: c.accentSoft,
+    borderBottomColor: c.accent,
   },
   side: { width: TOUCH_MIN + 4, minHeight: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', gap: 2 },
