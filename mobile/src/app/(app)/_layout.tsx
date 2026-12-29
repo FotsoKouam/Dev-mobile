@@ -42,6 +42,8 @@ export default function AppTabsLayout() {
         options={{ title: t.tabDocuments, tabBarIcon: icon('document-text-outline') }}
       />
       <Tabs.Screen name="search" options={{ title: t.tabSearch, tabBarIcon: icon('search-outline') }} />
+      {/* Réponses enregistrées : accessibles depuis le tiroir, sans onglet. */}
+      <Tabs.Screen name="saved" options={{ href: null }} />
       <Tabs.Screen name="profile" options={{ title: t.tabProfile, tabBarIcon: icon('person-outline') }} />
     </Tabs>
   );
