@@ -20,15 +20,10 @@ jest.mock('../../features/documents/use-documents', () => ({
 describe('DocumentsScreen', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('demande confirmation avant de supprimer un document du téléphone', async () => {
+  it('ne propose aucune suppression : seule la consultation est possible', async () => {
     await render(<DocumentsScreen />);
-    await fireEvent.press(screen.getByTestId('document-remove-d1'));
-    expect(mockRemove).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId('remove-document-dialog-cancel'));
-    expect(mockRemove).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId('document-remove-d1'));
-    await fireEvent.press(screen.getByTestId('remove-document-dialog-confirm'));
-    expect(mockRemove).toHaveBeenCalledWith(doc);
+    expect(screen.queryByTestId('document-remove-d1')).toBeNull();
+    expect(screen.getByTestId('document-open-d1')).toBeTruthy();
   });
 
   it('hors ligne, un document non téléchargé affiche une bulle avec OK', async () => {

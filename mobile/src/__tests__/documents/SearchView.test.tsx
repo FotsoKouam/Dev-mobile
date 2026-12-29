@@ -56,4 +56,11 @@ describe('SearchView', () => {
     await setup({ errorMessage: fr.errorNetwork });
     expect(screen.getByRole('alert', { name: fr.errorNetwork })).toBeTruthy();
   });
+
+  it('toucher un résultat ouvre le document au passage trouvé', async () => {
+    const onOpenPassage = jest.fn();
+    await setup({ searched: true, results: [passage], onOpenPassage });
+    await fireEvent.press(screen.getByTestId('search-result-c1'));
+    expect(onOpenPassage).toHaveBeenCalledWith(passage);
+  });
 });

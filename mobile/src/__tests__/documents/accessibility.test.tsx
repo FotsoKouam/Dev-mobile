@@ -24,7 +24,7 @@ const answer: ChatMessage = { id: 'a1', role: 'assistant', content: 'Réponse', 
 describe('accessibilité des écrans ajoutés', () => {
   it('Documents', async () => {
     await render(
-      <DocumentsView documents={[doc]} loading={false} online progress={{}} message={null} storageBytes={0} search="" onSearchChange={jest.fn()} onDownload={jest.fn()} onRemove={jest.fn()} onOpen={jest.fn()} />,
+      <DocumentsView documents={[doc]} loading={false} online progress={{}} message={null} storageBytes={0} search="" onSearchChange={jest.fn()} onOpen={jest.fn()} />,
     );
     assertButtonsAreLabelled();
   });

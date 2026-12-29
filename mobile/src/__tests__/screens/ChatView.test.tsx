@@ -51,6 +51,23 @@ describe('ChatView', () => {
     expect(screen.queryByText(mockReferences[0].excerpt!)).toBeNull();
   });
 
+  it('la flèche d’une référence de la liste ouvre directement le document', async () => {
+    const { props } = await setup({ messages: mockMessages, onOpenReference: jest.fn() });
+    await fireEvent.press(screen.getByTestId(`reference-row-${mockReferences[0].id}`));
+    expect(props.onOpenReference).toHaveBeenCalledWith(expect.objectContaining({ id: mockReferences[0].id }));
+  });
+
+  it('le raccourci « Ajouter la conversation à un dossier » se déclenche', async () => {
+    const { props } = await setup({ messages: mockMessages, onAddToFolder: jest.fn() });
+    await fireEvent.press(screen.getByTestId('add-to-folder'));
+    expect(props.onAddToFolder).toHaveBeenCalled();
+  });
+
+  it('sans raccourci, la phrase n’est pas affichée', async () => {
+    await setup({ messages: mockMessages });
+    expect(screen.queryByTestId('add-to-folder')).toBeNull();
+  });
+
   it('hors ligne : bandeau toujours visible, « En attente de connexion », références consultables', async () => {
     await setup({ online: false, messages: [...mockMessages, mockPendingMessage] });
     expect(screen.getByText(fr.chatOfflineBanner)).toBeTruthy();

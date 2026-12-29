@@ -29,7 +29,7 @@ describe('Paramètres', () => {
     await render(<SettingsScreen />);
     await fireEvent.press(await screen.findByText('Camille Martin'));
     expect(screen.getByText('camille@example.test')).toBeTruthy();
-    expect(router.navigate).toHaveBeenCalledWith('/profile');
+    expect(router.push).toHaveBeenCalledWith('/profile?from=settings');
   });
 
   it('ouvre l’aide', async () => {
@@ -109,10 +109,36 @@ describe('Mon Profil', () => {
       expect(screen.getByText(label)).toBeTruthy();
     }
     await fireEvent.press(screen.getByTestId('profile-preferences'));
-    expect(router.push).toHaveBeenCalledWith('/profile/settings');
+    expect(router.push).toHaveBeenCalledWith('/profile/settings?from=profile');
     await fireEvent.press(screen.getByTestId('profile-help'));
     expect(router.push).toHaveBeenCalledWith('/profile/help');
     await fireEvent.press(screen.getByTestId('profile-downloads'));
     expect(router.navigate).toHaveBeenCalledWith('/documents');
+  });
+});
+
+describe('Retour depuis Mon Profil / Paramètres', () => {
+  const { useLocalSearchParams } = require('expo-router');
+  afterEach(() => useLocalSearchParams.mockReturnValue({}));
+
+  it('Mon Profil ouvert depuis Paramètres : le retour revient à Paramètres', async () => {
+    useLocalSearchParams.mockReturnValue({ from: 'settings' });
+    await render(<ProfileScreen />);
+    await fireEvent.press(screen.getByLabelText(fr.back));
+    expect(router.back).toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('Mon Profil ouvert depuis l’onglet : le retour va au chat', async () => {
+    await render(<ProfileScreen />);
+    await fireEvent.press(screen.getByLabelText(fr.back));
+    expect(router.navigate).toHaveBeenCalledWith('/chat');
+  });
+
+  it('Paramètres ouverts depuis Mon Profil : le retour revient à Mon Profil', async () => {
+    useLocalSearchParams.mockReturnValue({ from: 'profile' });
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByLabelText(fr.back));
+    expect(router.back).toHaveBeenCalled();
   });
 });

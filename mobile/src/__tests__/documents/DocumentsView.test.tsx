@@ -31,8 +31,6 @@ async function setup(overrides: Partial<DocumentsViewProps> = {}) {
     progress: {},
     search: '',
     onSearchChange: jest.fn(),
-    onDownload: jest.fn(),
-    onRemove: jest.fn(),
     onOpen: jest.fn(),
     ...overrides,
   };
@@ -48,25 +46,22 @@ describe('DocumentsView', () => {
     expect(screen.getByText(fr.documentsDownloaded)).toBeTruthy();
   });
 
-  it('propose de télécharger un document absent et de supprimer un document enregistré', async () => {
+  it('une ligne ouvre le document (flèche) ; plus d\'icône de suppression ni de téléchargement', async () => {
     const { props } = await setup();
-    await fireEvent.press(screen.getByTestId('document-download-a'));
-    expect(props.onDownload).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
-    await fireEvent.press(screen.getByTestId('document-remove-b'));
-    expect(props.onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
-    expect(screen.queryByTestId('document-download-b')).toBeNull();
+    await fireEvent.press(screen.getByTestId('document-open-a'));
+    expect(props.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+    expect(screen.queryByTestId('document-remove-b')).toBeNull();
+    expect(screen.queryByTestId('document-download-a')).toBeNull();
   });
 
-  it('document périmé : action « Mettre à jour » et avertissement', async () => {
+  it('document périmé : avertissement affiché', async () => {
     await setup({ documents: [doc('c', { downloaded: true, outdated: true, localPath: 'file:///c.pdf' })] });
     expect(screen.getByText(fr.documentsOutdated)).toBeTruthy();
-    expect(screen.getByLabelText(fr.documentActionLabel(fr.documentsUpdate, 'Cours c.pdf'))).toBeTruthy();
   });
 
-  it('téléchargement en cours : progression affichée, pas de bouton', async () => {
+  it('téléchargement en cours : progression affichée', async () => {
     await setup({ progress: { a: 0.4 } });
     expect(screen.getByText(`${fr.documentsDownloading} 40 %`)).toBeTruthy();
-    expect(screen.queryByTestId('document-download-a')).toBeNull();
   });
 
   it('hors ligne : bandeau affiché ; liste vide et recherche sans résultat', async () => {
