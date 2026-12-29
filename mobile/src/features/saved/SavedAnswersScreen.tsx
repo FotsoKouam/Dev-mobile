@@ -13,7 +13,7 @@ export function SavedAnswersScreen() {
       loading={saved.loading}
       onOpen={(a) => router.push(routes.chatConversation(a.conversationId))}
       onRemove={(a) => void saved.remove(a.messageId)}
-      onBack={() => router.navigate(routes.chat)}
+      onBack={() => (router.canGoBack() ? router.back() : router.navigate(routes.chat))}
     />
   );
 }
