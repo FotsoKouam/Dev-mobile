@@ -31,10 +31,10 @@ describe('ChatScreen (tiroir)', () => {
     await fireEvent.press(screen.getByLabelText(fr.openMenu));
     expect(screen.queryByText('Documents')).toBeNull();
     await fireEvent.press(screen.getByTestId('drawer-user'));
-    expect(router.navigate).toHaveBeenCalledWith('/profile');
+    expect(router.navigate).toHaveBeenCalledWith('/profile/settings');
   });
 
-  it('l’avatar ouvre les paramètres', async () => {
+  it('l’avatar ouvre le profil', async () => {
     await render(<ChatScreen />);
     await fireEvent.press(screen.getByLabelText(fr.openProfile));
     expect(router.navigate).toHaveBeenCalledWith('/profile');

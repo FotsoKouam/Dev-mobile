@@ -6,40 +6,36 @@ import { router } from 'expo-router';
 import { LoadingScreen } from '../../features/loading/LoadingScreen';
 import { HelpScreen } from '../../features/profile/HelpScreen';
 import { NotificationsScreen } from '../../features/profile/NotificationsScreen';
+import { ProfileScreen } from '../../features/profile/ProfileScreen';
 import { SettingsScreen } from '../../features/profile/SettingsScreen';
 import { fr } from '../../i18n/fr';
 import { en } from '../../i18n/en';
 
 describe('Paramètres', () => {
-  it('affiche les rubriques (avec « Notifications », sans « Compte » ni « Stockage ») et déconnecte', async () => {
+  it('affiche les rubriques (Compte, Notifications, Apparence, Langue, Stockage, Aide) et déconnecte', async () => {
     await SecureStore.setItemAsync('accessToken', 'x');
     await render(<SettingsScreen />);
-    for (const label of [fr.settingsNotifications, fr.settingsAppearance, fr.settingsLanguage, fr.settingsHelp]) {
+    for (const label of [fr.settingsAccount, fr.settingsNotifications, fr.settingsStorage, fr.settingsAppearance, fr.settingsLanguage, fr.settingsHelp]) {
       expect(screen.getByText(label)).toBeTruthy();
-    }
-    for (const removed of ['Compte', 'Stockage']) {
-      expect(screen.queryByText(removed)).toBeNull();
     }
     await fireEvent.press(screen.getByTestId('logout'));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(await SecureStore.getItemAsync('accessToken')).toBeNull();
   });
 
-  it('affiche le nom et l’email sans lien vers une page profil', async () => {
+  it('affiche le nom et l’email ; le bloc ouvre « Mon Profil »', async () => {
     await SecureStore.setItemAsync('userName', 'Camille Martin');
     await SecureStore.setItemAsync('userEmail', 'camille@example.test');
     await render(<SettingsScreen />);
     await fireEvent.press(await screen.findByText('Camille Martin'));
     expect(screen.getByText('camille@example.test')).toBeTruthy();
-    expect(router.navigate).not.toHaveBeenCalled();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith('/profile');
   });
 
-  it('ouvre l’aide ; aucun lien vers les notifications', async () => {
+  it('ouvre l’aide', async () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByLabelText(fr.settingsHelp));
     expect(router.push).toHaveBeenCalledWith('/profile/help');
-    expect(router.push).toHaveBeenCalledTimes(1);
   });
 
   it('passe l’application en anglais puis revient en français, et mémorise le choix', async () => {
@@ -103,5 +99,20 @@ describe('Notifications', () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId('settings-notifications'));
     expect(router.push).toHaveBeenCalledWith('/profile/notifications');
+  });
+});
+
+describe('Mon Profil', () => {
+  it('affiche les accès rapides et ouvre préférences et aide', async () => {
+    await render(<ProfileScreen />);
+    for (const label of [fr.profileSpaces, fr.profileDownloads, fr.profilePreferences, fr.profileHelp]) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    await fireEvent.press(screen.getByTestId('profile-preferences'));
+    expect(router.push).toHaveBeenCalledWith('/profile/settings');
+    await fireEvent.press(screen.getByTestId('profile-help'));
+    expect(router.push).toHaveBeenCalledWith('/profile/help');
+    await fireEvent.press(screen.getByTestId('profile-downloads'));
+    expect(router.navigate).toHaveBeenCalledWith('/documents');
   });
 });
