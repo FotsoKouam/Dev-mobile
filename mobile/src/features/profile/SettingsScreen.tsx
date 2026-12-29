@@ -49,11 +49,18 @@ export function SettingsScreen() {
         </Card>
         <Card>
           <ListRow
+            icon="notifications-outline"
+            label={t.settingsNotifications}
+            onPress={() => router.push(routes.notifications)}
+            testID="settings-notifications"
+          />
+          <ListRow
             icon="contrast-outline"
             label={t.settingsAppearance}
             value={t.appearanceNames[appearance]}
             onPress={() => setAppearanceOpen(true)}
             showChevron
+            divider
             testID="settings-appearance"
           />
           <ListRow

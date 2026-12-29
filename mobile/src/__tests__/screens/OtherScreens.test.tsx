@@ -5,18 +5,19 @@ import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { LoadingScreen } from '../../features/loading/LoadingScreen';
 import { HelpScreen } from '../../features/profile/HelpScreen';
+import { NotificationsScreen } from '../../features/profile/NotificationsScreen';
 import { SettingsScreen } from '../../features/profile/SettingsScreen';
 import { fr } from '../../i18n/fr';
 import { en } from '../../i18n/en';
 
 describe('Paramètres', () => {
-  it('affiche les rubriques (sans « Compte », « Notifications » ni « Stockage ») et déconnecte', async () => {
+  it('affiche les rubriques (avec « Notifications », sans « Compte » ni « Stockage ») et déconnecte', async () => {
     await SecureStore.setItemAsync('accessToken', 'x');
     await render(<SettingsScreen />);
-    for (const label of [fr.settingsAppearance, fr.settingsLanguage, fr.settingsHelp]) {
+    for (const label of [fr.settingsNotifications, fr.settingsAppearance, fr.settingsLanguage, fr.settingsHelp]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    for (const removed of ['Compte', 'Notifications', 'Stockage']) {
+    for (const removed of ['Compte', 'Stockage']) {
       expect(screen.queryByText(removed)).toBeNull();
     }
     await fireEvent.press(screen.getByTestId('logout'));
@@ -84,5 +85,23 @@ describe('Chargement', () => {
   it('renvoie vers la connexion sans session', async () => {
     await render(<LoadingScreen />);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
+  });
+});
+
+describe('Notifications', () => {
+  it('affiche un interrupteur par type et le bascule', async () => {
+    await render(<NotificationsScreen />);
+    expect(screen.getByText(fr.notificationsAnswers)).toBeTruthy();
+    expect(screen.getByText(fr.notificationsDocuments)).toBeTruthy();
+    expect(screen.getByText(fr.notificationsReminders)).toBeTruthy();
+    expect(screen.getByTestId('notification-reminders').props.value).toBe(false);
+    await fireEvent(screen.getByTestId('notification-reminders'), 'valueChange', true);
+    await waitFor(() => expect(screen.getByTestId('notification-reminders').props.value).toBe(true));
+  });
+
+  it('ouvre la page depuis les paramètres', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('settings-notifications'));
+    expect(router.push).toHaveBeenCalledWith('/profile/notifications');
   });
 });
