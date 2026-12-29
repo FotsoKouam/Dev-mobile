@@ -30,6 +30,7 @@ export const fr = {
   // ── Login ────────────────────────────────────────────────────────────────
   loginAppTagline: 'Assistant documentaire IA',
   loginTitle: 'Pose tes questions,\nobtiens des réponses sourcées',
+  loginDemo: 'Mode démo (développement)',
   loginDesc: 'Connecte-toi pour accéder à ton espace\net commencer.',
   googleButton: 'Continuer avec Google',
   termsLink: "Conditions d'utilisation",

@@ -28,6 +28,7 @@ export const en: typeof fr = {
   // ── Login ────────────────────────────────────────────────────────────────
   loginAppTagline: 'AI document assistant',
   loginTitle: 'Ask your questions,\nget sourced answers',
+  loginDemo: 'Demo mode (development)',
   loginDesc: 'Sign in to access your space\nand get started.',
   googleButton: 'Continue with Google',
   termsLink: 'Terms of use',
