@@ -41,6 +41,7 @@ export default function AppTabsLayout() {
         name="documents"
         options={{ title: t.tabDocuments, tabBarIcon: icon('document-text-outline') }}
       />
+      <Tabs.Screen name="search" options={{ title: t.tabSearch, tabBarIcon: icon('search-outline') }} />
       <Tabs.Screen name="profile" options={{ title: t.tabProfile, tabBarIcon: icon('person-outline') }} />
     </Tabs>
   );
