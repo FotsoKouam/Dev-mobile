@@ -115,7 +115,7 @@ export const fr = {
   folderNamePlaceholder: 'Ex. Révisions Bac S 2025',
   folderDescriptionLabel: 'Description (optionnel)',
   folderDescriptionPlaceholder: 'Ex. Fiches de synthèse et annales corrigées',
-  folderColorLabel: 'Couleur du dossier',
+  folderColorLabel: "Couleur de l'espace",
   folderNameRequired: 'Le nom du dossier est obligatoire.',
   folderPreviewName: 'Nouveau dossier',
   folderColorA11y: (name: string) => `Couleur ${name}`,

@@ -39,6 +39,8 @@ export interface Palette {
   online: string;
   offline: string;
   danger: string;
+  /** Fond pâle des pastilles d'icône rouges (documents PDF). */
+  dangerSoft: string;
   /** Rouge pour le texte (contraste 4,5:1 sur surface et background). */
   dangerText: string;
   warningBg: string;
@@ -75,6 +77,7 @@ export const lightPalette: Palette = {
   online: '#16A34A',
   offline: '#DC2626',
   danger: '#D64545',
+  dangerSoft: '#FDECEC',
   dangerText: '#B93636',
   warningBg: '#FEF3C7',
   warningText: '#78350F',
@@ -108,6 +111,7 @@ export const darkPalette: Palette = {
   online: '#4ADE80',
   offline: '#F87171',
   danger: '#F87171',
+  dangerSoft: '#3A1F24',
   dangerText: '#F87171',
   warningBg: '#3A2C10',
   warningText: '#FCD9A0',
@@ -123,10 +127,10 @@ export const darkPalette: Palette = {
  * identiques quel que soit le thème. `onColor` : couleur de l'icône posée dessus.
  */
 export const FOLDER_COLORS = {
-  navy: { hex: '#001F3F', onColor: '#FFFFFF' },
-  orange: { hex: '#F59E0B', onColor: '#001F3F' },
+  navy: { hex: '#13263F', onColor: '#FFFFFF' },
+  orange: { hex: '#F5A623', onColor: '#13263F' },
   green: { hex: '#15803D', onColor: '#FFFFFF' },
-  red: { hex: '#DC2626', onColor: '#FFFFFF' },
+  red: { hex: '#D64545', onColor: '#FFFFFF' },
   light: { hex: '#DCE6F2', onColor: '#001F3F' },
 } as const;
 
