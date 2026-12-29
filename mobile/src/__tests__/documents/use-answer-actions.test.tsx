@@ -1,0 +1,62 @@
+import * as SecureStore from 'expo-secure-store';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { useAnswerActions } from '../../features/chat/use-answer-actions';
+import * as netStatus from '../../hooks/use-network-status';
+import { __closeAllForTests } from '../../offline/db';
+import * as reportsSync from '../../offline/reports-sync';
+
+jest.mock('../../hooks/use-network-status');
+jest.mock('../../offline/reports-sync');
+
+const onlineMock = netStatus.useIsOnline as jest.Mock;
+const flushMock = reportsSync.flushReports as jest.Mock;
+
+beforeEach(async () => {
+  onlineMock.mockReturnValue(true);
+  flushMock.mockReset().mockResolvedValue(undefined);
+  await SecureStore.setItemAsync('userId', 'actions-user');
+  await SecureStore.setItemAsync('userEmail', 'actions@example.test');
+});
+afterEach(async () => {
+  await __closeAllForTests();
+});
+
+describe('useAnswerActions', () => {
+  it('enregistre puis retire une réponse', async () => {
+    const { result } = await renderHook(() => useAnswerActions());
+    await act(async () => result.current.toggleSave('m1'));
+    expect(result.current.savedIds.has('m1')).toBe(true);
+    await act(async () => result.current.toggleSave('m1'));
+    expect(result.current.savedIds.has('m1')).toBe(false);
+  });
+
+  it('un signalement en ligne est mis en file puis envoyé tout de suite', async () => {
+    const { result } = await renderHook(() => useAnswerActions());
+    await act(async () => result.current.report('m1', 'wrong'));
+    expect(result.current.reportedIds.has('m1')).toBe(true);
+    expect(flushMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('hors ligne : le signalement reste en file, sans tentative d’envoi', async () => {
+    onlineMock.mockReturnValue(false);
+    const { result } = await renderHook(() => useAnswerActions());
+    await act(async () => result.current.report('m1', 'outdated'));
+    expect(result.current.reportedIds.has('m1')).toBe(true);
+    expect(flushMock).not.toHaveBeenCalled();
+  });
+
+  it('une erreur d’envoi ne fait pas perdre le signalement', async () => {
+    flushMock.mockRejectedValue(new Error('réseau'));
+    const { result } = await renderHook(() => useAnswerActions());
+    await act(async () => result.current.report('m1', 'other'));
+    expect(result.current.reportedIds.has('m1')).toBe(true);
+  });
+
+  it('retrouve les réponses déjà enregistrées au démarrage', async () => {
+    const first = await renderHook(() => useAnswerActions());
+    await act(async () => first.result.current.toggleSave('m9'));
+    first.unmount();
+    const second = await renderHook(() => useAnswerActions());
+    await waitFor(() => expect(second.result.current.savedIds.has('m9')).toBe(true));
+  });
+});
