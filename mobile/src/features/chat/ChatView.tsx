@@ -15,6 +15,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { MessageBubble } from '../../components/ui/MessageBubble';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { ReferencesSheet } from '../../components/ui/ReferencesSheet';
+import { ReportReasonSheet } from '../../components/ui/ReportReasonSheet';
+import type { ReportReason } from '../../offline/answers';
 import { useT } from '../../i18n';
 import { makeStyles, useTheme } from '../../theme/theme';
 import type { ChatMessage, Reference } from '../../types/chat';
@@ -32,6 +34,11 @@ export interface ChatViewProps {
   errorMessage?: string | null;
   onSend: (question: string) => void;
   onRetry?: (messageId: string) => void;
+  /** Réponses enregistrées / signalées, et leurs actions (boutons masqués si absentes). */
+  savedIds?: ReadonlySet<string>;
+  reportedIds?: ReadonlySet<string>;
+  onToggleSave?: (messageId: string) => void;
+  onReport?: (messageId: string, reason: ReportReason) => void;
   onMenuPress: () => void;
   onAvatarPress: () => void;
 }
@@ -46,6 +53,10 @@ export function ChatView({
   errorMessage,
   onSend,
   onRetry,
+  savedIds,
+  reportedIds,
+  onToggleSave,
+  onReport,
   onMenuPress,
   onAvatarPress,
 }: ChatViewProps) {
@@ -53,11 +64,19 @@ export function ChatView({
   const styles = useStyles();
   const t = useT();
   const [openRefs, setOpenRefs] = useState<Reference[] | null>(null);
+  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
   }, [messages.length, sending]);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   // Clavier ouvert : la liste se réduit, on garde le dernier message visible au-dessus du champ.
   useEffect(() => {
@@ -92,6 +111,10 @@ export function ChatView({
                 message={m}
                 onOpenReferences={(msg) => setOpenRefs(msg.references)}
                 onRetry={onRetry ? (msg) => onRetry(msg.id) : undefined}
+                saved={savedIds?.has(m.id)}
+                reported={reportedIds?.has(m.id)}
+                onToggleSave={onToggleSave ? (msg) => onToggleSave(msg.id) : undefined}
+                onReport={onReport ? (msg) => setReportFor(msg.id) : undefined}
               />
             ))}
             {sending ? (
@@ -111,6 +134,22 @@ export function ChatView({
         <ChatInput onSend={onSend} disabled={sending} />
       </KeyboardAvoidingView>
 
+      {notice ? (
+        <Text style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {notice}
+        </Text>
+      ) : null}
+      <ReportReasonSheet
+        visible={reportFor !== null}
+        onSelect={(reason) => {
+          if (reportFor && onReport) {
+            onReport(reportFor, reason);
+            setNotice(t.reportQueued);
+          }
+          setReportFor(null);
+        }}
+        onClose={() => setReportFor(null)}
+      />
       <ReferencesSheet visible={openRefs !== null} references={openRefs ?? []} onClose={() => setOpenRefs(null)} />
     </SafeAreaView>
   );
@@ -120,6 +159,7 @@ const useStyles = makeStyles((c) => ({
   safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  notice: { fontSize: 12, color: c.textMuted, textAlign: 'center', paddingVertical: 6 },
   list: { padding: 14, gap: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   typingText: { fontSize: 13, color: c.textMuted },
