@@ -5,6 +5,7 @@ import { radius } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import type { ChatMessage, Reference } from '../../types/chat';
 import { formatTime } from '../../utils/format';
+import { DiamondIcon } from './DiamondIcon';
 import { Ionicons } from './icon';
 import { ReferencesSummary } from './ReferencesSummary';
 
@@ -59,7 +60,7 @@ export function MessageBubble({ message, onOpenReferences, onOpenReference, onRe
   return (
     <View style={styles.assistantCard}>
       <View style={styles.assistantRow}>
-        <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
+        <DiamondIcon />
         <Text style={styles.assistantText}>{message.content}</Text>
       </View>
       <ReferencesSummary

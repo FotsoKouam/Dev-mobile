@@ -4,6 +4,7 @@ import { useT } from '../../i18n';
 import { TOUCH_MIN } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import type { Reference } from '../../types/chat';
+import { DiamondIcon } from './DiamondIcon';
 import { Ionicons } from './icon';
 import { ReferenceItem } from './ReferenceItem';
 
@@ -30,7 +31,7 @@ export function ReferencesSummary({ references, onOpen, onOpenReference }: Props
         style={styles.pill}
         testID="references-pill"
       >
-        <Ionicons name="layers-outline" size={16} color={colors.brand} />
+        <DiamondIcon />
         <Text style={styles.pillText}>{title}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.brand} />
       </Pressable>
