@@ -13,9 +13,14 @@ interface Props {
   onOpenReferences: (message: ChatMessage) => void;
   /** Renvoi d'une question « Non envoyé ». */
   onRetry?: (message: ChatMessage) => void;
+  /** Actions sur une réponse de l'assistant (absentes : boutons masqués). */
+  saved?: boolean;
+  reported?: boolean;
+  onToggleSave?: (message: ChatMessage) => void;
+  onReport?: (message: ChatMessage) => void;
 }
 
-export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
+export function MessageBubble({ message, onOpenReferences, onRetry, saved, reported, onToggleSave, onReport }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -56,6 +61,35 @@ export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
         <Text style={styles.assistantText}>{message.content}</Text>
       </View>
       <ReferencesSummary references={message.references} onOpen={() => onOpenReferences(message)} />
+      {message.status === 'sent' && (onToggleSave || onReport) ? (
+        <View style={styles.actions}>
+          {onToggleSave ? (
+            <Pressable
+              onPress={() => onToggleSave(message)}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? t.answerUnsave : t.answerSave}
+              accessibilityState={{ selected: !!saved }}
+              style={styles.action}
+              testID={`answer-save-${message.id}`}
+            >
+              <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={20} color={colors.brand} />
+            </Pressable>
+          ) : null}
+          {onReport ? (
+            <Pressable
+              onPress={() => onReport(message)}
+              disabled={!!reported}
+              accessibilityRole="button"
+              accessibilityLabel={reported ? t.answerReported : t.answerReport}
+              accessibilityState={{ disabled: !!reported }}
+              style={styles.action}
+              testID={`answer-report-${message.id}`}
+            >
+              <Ionicons name={reported ? 'flag' : 'flag-outline'} size={20} color={reported ? colors.danger : colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -83,5 +117,7 @@ const useStyles = makeStyles((c) => ({
     padding: 12,
   },
   assistantRow: { flexDirection: 'row', gap: 8 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
+  action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   assistantText: { flex: 1, fontSize: 14, color: c.text, lineHeight: 21 },
 }));
