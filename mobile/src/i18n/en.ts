@@ -197,6 +197,9 @@ export const en: typeof fr = {
   storageQuota: '2 GB',
   settingsHelp: 'Help & support',
   logout: 'Log out',
+  logoutConfirmTitle: 'Log out?',
+  logoutConfirmMessage: 'You will need to sign in again to access your space.',
+  logoutConfirm: 'Log out',
 
   // ── My profile ───────────────────────────────────────────────────────────
   profileTitle: 'My Profile',

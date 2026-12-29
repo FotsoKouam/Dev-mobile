@@ -199,6 +199,9 @@ export const fr = {
   storageQuota: '2 Go',
   settingsHelp: 'Aide & support',
   logout: 'Déconnexion',
+  logoutConfirmTitle: 'Se déconnecter ?',
+  logoutConfirmMessage: 'Vous devrez vous reconnecter pour accéder à votre espace.',
+  logoutConfirm: 'Se déconnecter',
 
   // ── Mon Profil ───────────────────────────────────────────────────────────
   profileTitle: 'Mon Profil',
