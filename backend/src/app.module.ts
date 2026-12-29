@@ -14,6 +14,7 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { SearchModule } from './search/search.module.js';
+import { UserDocumentsModule } from './user-documents/user-documents.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
 import { FoldersModule } from './folders/folders.module.js';
 
@@ -51,6 +52,7 @@ import { FoldersModule } from './folders/folders.module.js';
     AuthModule,
     AuditModule,
     SearchModule,
+    UserDocumentsModule,
     ConversationsModule,
     FoldersModule,
   ],
