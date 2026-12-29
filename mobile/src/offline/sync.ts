@@ -12,6 +12,7 @@ import {
   upsertConversations,
 } from './cache';
 import { currentDb, type Db } from './db';
+import { flushReports } from './reports-sync';
 import {
   folderForLocalKey,
   isLocalConversationKey,
@@ -174,6 +175,11 @@ export async function syncNow(): Promise<void> {
     // Réseau ou serveur indisponible : on garde les données locales.
   }
   await flushOutbox();
+  try {
+    await flushReports(ctx.db);
+  } catch (e) {
+    if (isUnauthorized(e)) await expireSession();
+  }
 }
 
 // ── File d'attente ───────────────────────────────────────────────────────────
