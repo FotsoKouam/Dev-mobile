@@ -36,3 +36,14 @@ export interface CachedDocument extends UserDocument {
   outdated: boolean;
   localPath?: string;
 }
+
+/** Passage trouvé par la recherche directe dans les documents (POST /api/search/passages). */
+export interface SearchPassage {
+  chunkId: string;
+  documentId: string;
+  documentName: string;
+  spaceId: string;
+  spaceName: string;
+  page: number | null;
+  content: string;
+}
