@@ -213,6 +213,10 @@ export const en: typeof fr = {
   notificationsReminders: 'Revision reminders',
   notificationsStudentLife: 'Student life',
   notificationsAdmin: 'Administrative',
+  notificationAnswerTitle: 'New answer',
+  notificationAnswerBody: 'The assistant has answered your question.',
+  notificationDocumentsTitle: 'New documents',
+  notificationDocumentsBody: (count: number) => (count === 1 ? 'A new document is available.' : `${count} new documents are available.`),
 
   // ── Help ─────────────────────────────────────────────────────────────────
   helpTitle: 'Help',

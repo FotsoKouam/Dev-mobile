@@ -215,6 +215,10 @@ export const fr = {
   notificationsReminders: 'Rappels de révision',
   notificationsStudentLife: 'Vie étudiante',
   notificationsAdmin: 'Administratif',
+  notificationAnswerTitle: 'Nouvelle réponse',
+  notificationAnswerBody: "L'assistant a répondu à votre question.",
+  notificationDocumentsTitle: 'Nouveaux documents',
+  notificationDocumentsBody: (count: number) => (count === 1 ? 'Un nouveau document est disponible.' : `${count} nouveaux documents sont disponibles.`),
 
   // ── Aide ─────────────────────────────────────────────────────────────────
   helpTitle: 'Aide',
