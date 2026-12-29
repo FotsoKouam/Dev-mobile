@@ -13,7 +13,6 @@ import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { useT } from '../i18n';
 import { makeStyles, useTheme } from '../theme/theme';
 import { markOnboardingSeen } from '../services/onboarding';
-import { DEMO_SESSION } from '../services/demo-backend';
 import { saveSession } from '../services/session';
 
 // Required for OAuth redirect flow to close the browser session automatically
@@ -92,13 +91,6 @@ export default function LoginScreen() {
     promptAsync();
   };
 
-  // Développement uniquement (jamais dans une version publiée) : entrer sans serveur ni Google.
-  const handleDemoPress = async () => {
-    await saveSession(DEMO_SESSION);
-    await markOnboardingSeen();
-    router.replace('/loading' as Href);
-  };
-
   return (
     <View style={styles.container}>
       {/* Logo */}
@@ -137,18 +129,6 @@ export default function LoginScreen() {
           </>
         )}
       </Pressable>
-
-      {__DEV__ ? (
-        <Pressable
-          style={styles.googleButton}
-          onPress={() => void handleDemoPress()}
-          accessibilityRole="button"
-          accessibilityLabel={t.loginDemo}
-          testID="login-demo"
-        >
-          <Text style={styles.googleButtonText}>{t.loginDemo}</Text>
-        </Pressable>
-      ) : null}
 
       {/* Legal links */}
       <View style={styles.linksContainer}>
