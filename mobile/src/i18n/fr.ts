@@ -91,6 +91,17 @@ export const fr = {
   conversationMenu: (title: string) => `Options de la conversation « ${title} »`,
   moveToFolderTitle: 'Déplacer vers un dossier',
   noFolder: 'Sans dossier',
+  ok: 'OK',
+  deleteAction: 'Supprimer',
+  deleteConversation: 'Supprimer la conversation',
+  deleteConversationTitle: 'Supprimer cette conversation ?',
+  deleteConversationBody: 'Elle disparaîtra de votre liste. Cette action est définitive.',
+  deleteOffline: 'Connexion requise pour supprimer une conversation.',
+  removeDocumentTitle: 'Supprimer ce document du téléphone ?',
+  removeDocumentBody: (name: string) => `« ${name} » ne sera plus disponible hors ligne. Vous pourrez le télécharger de nouveau.`,
+  documentUnavailableTitle: 'Document indisponible',
+  documentUnavailableBody: 'Vous devez télécharger ce document, avec une connexion, pour le consulter hors ligne.',
+  reportCancelled: 'Signalement annulé.',
   moveOffline: 'Connexion requise pour déplacer une conversation.',
 
   // ── Dossier ──────────────────────────────────────────────────────────────

@@ -89,6 +89,17 @@ export const en: typeof fr = {
   conversationMenu: (title: string) => `Options for conversation “${title}”`,
   moveToFolderTitle: 'Move to a folder',
   noFolder: 'No folder',
+  ok: 'OK',
+  deleteAction: 'Delete',
+  deleteConversation: 'Delete conversation',
+  deleteConversationTitle: 'Delete this conversation?',
+  deleteConversationBody: 'It will disappear from your list. This cannot be undone.',
+  deleteOffline: 'A connection is required to delete a conversation.',
+  removeDocumentTitle: 'Remove this document from the phone?',
+  removeDocumentBody: (name: string) => `"${name}" will no longer be available offline. You can download it again.`,
+  documentUnavailableTitle: 'Document unavailable',
+  documentUnavailableBody: 'You must download this document, while online, to read it offline.',
+  reportCancelled: 'Report cancelled.',
   moveOffline: 'A connection is required to move a conversation.',
 
   // ── Folder ───────────────────────────────────────────────────────────────
