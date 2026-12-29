@@ -50,7 +50,7 @@ export function ReferencesSheet({ visible, references, onClose, onOpen }: Props)
                 accessibilityLabel={`${ref.documentName}. ${t.referenceOpenPassage}`}
                 testID={`reference-open-${ref.id}`}
               >
-                <ReferenceItem reference={ref} showExcerpt />
+                <ReferenceItem reference={ref} showExcerpt chevron={!!onOpen} />
               </Pressable>
             ))}
           </ScrollView>

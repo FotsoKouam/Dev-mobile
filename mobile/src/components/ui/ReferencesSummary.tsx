@@ -33,7 +33,7 @@ export function ReferencesSummary({ references, onOpen }: Props) {
         <Ionicons name="chevron-forward" size={16} color={colors.brand} />
       </Pressable>
       {references.map((ref) => (
-        <ReferenceItem key={ref.id} reference={ref} />
+        <ReferenceItem key={ref.id} reference={ref} chevron />
       ))}
     </View>
   );
