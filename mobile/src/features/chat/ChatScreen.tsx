@@ -5,6 +5,7 @@ import { useProfile } from '../../hooks/use-profile';
 import { useT } from '../../i18n';
 import { drawerRoutes, routes } from '../../navigation/routes';
 import { ChatView } from './ChatView';
+import { useAnswerActions } from './use-answer-actions';
 import { useChat } from './use-chat';
 
 /**
@@ -16,6 +17,7 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
   const router = useRouter();
   const profile = useProfile();
   const chat = useChat(conversationId, folderId);
+  const answers = useAnswerActions();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navigate = (destination: DrawerDestination) => {
@@ -35,6 +37,10 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
         errorMessage={chat.errorMessage}
         onSend={chat.send}
         onRetry={chat.retry}
+        savedIds={answers.savedIds}
+        reportedIds={answers.reportedIds}
+        onToggleSave={(id) => void answers.toggleSave(id)}
+        onReport={(id, reason) => void answers.report(id, reason)}
         onMenuPress={() => setDrawerOpen(true)}
         onAvatarPress={() => router.navigate(routes.settings)}
       />
