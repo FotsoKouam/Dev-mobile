@@ -149,7 +149,6 @@ export const fr = {
   documentsRemove: 'Supprimer du téléphone',
   documentsVersion: 'Version',
   documentsNeedsNetwork: 'Connexion requise pour télécharger un document.',
-  documentsNeedsDownload: 'Téléchargez ce document pour pouvoir le consulter.',
   documentsOpenFailed: "Impossible d'ouvrir ce document. Installez une application de lecture PDF.",
   documentOpenLabel: (name: string) => `Consulter ${name}`,
   documentsDownloadFailed: 'Le téléchargement a échoué. Réessayez.',

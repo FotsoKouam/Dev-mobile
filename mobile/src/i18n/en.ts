@@ -147,7 +147,6 @@ export const en: typeof fr = {
   documentsRemove: 'Remove from phone',
   documentsVersion: 'Version',
   documentsNeedsNetwork: 'A connection is required to download a document.',
-  documentsNeedsDownload: 'Download this document to read it.',
   documentsOpenFailed: 'This document cannot be opened. Install a PDF reader app.',
   documentOpenLabel: (name: string) => `Open ${name}`,
   documentsDownloadFailed: 'The download failed. Please try again.',
