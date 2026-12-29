@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { SettingsScreen } from '../../features/profile/SettingsScreen';
 import { logout } from '../../features/profile/logout';
+import { fr } from '../../i18n/fr';
 import { listCachedConversations, upsertConversations } from '../../offline/cache';
 import { currentDb, dbNameFor, userKeyOf } from '../../offline/db';
 import { enqueue, listOutbox } from '../../offline/outbox';
@@ -69,6 +70,7 @@ describe('déconnexion et cache local', () => {
     await fillCache('Question d’Alice');
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId('logout'));
+    await fireEvent.press(await screen.findByText(fr.logoutConfirm));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(sqlite.__listFiles()).toEqual([]);
   });

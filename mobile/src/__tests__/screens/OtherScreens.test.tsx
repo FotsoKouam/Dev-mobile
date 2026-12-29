@@ -19,6 +19,7 @@ describe('Paramètres', () => {
       expect(screen.getByText(label)).toBeTruthy();
     }
     await fireEvent.press(screen.getByTestId('logout'));
+    await fireEvent.press(await screen.findByText(fr.logoutConfirm));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(await SecureStore.getItemAsync('accessToken')).toBeNull();
   });
@@ -140,5 +141,20 @@ describe('Retour depuis Mon Profil / Paramètres', () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByLabelText(fr.back));
     expect(router.back).toHaveBeenCalled();
+  });
+});
+
+describe('confirmation de déconnexion', () => {
+  it('ne déconnecte pas tant que l’utilisateur n’a pas confirmé, et annuler garde la session', async () => {
+    await SecureStore.setItemAsync('accessToken', 'x');
+    jest.clearAllMocks();
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('logout'));
+    expect(await screen.findByText(fr.logoutConfirmTitle)).toBeTruthy();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(await SecureStore.getItemAsync('accessToken')).toBe('x');
+    await fireEvent.press(screen.getByText(fr.cancel));
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(await SecureStore.getItemAsync('accessToken')).toBe('x');
   });
 });
