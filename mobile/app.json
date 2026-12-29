@@ -39,7 +39,8 @@
         }
       ],
       "expo-sqlite",
-      "./plugins/with-upload-signing"
+      "./plugins/with-upload-signing",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
