@@ -61,7 +61,7 @@ export function SearchView({
         data={results}
         keyExtractor={keyExtractor}
         ListHeaderComponent={header}
-        ListEmptyComponent={searched && !loading ? <Text style={styles.empty}>{t.searchNoResult}</Text> : null}
+        ListEmptyComponent={searched && !loading ? <Text style={styles.empty}>{t.searchNoResult}</Text> : undefined}
         renderItem={({ item }) => (
           <View
             style={styles.card}
@@ -80,7 +80,7 @@ export function SearchView({
           </View>
         )}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={10}
         windowSize={7}
@@ -91,7 +91,7 @@ export function SearchView({
 
 const useStyles = makeStyles((c) => ({
   safe: { flex: 1, backgroundColor: c.background },
-  content: { padding: 14, paddingBottom: 32 },
+  list: { padding: 14, paddingBottom: 32 },
   header: { gap: 10, marginBottom: 12 },
   hint: { fontSize: 12, color: c.textMuted },
   error: { fontSize: 13, color: c.danger, textAlign: 'center' },
