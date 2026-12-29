@@ -256,6 +256,6 @@ describe('Cache local : montée de version', () => {
     await replaceFolders(d, [MATHS]);
     await upsertConversations(d, [{ id: 'old', title: 'Ancienne', updatedAt: '2026-11-01T00:00:00.000Z', folderId: 'f1' }]);
     expect((await listCachedConversations(d, 'f1')).map((c) => c.id)).toEqual(['old']);
-    expect((await d.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(3);
+    expect((await d.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(4);
   });
 });

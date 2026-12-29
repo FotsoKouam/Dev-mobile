@@ -90,8 +90,25 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE INDEX IF NOT EXISTS idx_documents_name ON documents (name);
 `;
 
+/** v4 : réponses enregistrées par l'utilisateur et signalements de réponses incorrectes (envoyés dès que possible). */
+const SCHEMA_V4 = `
+CREATE TABLE IF NOT EXISTS saved_answers (
+  message_id TEXT PRIMARY KEY NOT NULL,
+  saved_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS answer_reports (
+  local_id TEXT PRIMARY KEY NOT NULL,
+  message_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  comment TEXT,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_answer_reports_status ON answer_reports (status, created_at);
+`;
+
 /** Migrations successives : l'index + 1 est le numéro de version atteint. */
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
 const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** Empreinte courte et stable (FNV-1a 64 bits) : le nom du fichier ne révèle ni l'id ni l'email. */
