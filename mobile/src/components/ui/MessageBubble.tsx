@@ -78,10 +78,9 @@ export function MessageBubble({ message, onOpenReferences, onRetry, saved, repor
           {onReport ? (
             <Pressable
               onPress={() => onReport(message)}
-              disabled={!!reported}
               accessibilityRole="button"
-              accessibilityLabel={reported ? t.answerReported : t.answerReport}
-              accessibilityState={{ disabled: !!reported }}
+              accessibilityLabel={reported ? t.answerReportCancel : t.answerReport}
+              accessibilityState={{ selected: !!reported }}
               style={styles.action}
               testID={`answer-report-${message.id}`}
             >

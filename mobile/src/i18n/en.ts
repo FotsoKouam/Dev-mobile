@@ -169,6 +169,7 @@ export const en: typeof fr = {
   answerSave: 'Save answer',
   answerUnsave: 'Remove from saved answers',
   answerReport: 'Report as incorrect',
+  answerReportCancel: 'Cancel the report',
   answerReported: 'Answer reported',
   reportTitle: 'Why is this answer incorrect?',
   reportReasonWrong: 'The answer is wrong',

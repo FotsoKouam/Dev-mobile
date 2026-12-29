@@ -171,6 +171,7 @@ export const fr = {
   answerSave: 'Enregistrer la réponse',
   answerUnsave: 'Retirer des réponses enregistrées',
   answerReport: 'Signaler comme incorrecte',
+  answerReportCancel: 'Annuler le signalement',
   answerReported: 'Réponse signalée',
   reportTitle: 'Pourquoi cette réponse est-elle incorrecte ?',
   reportReasonWrong: 'La réponse est fausse',

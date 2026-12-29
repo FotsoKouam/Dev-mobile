@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIsOnline } from '../../hooks/use-network-status';
-import { listReportedMessageIds, listSavedAnswerIds, queueReport, toggleSavedAnswer, type ReportReason } from '../../offline/answers';
+import { cancelReport, listReportedMessageIds, listSavedAnswerIds, queueReport, toggleSavedAnswer, type ReportReason } from '../../offline/answers';
 import { currentDb } from '../../offline/db';
 import { flushReports } from '../../offline/reports-sync';
+import { cancelAnswerReport } from '../../services/reports';
 
 export interface UseAnswerActionsResult {
   savedIds: ReadonlySet<string>;
   reportedIds: ReadonlySet<string>;
   toggleSave: (messageId: string) => Promise<void>;
   report: (messageId: string, reason: ReportReason) => Promise<void>;
+  /** Annule le signalement (en touchant de nouveau le drapeau). */
+  unreport: (messageId: string) => Promise<void>;
 }
 
 /**
@@ -64,5 +67,23 @@ export function useAnswerActions(): UseAnswerActionsResult {
     [online],
   );
 
-  return { savedIds, reportedIds, toggleSave, report };
+  const unreport = useCallback(async (messageId: string) => {
+    const ctx = await currentDb();
+    if (!ctx) return;
+    const previous = await cancelReport(ctx.db, messageId);
+    setReportedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(messageId);
+      return next;
+    });
+    if (previous === 'sent') {
+      try {
+        await cancelAnswerReport(messageId);
+      } catch {
+        // Route absente ou réseau coupé : l'annulation reste valable sur le téléphone.
+      }
+    }
+  }, []);
+
+  return { savedIds, reportedIds, toggleSave, report, unreport };
 }

@@ -41,6 +41,8 @@ export interface ChatViewProps {
   reportedIds?: ReadonlySet<string>;
   onToggleSave?: (messageId: string) => void;
   onReport?: (messageId: string, reason: ReportReason) => void;
+  /** Annule un signalement déjà fait (second appui sur le drapeau). */
+  onCancelReport?: (messageId: string) => void;
   /** Ouvre un passage cité dans son document. */
   onOpenReference?: (reference: Reference) => void;
   onMenuPress: () => void;
@@ -62,6 +64,7 @@ export function ChatView({
   onToggleSave,
   onOpenReference,
   onReport,
+  onCancelReport,
   onMenuPress,
   onAvatarPress,
 }: ChatViewProps) {
@@ -125,7 +128,16 @@ export function ChatView({
                 saved={savedIds?.has(m.id)}
                 reported={reportedIds?.has(m.id)}
                 onToggleSave={onToggleSave ? (msg) => onToggleSave(msg.id) : undefined}
-                onReport={onReport ? (msg) => setReportFor(msg.id) : undefined}
+                onReport={
+                  onReport
+                    ? (msg) => {
+                        if (reportedIds?.has(msg.id) && onCancelReport) {
+                          onCancelReport(msg.id);
+                          setNotice(t.reportCancelled);
+                        } else setReportFor(msg.id);
+                      }
+                    : undefined
+                }
               />
             )}
             ItemSeparatorComponent={Separator}
