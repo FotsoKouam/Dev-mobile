@@ -42,14 +42,11 @@ describe('Paramètres', () => {
   });
 
   it('passe l’application en anglais puis revient en français, et mémorise le choix', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render(<SettingsScreen />);
     expect(screen.getByText(fr.languageNames.fr)).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('settings-language'));
-    const buttons = alert.mock.calls[0][2] ?? [];
-    expect(buttons.map((b) => b.text)).toEqual(['Français', 'English', fr.cancel]);
-    await act(async () => buttons[1].onPress?.());
+    await fireEvent.press(screen.getByTestId('language-sheet-en'));
 
     expect(await screen.findByText(en.settingsTitle)).toBeTruthy();
     expect(screen.getByText(en.logout)).toBeTruthy();
@@ -57,8 +54,7 @@ describe('Paramètres', () => {
     expect(await SecureStore.getItemAsync('language')).toBe('en');
 
     await fireEvent.press(screen.getByTestId('settings-language'));
-    const again = alert.mock.calls[1][2] ?? [];
-    await act(async () => again[0].onPress?.());
+    await fireEvent.press(screen.getByTestId('language-sheet-fr'));
     expect(await screen.findByText(fr.settingsTitle)).toBeTruthy();
     expect(await SecureStore.getItemAsync('language')).toBe('fr');
   });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Avatar } from '../../components/ui/Avatar';
@@ -22,20 +22,16 @@ export function SettingsScreen() {
   const appearance = useThemePreference();
   const styles = useStyles();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
 
   const chooseAppearance = (key: string) => {
     setAppearanceOpen(false);
     void setThemePreference(key as ThemePreference);
   };
 
-  const chooseLanguage = () => {
-    Alert.alert(t.settingsLanguageChoose, undefined, [
-      ...LANGUAGES.map((lang) => ({
-        text: t.languageNames[lang],
-        onPress: () => void setLanguage(lang),
-      })),
-      { text: t.cancel, style: 'cancel' as const },
-    ]);
+  const chooseLanguage = (key: string) => {
+    setLanguageOpen(false);
+    void setLanguage(key as (typeof LANGUAGES)[number]);
   };
 
   return (
@@ -64,7 +60,7 @@ export function SettingsScreen() {
             icon="globe-outline"
             label={t.settingsLanguage}
             value={t.languageNames[language]}
-            onPress={chooseLanguage}
+            onPress={() => setLanguageOpen(true)}
             showChevron
             divider
             testID="settings-language"
@@ -80,6 +76,14 @@ export function SettingsScreen() {
           <ListRow icon="log-out-outline" label={t.logout} onPress={logout} destructive testID="logout" />
         </Card>
       </ScrollView>
+      <OptionsSheet
+        visible={languageOpen}
+        title={t.settingsLanguageChoose}
+        options={LANGUAGES.map((lang) => ({ key: lang, label: t.languageNames[lang], selected: lang === language }))}
+        onSelect={chooseLanguage}
+        onClose={() => setLanguageOpen(false)}
+        testID="language-sheet"
+      />
       <OptionsSheet
         visible={appearanceOpen}
         title={t.settingsAppearanceChoose}
