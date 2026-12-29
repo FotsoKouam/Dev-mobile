@@ -35,7 +35,7 @@ export function ListRow({
   const content = (
     <>
       {icon ? (
-        <Ionicons name={icon} size={20} color={destructive ? colors.danger : colors.accentText} />
+        <Ionicons name={icon} size={20} color={destructive ? colors.danger : colors.accent} />
       ) : null}
       <View style={styles.texts}>
         <Text style={[styles.label, { color }]}>{label}</Text>
