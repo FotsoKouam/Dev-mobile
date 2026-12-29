@@ -76,3 +76,10 @@ beforeEach(async () => {
 // Reanimated / Worklets n'ont pas de runtime natif sous Jest.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
+// Module de partage de fichiers (ouverture d'un document téléchargé).
+jest.mock(
+  'expo-sharing',
+  () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn(async () => {}) }),
+  { virtual: true },
+);
