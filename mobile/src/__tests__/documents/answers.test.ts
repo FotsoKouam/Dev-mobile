@@ -3,10 +3,12 @@ import {
   listPendingReports,
   listReportedMessageIds,
   listSavedAnswerIds,
+  listSavedAnswers,
   markReportSent,
   queueReport,
   toggleSavedAnswer,
 } from '../../offline/answers';
+import { saveConversationDetail } from '../../offline/cache';
 import { __closeAllForTests, currentDb } from '../../offline/db';
 
 async function db() {
@@ -58,5 +60,23 @@ describe('réponses enregistrées et signalées', () => {
   it('sans commentaire : aucun champ commentaire', async () => {
     const d = await db();
     expect((await queueReport(d, 'm1', 'other', '   ')).comment).toBeUndefined();
+  });
+
+  it('liste les réponses enregistrées avec leur conversation, sans celles dont le message est inconnu', async () => {
+    const d = await db();
+    await saveConversationDetail(d, {
+      id: 'c1',
+      title: 'Les dérivées',
+      updatedAt: '2026-12-29T10:00:00Z',
+      messages: [
+        { id: 'm1', role: 'assistant', content: 'Une dérivée mesure une variation.', createdAt: '2026-12-29T10:00:00Z', references: [], status: 'sent' },
+      ],
+    });
+    await toggleSavedAnswer(d, 'm1');
+    await toggleSavedAnswer(d, 'inconnu');
+    const saved = await listSavedAnswers(d);
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ messageId: 'm1', conversationId: 'c1', conversationTitle: 'Les dérivées' });
+    expect(saved[0].content).toContain('dérivée');
   });
 });

@@ -54,6 +54,38 @@ export async function listSavedAnswerIds(db: Db): Promise<string[]> {
   return rows.map((r) => r.message_id);
 }
 
+export interface SavedAnswer {
+  messageId: string;
+  content: string;
+  conversationId: string;
+  conversationTitle: string;
+  savedAt: string;
+}
+
+/** Réponses enregistrées avec leur conversation d'origine, les plus récentes d'abord. */
+export async function listSavedAnswers(db: Db): Promise<SavedAnswer[]> {
+  const rows = await db.getAllAsync<{
+    message_id: string;
+    content: string;
+    conversation_id: string;
+    title: string;
+    saved_at: string;
+  }>(
+    `SELECT s.message_id, m.content, m.conversation_id, c.title, s.saved_at
+       FROM saved_answers s
+       JOIN messages m ON m.id = s.message_id
+       JOIN conversations c ON c.id = m.conversation_id
+      ORDER BY s.saved_at DESC`,
+  );
+  return rows.map((r) => ({
+    messageId: r.message_id,
+    content: r.content,
+    conversationId: r.conversation_id,
+    conversationTitle: r.title,
+    savedAt: r.saved_at,
+  }));
+}
+
 function randomId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
