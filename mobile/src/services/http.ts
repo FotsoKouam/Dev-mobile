@@ -1,5 +1,4 @@
 import { API_URL } from '../config/env';
-import { demoRequest, isDemoToken } from './demo-backend';
 import { ApiError, kindFromStatus } from './http-error';
 import { getAccessToken } from './session';
 
@@ -23,8 +22,6 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 /** Appel JSON authentifié (Authorization: Bearer <jeton lu dans expo-secure-store>). */
 export async function apiRequest<T>(path: string, { method = 'GET', body, query }: RequestOptions = {}): Promise<T> {
   const token = await getAccessToken();
-  // Mode démo (développement uniquement) : faux serveur en mémoire.
-  if (isDemoToken(token)) return (await demoRequest(path, method, body, query ?? {})) as T;
   if (!API_URL) throw new ApiError('config');
 
   const headers: Record<string, string> = { Accept: 'application/json' };
