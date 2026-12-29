@@ -6,7 +6,7 @@ import { getAccessToken } from './session';
 export { ApiError, kindFromStatus, type ApiErrorKind } from './http-error';
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH';
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   query?: Record<string, string | number | undefined>;
 }

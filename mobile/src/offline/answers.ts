@@ -134,3 +134,11 @@ export async function markReportSent(db: Db, localId: string): Promise<void> {
 export async function markReportRejected(db: Db, localId: string): Promise<void> {
   await db.runAsync("UPDATE answer_reports SET status = 'rejected' WHERE local_id = ?", [localId]);
 }
+
+/** Annule le signalement d'un message : le retire du téléphone et renvoie son état d'alors (undefined : aucun). */
+export async function cancelReport(db: Db, messageId: string): Promise<AnswerReport['status'] | undefined> {
+  const row = await db.getFirstAsync<ReportRow>('SELECT * FROM answer_reports WHERE message_id = ?', [messageId]);
+  if (!row) return undefined;
+  await db.runAsync('DELETE FROM answer_reports WHERE message_id = ?', [messageId]);
+  return row.status;
+}

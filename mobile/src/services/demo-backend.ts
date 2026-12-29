@@ -210,6 +210,7 @@ export async function demoRequest(path: string, method: string, body: any, query
     return findPassages(String(body?.question ?? ''), Number(body?.limit ?? 10));
   }
 
+  if (url.startsWith('/api/answer-reports/') && method === 'DELETE') return {};
   if (url === '/api/answer-reports') {
     return { id: nextId('rp') };
   }
