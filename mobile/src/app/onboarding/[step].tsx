@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams, type Href } from 'expo-router';
 import { useT } from '../../i18n';
+import { fonts } from '../../theme/campus';
 import { makeStyles } from '../../theme/theme';
 import { markOnboardingSeen } from '../../services/onboarding';
 
@@ -126,8 +127,9 @@ const useStyles = makeStyles((c) => ({
     marginBottom: 32,
   },
   title: {
+    fontFamily: fonts.serif,
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '400',
     color: c.accent,
     textAlign: 'center',
     marginBottom: 12,
