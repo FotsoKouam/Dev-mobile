@@ -15,6 +15,7 @@ import type { ConversationSummary } from '../../types/chat';
 import { MoveConversationSheet } from './MoveConversationSheet';
 import { useFolderConversations } from './use-folder-conversations';
 import { useFolders } from './use-folders';
+import { useDeleteConversation } from './use-delete-conversation';
 import { useMoveConversation } from './use-move-conversation';
 
 /**
@@ -29,8 +30,9 @@ export function FolderScreen({ folderId }: { folderId: string }) {
   const { folder, conversations, loading, errorMessage, online } = useFolderConversations(folderId);
   const { folders } = useFolders();
   const { move, error: moveError } = useMoveConversation();
+  const { remove, error: deleteError } = useDeleteConversation();
   const [menuFor, setMenuFor] = useState<ConversationSummary | null>(null);
-  const error = moveError ?? errorMessage;
+  const error = moveError ?? deleteError ?? errorMessage;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -93,6 +95,7 @@ export function FolderScreen({ folderId }: { folderId: string }) {
         conversation={menuFor}
         folders={folders}
         onMove={(id, target) => void move(id, target)}
+        onDelete={(id) => void remove(id)}
         onClose={() => setMenuFor(null)}
       />
     </SafeAreaView>

@@ -27,6 +27,7 @@ export interface ConversationsViewProps {
   onCreateFolder: () => void;
   onOpenFolder?: (id: string) => void;
   onMoveConversation?: (conversationId: string, folderId: string | null) => void;
+  onDeleteConversation?: (conversationId: string) => void;
 }
 
 type Row =
@@ -46,6 +47,7 @@ export function ConversationsView({
   onCreateFolder,
   onOpenFolder,
   onMoveConversation,
+  onDeleteConversation,
 }: ConversationsViewProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -136,6 +138,7 @@ export function ConversationsView({
           conversation={menuFor}
           folders={folders}
           onMove={onMoveConversation}
+          onDelete={onDeleteConversation}
           onClose={() => setMenuFor(null)}
         />
       ) : null}
