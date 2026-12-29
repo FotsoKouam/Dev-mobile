@@ -134,6 +134,14 @@ export async function moveConversation(id: string, folderId: string | null): Pro
   return toSummary(dto);
 }
 
+/** PATCH /api/conversations/:id { status: 'archived' } → 200 : suppression (archivage) côté serveur. */
+export async function archiveConversation(id: string): Promise<void> {
+  await apiRequest<ConversationDto>(`/api/conversations/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { status: 'archived' },
+  });
+}
+
 /** GET /api/conversations/:id → 200 (404 si introuvable) */
 export async function getConversation(id: string): Promise<ConversationDetail> {
   const dto = await apiRequest<ConversationDetailDto>(`/api/conversations/${encodeURIComponent(id)}`);
