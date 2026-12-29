@@ -52,6 +52,14 @@ describe('useAnswerActions', () => {
     expect(result.current.reportedIds.has('m1')).toBe(true);
   });
 
+  it('annule un signalement : le drapeau se retire', async () => {
+    const { result } = await renderHook(() => useAnswerActions());
+    await act(async () => result.current.report('m9', 'wrong'));
+    expect(result.current.reportedIds.has('m9')).toBe(true);
+    await act(async () => result.current.unreport('m9'));
+    expect(result.current.reportedIds.has('m9')).toBe(false);
+  });
+
   it('retrouve les réponses déjà enregistrées au démarrage', async () => {
     const first = await renderHook(() => useAnswerActions());
     await act(async () => first.result.current.toggleSave('m9'));
@@ -59,4 +67,5 @@ describe('useAnswerActions', () => {
     const second = await renderHook(() => useAnswerActions());
     await waitFor(() => expect(second.result.current.savedIds.has('m9')).toBe(true));
   });
+
 });

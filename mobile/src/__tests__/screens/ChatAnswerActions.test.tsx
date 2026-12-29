@@ -56,9 +56,13 @@ describe('actions sur une réponse', () => {
     expect(screen.getByText(fr.reportQueued)).toBeTruthy();
   });
 
-  it('une réponse déjà signalée ne peut plus l’être', async () => {
-    await setup({ reportedIds: new Set(['a1']) });
-    expect(screen.getByTestId('answer-report-a1').props.accessibilityState.disabled).toBe(true);
+  it('toucher de nouveau le drapeau annule le signalement', async () => {
+    const onCancelReport = jest.fn();
+    const props = await setup({ reportedIds: new Set(['a1']), onCancelReport });
+    await fireEvent.press(screen.getByTestId('answer-report-a1'));
+    expect(onCancelReport).toHaveBeenCalledWith('a1');
+    expect(props.onReport).not.toHaveBeenCalled();
+    expect(screen.getByText(fr.reportCancelled)).toBeTruthy();
   });
 
   it('sans actions fournies, aucun bouton n’apparaît', async () => {
