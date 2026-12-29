@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Avatar } from '../../components/ui/Avatar';
 import { Card } from '../../components/ui/Card';
 import { Ionicons } from '../../components/ui/icon';
@@ -19,6 +19,7 @@ import { logout } from './logout';
 /** Paramètres (onglet « Profil ») : identité en lecture seule, préférences, déconnexion. */
 export function SettingsScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const profile = useProfile();
   const t = useT();
   const language = useLanguage();
@@ -41,11 +42,11 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title={t.settingsTitle} onBack={() => router.navigate(routes.chat)} />
+      <ScreenHeader title={t.settingsTitle} onBack={() => (from === 'profile' ? router.back() : router.navigate(routes.chat))} />
       <ScrollView contentContainerStyle={styles.content}>
         <Card>
           <Pressable
-            onPress={() => router.navigate(routes.profile)}
+            onPress={() => router.push(routes.profileFromSettings)}
             accessibilityRole="button"
             accessibilityLabel={[profile.name, profile.email].filter(Boolean).join(', ')}
             style={styles.user}
@@ -60,7 +61,7 @@ export function SettingsScreen() {
           </Pressable>
         </Card>
         <Card>
-          <ListRow icon="person-outline" label={t.settingsAccount} onPress={() => router.navigate(routes.profile)} testID="settings-account" />
+          <ListRow icon="person-outline" label={t.settingsAccount} onPress={() => router.push(routes.profileFromSettings)} testID="settings-account" />
           <ListRow
             icon="notifications-outline"
             label={t.settingsNotifications}

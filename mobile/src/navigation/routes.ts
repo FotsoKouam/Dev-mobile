@@ -20,7 +20,11 @@ export const routes = {
   newChatInFolder: (folderId: string) => `/chat?folderId=${encodeURIComponent(folderId)}` as Href,
   // L'onglet « Profil » ouvre « Mon Profil » ; les paramètres sont une page à part.
   profile: '/profile' as Href,
+  /** Mon Profil ouvert depuis Paramètres : le retour revient à Paramètres. */
+  profileFromSettings: '/profile?from=settings' as Href,
   settings: '/profile/settings' as Href,
+  /** Paramètres ouverts depuis Mon Profil : le retour revient à Mon Profil. */
+  settingsFromProfile: '/profile/settings?from=profile' as Href,
   notifications: '/profile/notifications' as Href,
   help: '/profile/help' as Href,
 };

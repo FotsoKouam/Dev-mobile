@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Avatar } from '../../components/ui/Avatar';
 import { Card } from '../../components/ui/Card';
 import { ListRow } from '../../components/ui/ListRow';
@@ -16,13 +16,14 @@ import { logout } from './logout';
 /** « Mon Profil » (onglet Profil) : identité, accès rapides, déconnexion. */
 export function ProfileScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const profile = useProfile();
   const t = useT();
   const styles = useStyles();
   const line = [profile.role ?? t.profileRoleStudent, profile.className].filter(Boolean).join(' · ');
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title={t.profileTitle} onBack={() => router.navigate(routes.chat)} />
+      <ScreenHeader title={t.profileTitle} onBack={() => (from === 'settings' ? router.back() : router.navigate(routes.chat))} />
       <ScrollView contentContainerStyle={styles.content}>
         <Card>
           <View style={styles.user} accessible accessibilityLabel={[profile.name, line].filter(Boolean).join(', ')}>
@@ -36,7 +37,7 @@ export function ProfileScreen() {
         <Card>
           <ListRow icon="people-outline" label={t.profileSpaces} onPress={() => router.navigate(routes.conversations)} testID="profile-spaces" />
           <ListRow icon="download-outline" label={t.profileDownloads} onPress={() => router.navigate(routes.documents)} divider testID="profile-downloads" />
-          <ListRow icon="sunny-outline" label={t.profilePreferences} onPress={() => router.push(routes.settings)} divider testID="profile-preferences" />
+          <ListRow icon="sunny-outline" label={t.profilePreferences} onPress={() => router.push(routes.settingsFromProfile)} divider testID="profile-preferences" />
           <ListRow icon="help-circle-outline" label={t.profileHelp} onPress={() => router.push(routes.help)} divider testID="profile-help" />
         </Card>
         <Card>
