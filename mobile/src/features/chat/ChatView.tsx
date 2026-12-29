@@ -3,7 +3,7 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   View,
@@ -23,6 +23,8 @@ import type { ChatMessage, Reference } from '../../types/chat';
 
 /** Android (edge-to-edge depuis le SDK 54) ne redimensionne plus la fenêtre : « padding » sur les deux plateformes. */
 export const CHAT_KEYBOARD_BEHAVIOR = 'padding' as const;
+
+const Separator = () => <View style={{ height: 14 }} />;
 
 export interface ChatViewProps {
   title: string;
@@ -66,7 +68,7 @@ export function ChatView({
   const [openRefs, setOpenRefs] = useState<Reference[] | null>(null);
   const [reportFor, setReportFor] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollRef = useRef<FlatList<ChatMessage>>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -104,10 +106,16 @@ export function ChatView({
         ) : messages.length === 0 ? (
           <EmptyState icon="chatbox-ellipses-outline" title={t.chatEmptyTitle} body={t.chatEmptyBody} />
         ) : (
-          <ScrollView ref={scrollRef} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-            {messages.map((m) => (
+          <FlatList
+            ref={scrollRef}
+            data={messages}
+            keyExtractor={(m) => m.id}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={15}
+            windowSize={9}
+            renderItem={({ item: m }) => (
               <MessageBubble
-                key={m.id}
                 message={m}
                 onOpenReferences={(msg) => setOpenRefs(msg.references)}
                 onRetry={onRetry ? (msg) => onRetry(msg.id) : undefined}
@@ -116,14 +124,17 @@ export function ChatView({
                 onToggleSave={onToggleSave ? (msg) => onToggleSave(msg.id) : undefined}
                 onReport={onReport ? (msg) => setReportFor(msg.id) : undefined}
               />
-            ))}
-            {sending ? (
-              <View style={styles.typing} accessibilityLiveRegion="polite">
-                <ActivityIndicator size="small" color={colors.brand} />
-                <Text style={styles.typingText}>{t.chatSending}</Text>
-              </View>
-            ) : null}
-          </ScrollView>
+            )}
+            ItemSeparatorComponent={Separator}
+            ListFooterComponent={
+              sending ? (
+                <View style={styles.typing} accessibilityLiveRegion="polite">
+                  <ActivityIndicator size="small" color={colors.brand} />
+                  <Text style={styles.typingText}>{t.chatSending}</Text>
+                </View>
+              ) : undefined
+            }
+          />
         )}
 
         {errorMessage ? (
@@ -160,7 +171,7 @@ const useStyles = makeStyles((c) => ({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   notice: { fontSize: 12, color: c.textMuted, textAlign: 'center', paddingVertical: 6 },
-  list: { padding: 14, gap: 14 },
+  list: { padding: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   typingText: { fontSize: 13, color: c.textMuted },
   error: { marginHorizontal: 14, marginTop: 6, fontSize: 13, color: c.danger, textAlign: 'center' },
