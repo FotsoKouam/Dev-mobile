@@ -10,10 +10,12 @@ import { ReferenceItem } from './ReferenceItem';
 interface Props {
   references: Reference[];
   onOpen: () => void;
+  /** Ouvre directement le document cité (raccourci de la flèche). */
+  onOpenReference?: (reference: Reference) => void;
 }
 
 /** Pastille « Références (n) » sous une réponse, avec l'aperçu des documents cités. */
-export function ReferencesSummary({ references, onOpen }: Props) {
+export function ReferencesSummary({ references, onOpen, onOpenReference }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -33,7 +35,16 @@ export function ReferencesSummary({ references, onOpen }: Props) {
         <Ionicons name="chevron-forward" size={16} color={colors.brand} />
       </Pressable>
       {references.map((ref) => (
-        <ReferenceItem key={ref.id} reference={ref} chevron />
+        <Pressable
+          key={ref.id}
+          disabled={!onOpenReference}
+          onPress={() => onOpenReference?.(ref)}
+          accessibilityRole="button"
+          accessibilityLabel={t.documentOpenLabel(ref.documentName)}
+          testID={`reference-row-${ref.id}`}
+        >
+          <ReferenceItem reference={ref} chevron />
+        </Pressable>
       ))}
     </View>
   );

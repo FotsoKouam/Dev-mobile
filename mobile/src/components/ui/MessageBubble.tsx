@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useT } from '../../i18n';
 import { radius } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
-import type { ChatMessage } from '../../types/chat';
+import type { ChatMessage, Reference } from '../../types/chat';
 import { formatTime } from '../../utils/format';
 import { Ionicons } from './icon';
 import { ReferencesSummary } from './ReferencesSummary';
@@ -11,6 +11,8 @@ import { ReferencesSummary } from './ReferencesSummary';
 interface Props {
   message: ChatMessage;
   onOpenReferences: (message: ChatMessage) => void;
+  /** Ouvre directement le document d'une référence (flèche de la liste). */
+  onOpenReference?: (reference: Reference) => void;
   /** Renvoi d'une question « Non envoyé ». */
   onRetry?: (message: ChatMessage) => void;
   /** Actions sur une réponse de l'assistant (absentes : boutons masqués). */
@@ -20,7 +22,7 @@ interface Props {
   onReport?: (message: ChatMessage) => void;
 }
 
-export function MessageBubble({ message, onOpenReferences, onRetry, saved, reported, onToggleSave, onReport }: Props) {
+export function MessageBubble({ message, onOpenReferences, onOpenReference, onRetry, saved, reported, onToggleSave, onReport }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -60,7 +62,11 @@ export function MessageBubble({ message, onOpenReferences, onRetry, saved, repor
         <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
         <Text style={styles.assistantText}>{message.content}</Text>
       </View>
-      <ReferencesSummary references={message.references} onOpen={() => onOpenReferences(message)} />
+      <ReferencesSummary
+        references={message.references}
+        onOpen={() => onOpenReferences(message)}
+        onOpenReference={onOpenReference}
+      />
       {message.status === 'sent' && (onToggleSave || onReport) ? (
         <View style={styles.actions}>
           {onToggleSave ? (
