@@ -13,26 +13,28 @@ export function useMoveConversation() {
   const [error, setError] = useState<string | null>(null);
 
   const move = useCallback(
-    async (conversationId: string, folderId: string | null) => {
+    async (conversationId: string, folderId: string | null): Promise<boolean> => {
       const t = getStrings();
       if (!online) {
         setError(t.moveOffline);
-        return;
+        return false;
       }
       setError(null);
       try {
         await moveConversationAndCache(conversationId, folderId);
+        return true;
       } catch (e) {
         if (isUnauthorized(e)) {
           await onSessionExpired();
-          return;
+          return false;
         }
         // 404 : dossier supprimé ou appartenant à un autre utilisateur (ou conversation disparue).
         if (e instanceof ApiError && e.kind === 'notFound') {
           setError(folderId ? t.folderNotFound : t.conversationNotFound);
-          return;
+          return false;
         }
         setError(messageForError(e));
+        return false;
       }
     },
     [online, onSessionExpired],
