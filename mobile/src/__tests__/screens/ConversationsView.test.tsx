@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ConversationsView, type ConversationsViewProps } from '../../features/conversations/ConversationsView';
 import { fr } from '../../i18n/fr';
-import { mockConversations, mockFolders } from '../../mocks/conversations';
+import { mockConversations, mockFolders } from '../fixtures/conversations';
 
 async function setup(overrides: Partial<ConversationsViewProps> = {}) {
   const props: ConversationsViewProps = {

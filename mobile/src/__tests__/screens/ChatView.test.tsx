@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CHAT_KEYBOARD_BEHAVIOR, ChatView, type ChatViewProps } from '../../features/chat/ChatView';
 import { fr } from '../../i18n/fr';
-import { mockMessages, mockPendingMessage, mockReferences } from '../../mocks/chat';
+import { mockMessages, mockPendingMessage, mockReferences } from '../fixtures/chat';
 
 async function setup(overrides: Partial<ChatViewProps> = {}) {
   const props: ChatViewProps = {

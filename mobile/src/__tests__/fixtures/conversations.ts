@@ -1,6 +1,6 @@
 // Données d'exemple pour les tests d'affichage (les écrans utilisent l'API et le cache local).
-import { FOLDER_COLORS } from '../theme/campus';
-import type { ConversationSummary, Folder } from '../types/chat';
+import { FOLDER_COLORS } from '../../theme/campus';
+import type { ConversationSummary, Folder } from '../../types/chat';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
