@@ -41,6 +41,8 @@ export interface ChatViewProps {
   reportedIds?: ReadonlySet<string>;
   onToggleSave?: (messageId: string) => void;
   onReport?: (messageId: string, reason: ReportReason) => void;
+  /** Ouvre un passage cité dans son document. */
+  onOpenReference?: (reference: Reference) => void;
   onMenuPress: () => void;
   onAvatarPress: () => void;
 }
@@ -58,6 +60,7 @@ export function ChatView({
   savedIds,
   reportedIds,
   onToggleSave,
+  onOpenReference,
   onReport,
   onMenuPress,
   onAvatarPress,
@@ -161,7 +164,19 @@ export function ChatView({
         }}
         onClose={() => setReportFor(null)}
       />
-      <ReferencesSheet visible={openRefs !== null} references={openRefs ?? []} onClose={() => setOpenRefs(null)} />
+      <ReferencesSheet
+        visible={openRefs !== null}
+        references={openRefs ?? []}
+        onClose={() => setOpenRefs(null)}
+        onOpen={
+          onOpenReference
+            ? (ref) => {
+                setOpenRefs(null);
+                onOpenReference(ref);
+              }
+            : undefined
+        }
+      />
     </SafeAreaView>
   );
 }

@@ -41,6 +41,11 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
         reportedIds={answers.reportedIds}
         onToggleSave={(id) => void answers.toggleSave(id)}
         onReport={(id, reason) => void answers.report(id, reason)}
+        onOpenReference={(ref) =>
+          router.push(
+            routes.reference({ name: ref.documentName, location: ref.location, page: ref.page, excerpt: ref.excerpt }),
+          )
+        }
         onMenuPress={() => setDrawerOpen(true)}
         onAvatarPress={() => router.navigate(routes.settings)}
       />

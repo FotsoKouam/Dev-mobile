@@ -12,10 +12,12 @@ interface Props {
   visible: boolean;
   references: Reference[];
   onClose: () => void;
+  /** Ouvre le passage cité dans son document. */
+  onOpen?: (reference: Reference) => void;
 }
 
 /** Panneau des références : liste des passages cités (document, chapitre, page, extrait). */
-export function ReferencesSheet({ visible, references, onClose }: Props) {
+export function ReferencesSheet({ visible, references, onClose, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -39,9 +41,17 @@ export function ReferencesSheet({ visible, references, onClose }: Props) {
           </View>
           <ScrollView contentContainerStyle={styles.list}>
             {references.map((ref) => (
-              <View key={ref.id} style={styles.card}>
+              <Pressable
+                key={ref.id}
+                style={styles.card}
+                disabled={!onOpen}
+                onPress={() => onOpen?.(ref)}
+                accessibilityRole="button"
+                accessibilityLabel={`${ref.documentName}. ${t.referenceOpenPassage}`}
+                testID={`reference-open-${ref.id}`}
+              >
                 <ReferenceItem reference={ref} showExcerpt />
-              </View>
+              </Pressable>
             ))}
           </ScrollView>
         </SafeAreaView>
