@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ConversationRow } from '../../components/ui/ConversationRow';
@@ -52,38 +52,43 @@ export function FolderScreen({ folderId }: { folderId: string }) {
         }
       />
       {!online ? <OfflineBanner /> : null}
-      <ScrollView contentContainerStyle={styles.content}>
-        {folder ? (
-          <View style={styles.summary}>
-            <FolderBadge color={folder.color} size={36} />
-            <View style={styles.flex}>
-              <Text style={styles.count}>{t.folderCount(folder.conversationCount)}</Text>
-              {folder.description ? <Text style={styles.description}>{folder.description}</Text> : null}
-            </View>
-          </View>
-        ) : null}
-
-        {loading ? <ActivityIndicator color={colors.brand} style={styles.loader} /> : null}
-        {error ? (
-          <Text style={styles.error} accessibilityRole="alert">
-            {error}
-          </Text>
-        ) : null}
-
-        {conversations.map((c) => (
+      <FlatList
+        data={conversations}
+        keyExtractor={(c) => c.id}
+        contentContainerStyle={styles.content}
+        initialNumToRender={12}
+        windowSize={7}
+        renderItem={({ item: c }) => (
           <ConversationRow
-            key={c.id}
             conversation={c}
             folder={folder ?? undefined}
             onPress={() => router.push(routes.chatConversation(c.id))}
             onMenuPress={() => setMenuFor(c)}
           />
-        ))}
-
-        {folder && !loading && !errorMessage && conversations.length === 0 ? (
-          <Text style={styles.empty}>{t.folderEmpty}</Text>
-        ) : null}
-      </ScrollView>
+        )}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            {folder ? (
+              <View style={styles.summary}>
+                <FolderBadge color={folder.color} size={36} />
+                <View style={styles.flex}>
+                  <Text style={styles.count}>{t.folderCount(folder.conversationCount)}</Text>
+                  {folder.description ? <Text style={styles.description}>{folder.description}</Text> : null}
+                </View>
+              </View>
+            ) : null}
+            {loading ? <ActivityIndicator color={colors.brand} style={styles.loader} /> : null}
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          folder && !loading && !errorMessage ? <Text style={styles.empty}>{t.folderEmpty}</Text> : undefined
+        }
+      />
       <MoveConversationSheet
         conversation={menuFor}
         folders={folders}
@@ -98,7 +103,8 @@ const useStyles = makeStyles((c) => ({
   safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   add: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 14, gap: 10, paddingBottom: 32 },
+  content: { padding: 14, gap: 8, paddingBottom: 32 },
+  header: { gap: 10 },
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
