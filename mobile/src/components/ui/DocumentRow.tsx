@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** Ligne d'un document : nom, espace, taille, état, et action de téléchargement ou de suppression. */
-export function DocumentRow({ document: doc, progress, onDownload, onRemove }: Props) {
+function DocumentRowBase({ document: doc, progress, onDownload, onRemove }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -81,6 +81,9 @@ export function DocumentRow({ document: doc, progress, onDownload, onRemove }: P
     </View>
   );
 }
+
+/** Mémorisée : une ligne n'est redessinée que si son document ou sa progression change. */
+export const DocumentRow = React.memo(DocumentRowBase);
 
 const useStyles = makeStyles((c) => ({
   row: {
