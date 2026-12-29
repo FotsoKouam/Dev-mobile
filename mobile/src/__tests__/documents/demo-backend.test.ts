@@ -62,3 +62,13 @@ describe('mode démo', () => {
     await assertion;
   });
 });
+
+describe('suppression d’une conversation (démo)', () => {
+  it('une conversation archivée disparaît de la liste', async () => {
+    const before = (await call('/api/conversations')) as { data: { id: string }[] };
+    expect(before.data.some((c) => c.id === 'cv-2')).toBe(true);
+    await call('/api/conversations/cv-2', 'PATCH', { status: 'archived' });
+    const after = (await call('/api/conversations')) as { data: { id: string }[] };
+    expect(after.data.some((c) => c.id === 'cv-2')).toBe(false);
+  });
+});

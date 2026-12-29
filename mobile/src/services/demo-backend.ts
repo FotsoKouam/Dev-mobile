@@ -163,7 +163,7 @@ export async function demoRequest(path: string, method: string, body: any, query
       recount();
       return summary(c);
     }
-    const list = conversations.filter((c) => !query.folderId || c.folderId === query.folderId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const list = conversations.filter((c) => c.status === 'active').filter((c) => !query.folderId || c.folderId === query.folderId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return paged(list.map(summary), query);
   }
 
@@ -190,7 +190,8 @@ export async function demoRequest(path: string, method: string, body: any, query
       return { userMessage: user, assistantMessage: assistant };
     }
     if (method === 'PATCH') {
-      c.folderId = body?.folderId ?? null;
+      if (body?.status === 'archived') c.status = 'archived';
+      else c.folderId = body?.folderId ?? null;
       recount();
       return summary(c);
     }
