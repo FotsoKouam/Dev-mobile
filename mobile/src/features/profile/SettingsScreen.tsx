@@ -14,7 +14,7 @@ import { routes } from '../../navigation/routes';
 import { formatSize } from '../../utils/format-size';
 import { useStorageUsed } from './use-storage-used';
 import { makeStyles, setThemePreference, useTheme, THEME_PREFERENCES, useThemePreference, type ThemePreference } from '../../theme/theme';
-import { logout } from './logout';
+import { useLogoutConfirmation } from './LogoutConfirmation';
 
 /** Paramètres (onglet « Profil ») : identité en lecture seule, préférences, déconnexion. */
 export function SettingsScreen() {
@@ -22,6 +22,7 @@ export function SettingsScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const profile = useProfile();
   const t = useT();
+  const { askLogout, logoutDialog } = useLogoutConfirmation();
   const language = useLanguage();
   const appearance = useThemePreference();
   const styles = useStyles();
@@ -104,9 +105,10 @@ export function SettingsScreen() {
           />
         </Card>
         <Card>
-          <ListRow icon="close-circle-outline" label={t.logout} onPress={logout} destructive testID="logout" />
+          <ListRow icon="close-circle-outline" label={t.logout} onPress={askLogout} destructive testID="logout" />
         </Card>
       </ScrollView>
+      {logoutDialog}
       <OptionsSheet
         visible={languageOpen}
         title={t.settingsLanguageChoose}

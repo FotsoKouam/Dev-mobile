@@ -11,7 +11,7 @@ import { useT } from '../../i18n';
 import { routes } from '../../navigation/routes';
 import { fonts } from '../../theme/campus';
 import { makeStyles } from '../../theme/theme';
-import { logout } from './logout';
+import { useLogoutConfirmation } from './LogoutConfirmation';
 
 /** « Mon Profil » (onglet Profil) : identité, accès rapides, déconnexion. */
 export function ProfileScreen() {
@@ -20,6 +20,7 @@ export function ProfileScreen() {
   const profile = useProfile();
   const t = useT();
   const styles = useStyles();
+  const { askLogout, logoutDialog } = useLogoutConfirmation();
   const line = [profile.role ?? t.profileRoleStudent, profile.className].filter(Boolean).join(' · ');
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -41,9 +42,10 @@ export function ProfileScreen() {
           <ListRow icon="help-circle-outline" label={t.profileHelp} onPress={() => router.push(routes.help)} divider testID="profile-help" />
         </Card>
         <Card>
-          <ListRow icon="close-circle-outline" label={t.logout} onPress={logout} destructive testID="logout" />
+          <ListRow icon="close-circle-outline" label={t.logout} onPress={askLogout} destructive testID="logout" />
         </Card>
       </ScrollView>
+      {logoutDialog}
     </SafeAreaView>
   );
 }
