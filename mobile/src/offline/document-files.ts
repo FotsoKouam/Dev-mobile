@@ -50,6 +50,10 @@ export async function downloadDocumentFile(
       // Mode démo : le fichier est fabriqué sur place (aucun serveur).
       partFile.create({ overwrite: true });
       partFile.write(demoDocumentContent(doc.id));
+      // Pas de contrôle de taille ici : il n'a de sens que pour un vrai téléchargement.
+      if (finalFile.exists) finalFile.delete();
+      partFile.move(finalFile);
+      return finalFile.uri;
     } else {
       await File.downloadFileAsync(url, partFile, {
         headers,
