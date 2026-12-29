@@ -9,6 +9,7 @@ export const routes = {
   chatConversation: (id: string) => `/chat/${id}` as Href,
   conversations: '/conversations' as Href,
   documents: '/documents' as Href,
+  search: '/search' as Href,
   newFolder: '/conversations/new-folder' as Href,
   folder: (id: string) => `/conversations/folder/${id}` as Href,
   /** Nouvelle conversation rangée dans un dossier. */
@@ -21,6 +22,7 @@ export const routes = {
 export const drawerRoutes: Record<DrawerDestination, Href> = {
   conversations: routes.conversations,
   documents: routes.documents,
+  search: routes.search,
   settings: routes.settings,
   help: routes.help,
 };
