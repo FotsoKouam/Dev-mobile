@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
  * Palettes CampusIA (claire et sombre), mêmes clés dans les deux.
  * Tout texte respecte le contraste WCAG AA (≥ 4,5:1) sur les fonds prévus pour lui
  * (vérifié par src/__tests__/theme/theme.test.tsx) :
- * - text, textMuted, textBody, brand, accentText, danger : sur background, surface ou cream ;
+ * - text, textMuted, textBody, brand, accentText, danger (icônes), dangerText (texte) : sur background, surface ou cream ;
  * - brand : aussi sur tagBg ;
  * - onNavy, onNavyMuted : sur navy, navyMid, panel et panelActive ;
  * - warningText : sur warningBg et accentSoft.
@@ -39,6 +39,8 @@ export interface Palette {
   online: string;
   offline: string;
   danger: string;
+  /** Rouge pour le texte (contraste 4,5:1 sur surface et background). */
+  dangerText: string;
   warningBg: string;
   warningText: string;
   /** Voile derrière les menus et feuilles. */
@@ -51,28 +53,29 @@ export interface Palette {
 }
 
 export const lightPalette: Palette = {
-  brand: '#001F3F',
-  navy: '#001F3F',
+  brand: '#13263F',
+  navy: '#13263F',
   navyMid: '#163A5F',
   navyDeep: '#0D2744',
   panel: '#001F3F',
   panelActive: '#163A5F',
   onNavy: '#FFFFFF',
   onNavyMuted: '#CBD5E1',
-  accent: '#F59E0B',
+  accent: '#F5A623',
   accentText: '#B45309',
-  accentSoft: '#FDEBC8',
+  accentSoft: '#FBE3AE',
   cream: '#FBF8F1',
   background: '#F5F6FA',
   surface: '#FFFFFF',
   border: '#E5E7EB',
   text: '#111827',
-  textMuted: '#4B5563',
+  textMuted: '#4A6078',
   textBody: '#374151',
   tagBg: '#DCE6F2',
   online: '#16A34A',
   offline: '#DC2626',
-  danger: '#B91C1C',
+  danger: '#D64545',
+  dangerText: '#B93636',
   warningBg: '#FEF3C7',
   warningText: '#78350F',
   scrim: 'rgba(0,31,63,0.35)',
@@ -91,7 +94,7 @@ export const darkPalette: Palette = {
   panelActive: '#1F3A5C',
   onNavy: '#FFFFFF',
   onNavyMuted: '#DCE4EE',
-  accent: '#F59E0B',
+  accent: '#F5A623',
   accentText: '#FBBF24',
   accentSoft: '#3A2C10',
   cream: '#0F1828',
@@ -105,6 +108,7 @@ export const darkPalette: Palette = {
   online: '#4ADE80',
   offline: '#F87171',
   danger: '#F87171',
+  dangerText: '#F87171',
   warningBg: '#3A2C10',
   warningText: '#FCD9A0',
   scrim: 'rgba(0,0,0,0.6)',
