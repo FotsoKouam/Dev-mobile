@@ -69,8 +69,29 @@ CREATE TABLE IF NOT EXISTS local_conversation_folders (
 );
 `;
 
+/** v3 : documents autorisés et état de leur téléchargement sur le téléphone. */
+const SCHEMA_V3 = `
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  file_type TEXT NOT NULL,
+  space_id TEXT NOT NULL,
+  space_name TEXT NOT NULL,
+  version_id TEXT NOT NULL,
+  version_number INTEGER NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  checksum_sha256 TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  local_path TEXT,
+  local_version_id TEXT,
+  downloaded_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_documents_name ON documents (name);
+`;
+
 /** Migrations successives : l'index + 1 est le numéro de version atteint. */
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2];
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
 const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** Empreinte courte et stable (FNV-1a 64 bits) : le nom du fichier ne révèle ni l'id ni l'email. */

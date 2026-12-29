@@ -27,3 +27,12 @@ export interface DownloadedDocument extends UserDocument {
   localPath: string;
   downloadedAt: string;
 }
+
+/** Document de la liste locale : état du fichier sur le téléphone. */
+export interface CachedDocument extends UserDocument {
+  /** Le fichier est enregistré sur le téléphone. */
+  downloaded: boolean;
+  /** Une version plus récente existe sur le serveur que celle enregistrée. */
+  outdated: boolean;
+  localPath?: string;
+}
