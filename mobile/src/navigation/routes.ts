@@ -13,7 +13,7 @@ export const routes = {
   saved: '/chat/saved' as Href,
   /** Passage cité, ouvert dans son document. */
   reference: (r: { name: string; location?: string; page?: number; excerpt?: string }) =>
-    `/chat/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}` as Href,
+    `/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}` as Href,
   newFolder: '/conversations/new-folder' as Href,
   folder: (id: string) => `/conversations/folder/${id}` as Href,
   /** Nouvelle conversation rangée dans un dossier. */

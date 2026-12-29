@@ -42,7 +42,33 @@ describe('ReferencesSheet', () => {
 describe('routes.reference', () => {
   it('encode le nom et le texte du passage', () => {
     expect(routes.reference({ name: 'A & B.pdf', page: 3, excerpt: 'x y' })).toBe(
-      '/chat/reference?name=A%20%26%20B.pdf&location=&page=3&excerpt=x%20y',
+      '/reference?name=A%20%26%20B.pdf&location=&page=3&excerpt=x%20y',
     );
+  });
+});
+
+import { buildDemoDocument } from '../../services/demo-documents';
+import { parseDocument, splitAroundExcerpt } from '../../features/chat/ReferenceViewerView';
+
+describe('document de plusieurs pages', () => {
+  const passage = { pageNumber: 4, content: 'Le passage cité se trouve en page quatre.' };
+  const text = buildDemoDocument('Cours.pdf', 'algo', [passage]);
+
+  it('place le passage en profondeur dans le document', () => {
+    const pages = parseDocument(text);
+    expect(pages.filter((p) => p.page !== null)).toHaveLength(5);
+    expect(pages.find((p) => p.page === 4)?.paragraphs).toContain(passage.content);
+    expect(pages.find((p) => p.page === 1)?.paragraphs).not.toContain(passage.content);
+  });
+
+  it('surligne seulement le passage et le retrouve dans son paragraphe', () => {
+    expect(splitAroundExcerpt(`Avant. ${passage.content} Après.`, passage.content)).toEqual(['Avant. ', passage.content, ' Après.']);
+    expect(splitAroundExcerpt('Autre texte', passage.content)).toBeNull();
+  });
+
+  it('affiche toutes les pages avec le passage surligné', async () => {
+    await render(<ReferenceViewerView documentName="Cours.pdf" page={4} excerpt={passage.content} text={text} onBack={jest.fn()} />);
+    expect(screen.getByText('p. 5')).toBeTruthy();
+    expect(screen.getByTestId('reference-highlight').props.children).toBe(passage.content);
   });
 });

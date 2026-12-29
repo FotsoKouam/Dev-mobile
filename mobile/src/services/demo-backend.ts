@@ -6,6 +6,7 @@
  * ET le jeton factice. Une version publiée ne peut donc jamais entrer dans ce mode.
  */
 import { ApiError } from './http-error';
+import { buildDemoDocument } from './demo-documents';
 
 export const DEMO_TOKEN = 'demo-token';
 
@@ -34,7 +35,14 @@ const encoder = new TextEncoder();
 /** Contenu du fichier « téléchargé » d'un document de démonstration. */
 export function demoDocumentContent(documentId: string): string {
   const doc = DOCS.find((d) => d.id === documentId);
-  return `Document de démonstration : ${doc?.name ?? documentId}\n\nCe fichier est fabriqué par le mode démo.\n`;
+  const topic = documentId === 'doc-bdd' ? 'bdd' : documentId === 'doc-reseaux' ? 'reseaux' : 'algo';
+  return buildDemoDocument(doc?.name ?? documentId, topic, PASSAGES.filter((p) => p.documentId === documentId));
+}
+
+/** Texte complet d'un document de démonstration, retrouvé par son nom (affichage d'une référence). */
+export function demoDocumentTextByName(name: string): string | null {
+  const doc = DOCS.find((d) => d.name === name);
+  return doc ? demoDocumentContent(doc.id) : null;
 }
 
 const DOC_DEFS = [
@@ -56,14 +64,14 @@ const DOCS = DOC_DEFS.map((d) => ({
   checksumSha256: `demo-${d.id}-v${d.version}`,
   updatedAt: '2026-12-20T09:00:00.000Z',
 }));
-for (const d of DOCS) d.sizeBytes = encoder.encode(demoDocumentContent(d.id)).length;
-
 const PASSAGES: Passage[] = [
-  { chunkId: 'ch-1', documentId: 'doc-algo', documentName: DOCS[0].name, spaceId: 'sp-algo', spaceName: 'Algorithmique', pageNumber: 12, content: "Un arbre binaire de recherche garde, à gauche d'un nœud, les valeurs plus petites et, à droite, les plus grandes. La recherche coûte O(h), où h est la hauteur de l'arbre." },
-  { chunkId: 'ch-2', documentId: 'doc-algo', documentName: DOCS[0].name, spaceId: 'sp-algo', spaceName: 'Algorithmique', pageNumber: 27, content: "Le tri fusion divise le tableau en deux moitiés, les trie puis les fusionne. Sa complexité est O(n log n) dans tous les cas." },
-  { chunkId: 'ch-3', documentId: 'doc-bdd', documentName: DOCS[1].name, spaceId: 'sp-bdd', spaceName: 'Bases de données', pageNumber: 4, content: "Une clé primaire identifie de façon unique chaque ligne d'une table. Une clé étrangère référence la clé primaire d'une autre table." },
-  { chunkId: 'ch-4', documentId: 'doc-reseaux', documentName: DOCS[2].name, spaceId: 'sp-res', spaceName: 'Réseaux', pageNumber: 8, content: "Le protocole TCP établit une connexion fiable en trois temps (SYN, SYN-ACK, ACK) avant d'échanger des données." },
+  { chunkId: 'ch-1', documentId: 'doc-algo', documentName: DOCS[0].name, spaceId: 'sp-algo', spaceName: 'Algorithmique', pageNumber: 4, content: "Un arbre binaire de recherche garde, à gauche d'un nœud, les valeurs plus petites et, à droite, les plus grandes. La recherche coûte O(h), où h est la hauteur de l'arbre." },
+  { chunkId: 'ch-2', documentId: 'doc-algo', documentName: DOCS[0].name, spaceId: 'sp-algo', spaceName: 'Algorithmique', pageNumber: 2, content: "Le tri fusion divise le tableau en deux moitiés, les trie puis les fusionne. Sa complexité est O(n log n) dans tous les cas." },
+  { chunkId: 'ch-3', documentId: 'doc-bdd', documentName: DOCS[1].name, spaceId: 'sp-bdd', spaceName: 'Bases de données', pageNumber: 3, content: "Une clé primaire identifie de façon unique chaque ligne d'une table. Une clé étrangère référence la clé primaire d'une autre table." },
+  { chunkId: 'ch-4', documentId: 'doc-reseaux', documentName: DOCS[2].name, spaceId: 'sp-res', spaceName: 'Réseaux', pageNumber: 5, content: "Le protocole TCP établit une connexion fiable en trois temps (SYN, SYN-ACK, ACK) avant d'échanger des données." },
 ];
+
+for (const d of DOCS) d.sizeBytes = encoder.encode(demoDocumentContent(d.id)).length;
 
 const NOW = () => new Date().toISOString();
 let counter = 100;
