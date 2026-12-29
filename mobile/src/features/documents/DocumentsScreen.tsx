@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import { routes } from '../../navigation/routes';
 import { DocumentsView } from './DocumentsView';
+import type { CachedDocument } from '../../types/documents';
 import { useDocuments } from './use-documents';
 
 /** Écran Documents : documents autorisés, téléchargement hors ligne, espace occupé. */
 export function DocumentsScreen() {
   const router = useRouter();
   const d = useDocuments();
+  const { download, remove } = d;
+  // Callbacks stables : pendant un téléchargement, seule la ligne concernée est redessinée.
+  const onDownload = useCallback((doc: CachedDocument) => void download(doc), [download]);
+  const onRemove = useCallback((doc: CachedDocument) => void remove(doc), [remove]);
   return (
     <DocumentsView
       documents={d.documents}
@@ -18,8 +23,8 @@ export function DocumentsScreen() {
       progress={d.progress}
       search={d.search}
       onSearchChange={d.setSearch}
-      onDownload={(doc) => void d.download(doc)}
-      onRemove={(doc) => void d.remove(doc)}
+      onDownload={onDownload}
+      onRemove={onRemove}
       onBack={() => router.navigate(routes.chat)}
     />
   );
