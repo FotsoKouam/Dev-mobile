@@ -47,7 +47,7 @@ const useStyles = makeStyles((c) => ({
     paddingVertical: 4,
     backgroundColor: c.surface,
     borderBottomWidth: 1,
-    borderBottomColor: c.accentSoft,
+    borderBottomColor: c.accent,
   },
   back: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
   spacer: { width: 12, height: TOUCH_MIN },

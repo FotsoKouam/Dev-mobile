@@ -1,7 +1,7 @@
-import { addFolder, setConversationFolder } from '../../offline/cache';
+import { addFolder, forgetConversation, setConversationFolder } from '../../offline/cache';
 import { currentDb } from '../../offline/db';
 import { notifyOfflineChange } from '../../offline/sync';
-import { moveConversation } from '../../services/conversations';
+import { archiveConversation, moveConversation } from '../../services/conversations';
 import { createFolder } from '../../services/folders';
 import type { Folder } from '../../types/chat';
 
@@ -29,5 +29,13 @@ export async function moveConversationAndCache(conversationId: string, folderId:
   await moveConversation(conversationId, folderId);
   const ctx = await currentDb();
   if (ctx) await setConversationFolder(ctx.db, conversationId, folderId);
+  notifyOfflineChange();
+}
+
+/** Suppression : archivage côté serveur, puis oubli de la conversation dans le cache du téléphone. */
+export async function deleteConversationAndCache(conversationId: string): Promise<void> {
+  await archiveConversation(conversationId);
+  const ctx = await currentDb();
+  if (ctx) await forgetConversation(ctx.db, conversationId);
   notifyOfflineChange();
 }

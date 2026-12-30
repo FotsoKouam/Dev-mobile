@@ -12,6 +12,9 @@ import {
   upsertConversations,
 } from './cache';
 import { currentDb, type Db } from './db';
+import { notifyAnswerReady } from '../notifications/notifier';
+import { syncDocumentList } from './documents-sync';
+import { flushReports } from './reports-sync';
 import {
   folderForLocalKey,
   isLocalConversationKey,
@@ -174,6 +177,17 @@ export async function syncNow(): Promise<void> {
     // Réseau ou serveur indisponible : on garde les données locales.
   }
   await flushOutbox();
+  try {
+    await flushReports(ctx.db);
+  } catch (e) {
+    if (isUnauthorized(e)) await expireSession();
+  }
+  try {
+    // Liste des documents : un nouveau document déclenche la notification « Documents ajoutés ».
+    await syncDocumentList(ctx.db);
+  } catch (e) {
+    if (isUnauthorized(e)) await expireSession();
+  }
 }
 
 // ── File d'attente ───────────────────────────────────────────────────────────
@@ -223,6 +237,7 @@ async function runFlush(): Promise<void> {
       const { userMessage, assistantMessage } = await postMessage(conversationId, next.question);
       await appendMessages(db, conversationId, [userMessage, assistantMessage]);
       await removeFromOutbox(db, next.localId);
+      void notifyAnswerReady(conversationId);
       clearConversationError(conversationId, next.conversationKey);
     } catch (e) {
       sending = null;

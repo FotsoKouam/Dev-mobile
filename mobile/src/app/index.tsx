@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useT } from '../i18n';
+import { fonts } from '../theme/campus';
 import { makeStyles } from '../theme/theme';
 import { resolveStartRoute } from '../services/onboarding';
 
@@ -154,6 +155,7 @@ const useStyles = makeStyles((c) => ({
     resizeMode: 'contain',
   },
   appName: {
+    fontFamily: fonts.serif,
     fontSize: 26,
     fontWeight: '700',
     color: c.brand,

@@ -55,8 +55,8 @@ const TEXT_PAIRS: [keyof Palette, keyof Palette][] = [
   ['onNavy', 'panelActive'],
   ['accentText', 'surface'],
   ['accentText', 'background'],
-  ['danger', 'surface'],
-  ['danger', 'background'],
+  ['dangerText', 'surface'],
+  ['dangerText', 'background'],
   ['warningText', 'warningBg'],
   ['warningText', 'accentSoft'],
 ];

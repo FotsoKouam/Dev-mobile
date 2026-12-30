@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { HealthController } from './monitoring/health.controller.js';
+import { RequestTimingInterceptor } from './monitoring/request-timing.interceptor.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { SchoolsModule } from './schools/schools.module.js';
@@ -14,6 +17,7 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { SearchModule } from './search/search.module.js';
+import { UserDocumentsModule } from './user-documents/user-documents.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
 import { FoldersModule } from './folders/folders.module.js';
 
@@ -51,10 +55,11 @@ import { FoldersModule } from './folders/folders.module.js';
     AuthModule,
     AuditModule,
     SearchModule,
+    UserDocumentsModule,
     ConversationsModule,
     FoldersModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, HealthController],
+  providers: [AppService, { provide: APP_INTERCEPTOR, useClass: RequestTimingInterceptor }],
 })
 export class AppModule {}

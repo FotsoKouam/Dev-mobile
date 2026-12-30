@@ -69,8 +69,46 @@ CREATE TABLE IF NOT EXISTS local_conversation_folders (
 );
 `;
 
+/** v3 : documents autorisés et état de leur téléchargement sur le téléphone. */
+const SCHEMA_V3 = `
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  file_type TEXT NOT NULL,
+  space_id TEXT NOT NULL,
+  space_name TEXT NOT NULL,
+  version_id TEXT NOT NULL,
+  version_number INTEGER NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  checksum_sha256 TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  local_path TEXT,
+  local_version_id TEXT,
+  downloaded_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_documents_name ON documents (name);
+`;
+
+/** v4 : réponses enregistrées par l'utilisateur et signalements de réponses incorrectes (envoyés dès que possible). */
+const SCHEMA_V4 = `
+CREATE TABLE IF NOT EXISTS saved_answers (
+  message_id TEXT PRIMARY KEY NOT NULL,
+  saved_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS answer_reports (
+  local_id TEXT PRIMARY KEY NOT NULL,
+  message_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  comment TEXT,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_answer_reports_status ON answer_reports (status, created_at);
+`;
+
 /** Migrations successives : l'index + 1 est le numéro de version atteint. */
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2];
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
 const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** Empreinte courte et stable (FNV-1a 64 bits) : le nom du fichier ne révèle ni l'id ni l'email. */

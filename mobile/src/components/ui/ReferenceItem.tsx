@@ -14,7 +14,16 @@ export function referenceMeta(ref: Reference, t: Strings): string {
 }
 
 /** Passage cité : document, chapitre/page et, si demandé, extrait. */
-export function ReferenceItem({ reference, showExcerpt }: { reference: Reference; showExcerpt?: boolean }) {
+export function ReferenceItem({
+  reference,
+  showExcerpt,
+  chevron,
+}: {
+  reference: Reference;
+  showExcerpt?: boolean;
+  /** Flèche à droite : la ligne mène au passage. */
+  chevron?: boolean;
+}) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -25,14 +34,17 @@ export function ReferenceItem({ reference, showExcerpt }: { reference: Reference
         <Ionicons name="document-text-outline" size={20} color={colors.accentText} />
       </View>
       <View style={styles.texts}>
-        <Text style={styles.name} numberOfLines={1}>
-          {reference.documentName}
-        </Text>
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={1}>
+            {reference.documentName}
+          </Text>
+          {chevron ? <Ionicons name="chevron-forward" size={16} color={colors.textMuted} /> : null}
+        </View>
         {meta ? <Text style={styles.meta}>{meta}</Text> : null}
         {showExcerpt && reference.excerpt ? (
           <View style={styles.excerpt}>
             <Text style={styles.excerptText} numberOfLines={4}>
-              {reference.excerpt}
+              {reference.excerpt.startsWith('«') ? reference.excerpt : `« ${reference.excerpt} »`}
             </Text>
           </View>
         ) : null}
@@ -47,12 +59,15 @@ const useStyles = makeStyles((c) => ({
     width: 34,
     height: 40,
     borderRadius: 6,
-    backgroundColor: c.accentSoft,
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   texts: { flex: 1, gap: 2 },
-  name: { fontSize: 14, fontWeight: '700', color: c.text },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flex: 1, fontSize: 14, fontWeight: '700', color: c.brand },
   meta: { fontSize: 12, color: c.textMuted },
   excerpt: {
     marginTop: 6,
@@ -60,5 +75,5 @@ const useStyles = makeStyles((c) => ({
     borderRadius: radius.sm,
     padding: 8,
   },
-  excerptText: { fontSize: 12, color: c.warningText, lineHeight: 17 },
+  excerptText: { fontSize: 12, color: c.brand, lineHeight: 17 },
 }));

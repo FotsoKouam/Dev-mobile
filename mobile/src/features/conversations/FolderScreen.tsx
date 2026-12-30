@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ConversationRow } from '../../components/ui/ConversationRow';
@@ -15,6 +15,7 @@ import type { ConversationSummary } from '../../types/chat';
 import { MoveConversationSheet } from './MoveConversationSheet';
 import { useFolderConversations } from './use-folder-conversations';
 import { useFolders } from './use-folders';
+import { useDeleteConversation } from './use-delete-conversation';
 import { useMoveConversation } from './use-move-conversation';
 
 /**
@@ -29,8 +30,9 @@ export function FolderScreen({ folderId }: { folderId: string }) {
   const { folder, conversations, loading, errorMessage, online } = useFolderConversations(folderId);
   const { folders } = useFolders();
   const { move, error: moveError } = useMoveConversation();
+  const { remove, error: deleteError } = useDeleteConversation();
   const [menuFor, setMenuFor] = useState<ConversationSummary | null>(null);
-  const error = moveError ?? errorMessage;
+  const error = moveError ?? deleteError ?? errorMessage;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -52,42 +54,48 @@ export function FolderScreen({ folderId }: { folderId: string }) {
         }
       />
       {!online ? <OfflineBanner /> : null}
-      <ScrollView contentContainerStyle={styles.content}>
-        {folder ? (
-          <View style={styles.summary}>
-            <FolderBadge color={folder.color} size={36} />
-            <View style={styles.flex}>
-              <Text style={styles.count}>{t.folderCount(folder.conversationCount)}</Text>
-              {folder.description ? <Text style={styles.description}>{folder.description}</Text> : null}
-            </View>
-          </View>
-        ) : null}
-
-        {loading ? <ActivityIndicator color={colors.brand} style={styles.loader} /> : null}
-        {error ? (
-          <Text style={styles.error} accessibilityRole="alert">
-            {error}
-          </Text>
-        ) : null}
-
-        {conversations.map((c) => (
+      <FlatList
+        data={conversations}
+        keyExtractor={(c) => c.id}
+        contentContainerStyle={styles.content}
+        initialNumToRender={12}
+        windowSize={7}
+        renderItem={({ item: c }) => (
           <ConversationRow
-            key={c.id}
             conversation={c}
             folder={folder ?? undefined}
             onPress={() => router.push(routes.chatConversation(c.id))}
             onMenuPress={() => setMenuFor(c)}
           />
-        ))}
-
-        {folder && !loading && !errorMessage && conversations.length === 0 ? (
-          <Text style={styles.empty}>{t.folderEmpty}</Text>
-        ) : null}
-      </ScrollView>
+        )}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            {folder ? (
+              <View style={styles.summary}>
+                <FolderBadge color={folder.color} size={36} />
+                <View style={styles.flex}>
+                  <Text style={styles.count}>{t.folderCount(folder.conversationCount)}</Text>
+                  {folder.description ? <Text style={styles.description}>{folder.description}</Text> : null}
+                </View>
+              </View>
+            ) : null}
+            {loading ? <ActivityIndicator color={colors.brand} style={styles.loader} /> : null}
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          folder && !loading && !errorMessage ? <Text style={styles.empty}>{t.folderEmpty}</Text> : undefined
+        }
+      />
       <MoveConversationSheet
         conversation={menuFor}
         folders={folders}
         onMove={(id, target) => void move(id, target)}
+        onDelete={(id) => void remove(id)}
         onClose={() => setMenuFor(null)}
       />
     </SafeAreaView>
@@ -98,7 +106,8 @@ const useStyles = makeStyles((c) => ({
   safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   add: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 14, gap: 10, paddingBottom: 32 },
+  content: { padding: 14, gap: 8, paddingBottom: 32 },
+  header: { gap: 10 },
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -112,6 +121,6 @@ const useStyles = makeStyles((c) => ({
   count: { fontSize: 13, fontWeight: '700', color: c.text },
   description: { fontSize: 12, color: c.textMuted, marginTop: 2 },
   loader: { marginTop: 12 },
-  error: { fontSize: 13, color: c.danger, textAlign: 'center', marginTop: 8 },
+  error: { fontSize: 13, color: c.dangerText, textAlign: 'center', marginTop: 8 },
   empty: { fontSize: 13, color: c.textMuted, textAlign: 'center', marginTop: 16 },
 }));

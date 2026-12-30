@@ -24,6 +24,7 @@ export default function RootLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="loading" />
         <Stack.Screen name="(app)" />
+        <Stack.Screen name="reference" />
       </Stack>
     </SafeAreaProvider>
   );

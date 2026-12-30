@@ -3,19 +3,27 @@ import { Pressable, Text, View } from 'react-native';
 import { useT } from '../../i18n';
 import { radius } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
-import type { ChatMessage } from '../../types/chat';
+import type { ChatMessage, Reference } from '../../types/chat';
 import { formatTime } from '../../utils/format';
+import { DiamondIcon } from './DiamondIcon';
 import { Ionicons } from './icon';
 import { ReferencesSummary } from './ReferencesSummary';
 
 interface Props {
   message: ChatMessage;
   onOpenReferences: (message: ChatMessage) => void;
+  /** Ouvre directement le document d'une référence (flèche de la liste). */
+  onOpenReference?: (reference: Reference) => void;
   /** Renvoi d'une question « Non envoyé ». */
   onRetry?: (message: ChatMessage) => void;
+  /** Actions sur une réponse de l'assistant (absentes : boutons masqués). */
+  saved?: boolean;
+  reported?: boolean;
+  onToggleSave?: (message: ChatMessage) => void;
+  onReport?: (message: ChatMessage) => void;
 }
 
-export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
+export function MessageBubble({ message, onOpenReferences, onOpenReference, onRetry, saved, reported, onToggleSave, onReport }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -52,10 +60,42 @@ export function MessageBubble({ message, onOpenReferences, onRetry }: Props) {
   return (
     <View style={styles.assistantCard}>
       <View style={styles.assistantRow}>
-        <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
+        <DiamondIcon />
         <Text style={styles.assistantText}>{message.content}</Text>
       </View>
-      <ReferencesSummary references={message.references} onOpen={() => onOpenReferences(message)} />
+      <ReferencesSummary
+        references={message.references}
+        onOpen={() => onOpenReferences(message)}
+        onOpenReference={onOpenReference}
+      />
+      {message.status === 'sent' && (onToggleSave || onReport) ? (
+        <View style={styles.actions}>
+          {onToggleSave ? (
+            <Pressable
+              onPress={() => onToggleSave(message)}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? t.answerUnsave : t.answerSave}
+              accessibilityState={{ selected: !!saved }}
+              style={styles.action}
+              testID={`answer-save-${message.id}`}
+            >
+              <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={20} color={colors.brand} />
+            </Pressable>
+          ) : null}
+          {onReport ? (
+            <Pressable
+              onPress={() => onReport(message)}
+              accessibilityRole="button"
+              accessibilityLabel={reported ? t.answerReportCancel : t.answerReport}
+              accessibilityState={{ selected: !!reported }}
+              style={styles.action}
+              testID={`answer-report-${message.id}`}
+            >
+              <Ionicons name={reported ? 'flag' : 'flag-outline'} size={20} color={reported ? colors.danger : colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -83,5 +123,7 @@ const useStyles = makeStyles((c) => ({
     padding: 12,
   },
   assistantRow: { flexDirection: 'row', gap: 8 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
+  action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   assistantText: { flex: 1, fontSize: 14, color: c.text, lineHeight: 21 },
 }));

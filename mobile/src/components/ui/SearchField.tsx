@@ -8,9 +8,11 @@ interface Props {
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
+  /** Appelé quand l'utilisateur valide la saisie (touche de recherche du clavier). */
+  onSubmit?: () => void;
 }
 
-export function SearchField({ value, onChangeText, placeholder }: Props) {
+export function SearchField({ value, onChangeText, placeholder, onSubmit }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -24,6 +26,7 @@ export function SearchField({ value, onChangeText, placeholder }: Props) {
         accessibilityLabel={placeholder}
         style={styles.input}
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         autoCorrect={false}
       />
     </View>

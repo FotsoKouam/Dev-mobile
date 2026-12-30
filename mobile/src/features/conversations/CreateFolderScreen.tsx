@@ -173,7 +173,7 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.border,
   },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
-  error: { fontSize: 12, color: c.danger },
+  error: { fontSize: 12, color: c.dangerText },
   colors: { flexDirection: 'row', gap: 4 },
   colorHit: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: c.border },

@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CHAT_KEYBOARD_BEHAVIOR, ChatView, type ChatViewProps } from '../../features/chat/ChatView';
 import { fr } from '../../i18n/fr';
-import { mockMessages, mockPendingMessage, mockReferences } from '../../mocks/chat';
+import { mockMessages, mockPendingMessage, mockReferences } from '../fixtures/chat';
 
 async function setup(overrides: Partial<ChatViewProps> = {}) {
   const props: ChatViewProps = {
@@ -49,6 +49,23 @@ describe('ChatView', () => {
     expect(screen.getByText(mockReferences[0].excerpt!)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('references-close'));
     expect(screen.queryByText(mockReferences[0].excerpt!)).toBeNull();
+  });
+
+  it('la flèche d’une référence de la liste ouvre directement le document', async () => {
+    const { props } = await setup({ messages: mockMessages, onOpenReference: jest.fn() });
+    await fireEvent.press(screen.getByTestId(`reference-row-${mockReferences[0].id}`));
+    expect(props.onOpenReference).toHaveBeenCalledWith(expect.objectContaining({ id: mockReferences[0].id }));
+  });
+
+  it('le raccourci « Ajouter la conversation à un dossier » se déclenche', async () => {
+    const { props } = await setup({ messages: mockMessages, onAddToFolder: jest.fn() });
+    await fireEvent.press(screen.getByTestId('add-to-folder'));
+    expect(props.onAddToFolder).toHaveBeenCalled();
+  });
+
+  it('sans raccourci, la phrase n’est pas affichée', async () => {
+    await setup({ messages: mockMessages });
+    expect(screen.queryByTestId('add-to-folder')).toBeNull();
   });
 
   it('hors ligne : bandeau toujours visible, « En attente de connexion », références consultables', async () => {

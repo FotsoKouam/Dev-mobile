@@ -17,6 +17,7 @@ import { DocumentVersion } from './document-version.entity.js';
 import { Space } from '../spaces/space.entity.js';
 import { Assignment } from '../assignments/assignment.entity.js';
 import { AuditLog } from '../audit/audit-log.entity.js';
+import { VirusScanService } from './security/virus-scan.service.js';
 import { StorageService } from './storage/storage.service.js';
 import { IngestionService } from './ingestion/ingestion.service.js';
 import { DocumentStatusService } from './document-status.service.js';
@@ -79,6 +80,7 @@ export class DocumentsService {
     private readonly dataSource: DataSource,
     private readonly ingestionService: IngestionService,
     private readonly documentStatusService: DocumentStatusService,
+    private readonly virusScanService: VirusScanService,
   ) {}
 
   detectFileType(buffer: Buffer, originalFilename: string): DetectedFileType {
@@ -238,6 +240,9 @@ export class DocumentsService {
     // Détection du type et validation magic numbers
     const detected = this.detectFileType(file.buffer, file.originalname);
 
+    // Analyse antivirus avant toute écriture (fichier ou base)
+    await this.virusScanService.assertClean(file.buffer, file.originalname);
+
     // Nom du document : fourni ou nom d'origine
     const documentName = dto.name && dto.name.trim() ? dto.name.trim() : file.originalname;
 
@@ -313,6 +318,9 @@ export class DocumentsService {
 
     // Détection du type
     const detected = this.detectFileType(file.buffer, file.originalname);
+
+    // Analyse antivirus avant toute écriture (fichier ou base)
+    await this.virusScanService.assertClean(file.buffer, file.originalname);
 
     // Exécution dans une transaction avec verrou pessimiste
     const queryRunner = this.dataSource.createQueryRunner();
