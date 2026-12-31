@@ -14,6 +14,13 @@ import { ApiError } from '../../services/http';
 import type { ChatMessage } from '../../types/chat';
 
 jest.mock('../../services/conversations');
+// Les notifications sont testées à part (notifier.test.ts). Ici, le premier envoi chargerait
+// expo-notifications de façon synchrone (module lourd), ce qui bloque assez longtemps en CI
+// pour faire expirer les waitFor avant la dernière relecture du cache.
+jest.mock('../../notifications/notifier', () => ({
+  notifyAnswerReady: jest.fn().mockResolvedValue(undefined),
+  notifyDocumentsAdded: jest.fn().mockResolvedValue(undefined),
+}));
 const mocked = jest.mocked(api);
 
 const QUESTION = 'Comment calculer une dérivée ?';
