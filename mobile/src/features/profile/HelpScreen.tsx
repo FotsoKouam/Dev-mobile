@@ -7,8 +7,8 @@ import type { IconName } from '../../components/ui/icon';
 import { ListRow } from '../../components/ui/ListRow';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useT } from '../../i18n';
+import { routes } from '../../navigation/routes';
 import { makeStyles } from '../../theme/theme';
-import { showComingSoon } from '../../utils/coming-soon';
 
 const ITEMS: { label: 'helpGuide' | 'helpFaq' | 'helpContact' | 'helpTerms' | 'helpLegal'; icon: IconName }[] = [
   { label: 'helpGuide', icon: 'book-outline' },
@@ -28,7 +28,7 @@ export function HelpScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Card>
           {ITEMS.map((item, i) => (
-            <ListRow key={item.label} icon={item.icon} label={t[item.label]} onPress={showComingSoon} divider={i > 0} />
+            <ListRow key={item.label} icon={item.icon} label={t[item.label]} onPress={() => router.push(routes[item.label])} divider={i > 0} />
           ))}
         </Card>
       </ScrollView>
