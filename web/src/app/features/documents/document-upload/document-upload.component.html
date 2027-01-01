@@ -1,0 +1,98 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="i18n.documentsPage.uploadModal.title"
+  (closeModal)="onCancel()"
+>
+  <form class="upload-form" (ngSubmit)="onSubmit()" novalidate>
+    <!-- Erreur globale ou serveur (400, 403, 409, 413) -->
+    @if (serverError()) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError() }}
+      </div>
+    }
+
+    <!-- Espace institutionnel -->
+    <app-form-field
+      [label]="i18n.documentsPage.uploadModal.spaceLabel"
+      [error]="spaceError()"
+    >
+      <select
+        class="form-select"
+        [ngModel]="selectedSpaceId()"
+        (ngModelChange)="selectedSpaceId.set($event); spaceError.set('')"
+        name="spaceId"
+        [disabled]="loadingSpaces() || isUploading()"
+      >
+        <option value="" disabled>
+          {{ i18n.documentsPage.uploadModal.spacePlaceholder }}
+        </option>
+        @for (sp of availableSpaces(); track sp.id) {
+          <option [value]="sp.id">
+            {{ sp.name }}{{ sp.scopeProgram ? ' (' + sp.scopeProgram.name + ')' : '' }}
+          </option>
+        }
+      </select>
+    </app-form-field>
+
+    <!-- Champ fichier -->
+    <app-form-field
+      [label]="i18n.documentsPage.uploadModal.fileLabel"
+      [error]="fileError()"
+    >
+      <div class="file-input-wrapper">
+        <input
+          type="file"
+          class="form-file-input"
+          accept=".pdf,.jpg,.jpeg,.png,.heic"
+          (change)="onFileSelected($event)"
+          [disabled]="isUploading()"
+        />
+        @if (selectedFile()) {
+          <div class="selected-file-meta">
+            <span class="file-name">{{ selectedFile()!.name }}</span>
+            <span class="file-size">({{ formatFileSize(selectedFile()!.size) }})</span>
+          </div>
+        }
+      </div>
+    </app-form-field>
+
+    <!-- Nom personnalisé facultatif -->
+    <app-form-field
+      [label]="i18n.documentsPage.uploadModal.nameLabel"
+    >
+      <input
+        type="text"
+        class="form-input"
+        [placeholder]="i18n.documentsPage.uploadModal.namePlaceholder"
+        [ngModel]="customName()"
+        (ngModelChange)="customName.set($event)"
+        name="documentName"
+        maxlength="255"
+        [disabled]="isUploading()"
+      />
+    </app-form-field>
+
+    <!-- Boutons d'action -->
+    <div footer class="modal-footer-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()"
+        [disabled]="isUploading()"
+      >
+        {{ i18n.documentsPage.uploadModal.cancelBtn }}
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isUploading()"
+      >
+        @if (isUploading()) {
+          {{ i18n.documentsPage.uploadModal.uploadingBtn }}
+        } @else {
+          {{ i18n.documentsPage.uploadModal.submitBtn }}
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

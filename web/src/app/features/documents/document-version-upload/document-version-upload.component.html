@@ -1,0 +1,98 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="i18n.documentsPage.versionUploadModal.title"
+  (closeModal)="onCancel()"
+>
+  <div class="version-form">
+    <!-- Erreur serveur (400, 403, 409, 413) -->
+    @if (serverError()) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError() }}
+      </div>
+    }
+
+    <!-- Champ Fichier -->
+    <app-form-field
+      [label]="i18n.documentsPage.versionUploadModal.fileLabel"
+      [helpText]="i18n.documentsPage.versionUploadModal.fileHelp"
+      [error]="fileError()"
+    >
+      <div
+        class="file-drop-area"
+        [class.drag-over]="isDragging()"
+        [class.has-file]="selectedFile() !== null"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+      >
+        <input
+          type="file"
+          id="version-file-input"
+          class="file-input-hidden"
+          accept=".pdf,.jpg,.jpeg,.png,.heic"
+          (change)="onFileSelected($event)"
+        />
+
+        @if (!selectedFile()) {
+          <div class="file-prompt">
+            <svg
+              class="upload-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <div class="prompt-text">
+              <label for="version-file-input" class="browse-link">Parcourir</label>
+              <span> ou glisser-déposer le nouveau fichier</span>
+            </div>
+          </div>
+        } @else {
+          <div class="file-selected-info">
+            <div class="file-details">
+              <span class="file-name">{{ selectedFile()?.name }}</span>
+              <span class="file-size">{{ formatSize(selectedFile()?.size || 0) }}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-remove-file"
+              (click)="removeFile()"
+              title="Supprimer ce fichier"
+            >
+              ×
+            </button>
+          </div>
+        }
+      </div>
+    </app-form-field>
+
+    <!-- Actions -->
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="onCancel()"
+        [disabled]="isSubmitting()"
+      >
+        {{ i18n.documentsPage.versionUploadModal.cancelBtn }}
+      </button>
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="onSubmit($event)"
+        [disabled]="isSubmitting() || !selectedFile()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner-sm"></span>
+          {{ i18n.documentsPage.versionUploadModal.uploadingBtn }}
+        } @else {
+          {{ i18n.documentsPage.versionUploadModal.submitBtn }}
+        }
+      </button>
+    </div>
+  </div>
+</app-modal>

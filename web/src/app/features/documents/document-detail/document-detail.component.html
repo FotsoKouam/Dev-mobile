@@ -1,0 +1,230 @@
+<app-side-panel
+  [isOpen]="isOpen"
+  [title]="document?.name || i18n.documentsPage.detail.title"
+  [subtitle]="document?.space?.name || ''"
+  (closePanel)="onClose()"
+>
+  @if (document) {
+    <div class="document-detail-container">
+      <!-- Bannière d'erreur éventuelle -->
+      @if (actionError()) {
+        <div class="panel-banner-error" role="alert">
+          {{ actionError() }}
+        </div>
+      }
+
+      <!-- Onglets -->
+      <div class="detail-tabs">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'info'"
+          (click)="onSelectTab('info')"
+        >
+          {{ i18n.documentsPage.detail.tabs.info }}
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'preview'"
+          (click)="onSelectTab('preview')"
+        >
+          {{ i18n.documentsPage.detail.tabs.preview }}
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'access'"
+          (click)="onSelectTab('access')"
+        >
+          {{ i18n.documentsPage.detail.tabs.access }}
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'versions'"
+          (click)="onSelectTab('versions')"
+        >
+          {{ i18n.documentsPage.detail.tabs.versions }}
+        </button>
+      </div>
+
+      <!-- Contenu Onglet Informations -->
+      @if (activeTab() === 'info') {
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="info-label">Nom</span>
+            <span class="info-value font-medium">{{ document.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Type</span>
+            <span class="info-value badge-type">{{ document.fileType.toUpperCase() }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Taille</span>
+            <span class="info-value">{{ formatSize(document.sizeBytes) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Version</span>
+            <span class="info-value">v{{ document.version }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Statut</span>
+            <span class="info-value">
+              <app-status-badge [status]="document.status"></app-status-badge>
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Espace</span>
+            <span class="info-value">{{ document.space.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Filière</span>
+            <span class="info-value">{{ document.program?.name || '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">École</span>
+            <span class="info-value">{{ document.school?.name || '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Ajouté par</span>
+            <span class="info-value">{{ document.uploadedBy.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Date d’ajout</span>
+            <span class="info-value">{{ formatDate(document.createdAt) }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- Contenu Onglet Historique des versions -->
+      @if (activeTab() === 'versions') {
+        <div class="versions-content">
+          @if (loadingVersions()) {
+            <div class="loading-state">
+              <div class="spinner-sm"></div>
+              <span>Chargement de l’historique…</span>
+            </div>
+          } @else if (errorVersions()) {
+            <div class="error-state">
+              <p>{{ i18n.documentsPage.detail.versions.loadError }}</p>
+              <button type="button" class="btn-retry" (click)="loadVersions()">
+                {{ i18n.documentsPage.detail.versions.retry }}
+              </button>
+            </div>
+          } @else if (versions().length === 0) {
+            <div class="empty-state-wrap">
+              <app-empty-state
+                [title]="i18n.documentsPage.detail.versions.empty"
+              ></app-empty-state>
+            </div>
+          } @else {
+            <ul class="versions-list">
+              @for (v of versions(); track v.versionNumber) {
+                <li class="version-item">
+                  <div class="version-header">
+                    <div class="version-tag-group">
+                      <span class="version-num">v{{ v.versionNumber }}</span>
+                      @if (v.versionNumber === document.version) {
+                        <span class="current-badge">
+                          {{ i18n.documentsPage.detail.versions.currentVersionBadge }}
+                        </span>
+                      }
+                    </div>
+                    <span class="version-date">{{ formatDate(v.createdAt) }}</span>
+                  </div>
+
+                  <div class="version-details">
+                    <div class="version-filename">{{ v.originalFilename }}</div>
+                    <div class="version-meta">
+                      <span>{{ formatSize(v.sizeBytes) }}</span>
+                      <span>·</span>
+                      <span>{{ v.mimeType }}</span>
+                      <span>·</span>
+                      <span>{{ v.uploadedBy.name }}</span>
+                    </div>
+                  </div>
+
+                  @if (document.status === 'available') {
+                    <button
+                      type="button"
+                      class="btn-version-download"
+                      (click)="onDownloadVersion(v)"
+                      [disabled]="isDownloading()"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>{{ i18n.documentsPage.detail.versions.downloadVersionBtn }}</span>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      <!-- Contenu Onglets Aperçu et Accès : Bientôt disponible -->
+      @if (activeTab() === 'preview' || activeTab() === 'access') {
+        <div class="tab-content">
+          <app-empty-state
+            [title]="i18n.common.comingSoon"
+            description="Cette fonctionnalité sera disponible dans une prochaine version."
+          ></app-empty-state>
+        </div>
+      }
+
+      <!-- Actions du panneau -->
+      <div class="detail-actions-footer">
+        <!-- Bouton Télécharger -->
+        @if (canDownload) {
+          <button
+            type="button"
+            class="btn btn-secondary action-btn"
+            [class.disabled-btn]="document.status !== 'available' || isDownloading()"
+            [disabled]="document.status !== 'available' || isDownloading()"
+            [title]="document.status !== 'available' ? i18n.documentsPage.detail.actions.downloadTooltipPending : ''"
+            (click)="onDownloadCurrent()"
+          >
+            @if (isDownloading()) {
+              <span class="spinner-sm"></span>
+              <span>Téléchargement…</span>
+            } @else {
+              {{ i18n.documentsPage.detail.actions.download }}
+            }
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-secondary action-btn disabled-btn"
+          disabled
+          [title]="i18n.common.comingSoon"
+        >
+          {{ i18n.documentsPage.detail.actions.openNewTab }}
+        </button>
+
+        <!-- Bouton Remplacer par une nouvelle version -->
+        @if (canAddDocument) {
+          <button
+            type="button"
+            class="btn btn-secondary action-btn"
+            [class.disabled-btn]="document.status !== 'available'"
+            [disabled]="document.status !== 'available'"
+            (click)="onOpenReplaceVersion()"
+          >
+            {{ i18n.documentsPage.detail.actions.replaceVersion }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-danger-outline action-btn disabled-btn"
+          disabled
+          [title]="i18n.common.comingSoon"
+        >
+          {{ i18n.documentsPage.detail.actions.delete }}
+        </button>
+      </div>
+    </div>
+  }
+</app-side-panel>
