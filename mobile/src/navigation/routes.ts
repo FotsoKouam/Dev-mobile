@@ -27,6 +27,11 @@ export const routes = {
   settingsFromProfile: '/profile/settings?from=profile' as Href,
   notifications: '/profile/notifications' as Href,
   help: '/profile/help' as Href,
+  helpGuide: '/profile/help-guide' as Href,
+  helpFaq: '/profile/help-faq' as Href,
+  helpContact: '/profile/help-contact' as Href,
+  helpTerms: '/profile/help-terms' as Href,
+  helpLegal: '/profile/help-legal' as Href,
 };
 
 export const drawerRoutes: Record<DrawerDestination, Href> = {
