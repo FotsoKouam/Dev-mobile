@@ -1,0 +1,203 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEditing ? i18n.spaceForm.editTitle : i18n.spaceForm.createTitle"
+  (closeModal)="onCancel()"
+>
+  <form class="space-form-content" (ngSubmit)="onSubmit()" novalidate>
+    <!-- Erreur globale 400 ou réseau -->
+    @if (serverError()) {
+      <div class="form-banner-error">
+        {{ serverError() }}
+      </div>
+    }
+
+    <!-- 1. École * (désactivée en mode édition ou si fixée) -->
+    <app-form-field
+      [label]="i18n.spaceForm.schoolLabel"
+      [error]="schoolError()"
+    >
+      <select
+        class="form-select"
+        [ngModel]="selectedSchoolId()"
+        (ngModelChange)="onSchoolChange($event)"
+        name="schoolId"
+        [disabled]="isEditing || isSchoolFixed || loadingSchools()"
+      >
+        <option value="" disabled>{{ i18n.spaceForm.schoolPlaceholder }}</option>
+        @for (school of schools(); track school.id) {
+          <option [value]="school.id">{{ school.name }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <!-- 2. Nom de l'espace * -->
+    <app-form-field
+      [label]="i18n.spaceForm.nameLabel"
+      [error]="nameError()"
+    >
+      <input
+        type="text"
+        class="form-input"
+        [placeholder]="i18n.spaceForm.namePlaceholder"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event); nameError.set('')"
+        name="name"
+        maxlength="150"
+        required
+      />
+    </app-form-field>
+
+    <!-- 3. Description (facultative) -->
+    <app-form-field [label]="i18n.spaceForm.descLabel">
+      <textarea
+        class="form-textarea"
+        rows="3"
+        [placeholder]="i18n.spaceForm.descPlaceholder"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+        name="description"
+      ></textarea>
+    </app-form-field>
+
+    <!-- 4. Portée * (en création uniquement) -->
+    @if (!isEditing) {
+      <app-form-field
+        [label]="i18n.spaceForm.scopeLabel"
+        [error]="scopeError()"
+      >
+        <div class="scope-options">
+          <label class="scope-radio-card" [class.selected]="selectedScope() === 'school'">
+            <input
+              type="radio"
+              name="scope"
+              value="school"
+              [ngModel]="selectedScope()"
+              (ngModelChange)="onScopeChange($event)"
+            />
+            <div class="scope-card-content">
+              <span class="scope-title">{{ i18n.spaceForm.scopes.school }}</span>
+              <span class="scope-help">{{ i18n.spaceForm.scopes.schoolHelp }}</span>
+            </div>
+          </label>
+
+          <label class="scope-radio-card" [class.selected]="selectedScope() === 'program'">
+            <input
+              type="radio"
+              name="scope"
+              value="program"
+              [ngModel]="selectedScope()"
+              (ngModelChange)="onScopeChange($event)"
+            />
+            <div class="scope-card-content">
+              <span class="scope-title">{{ i18n.spaceForm.scopes.program }}</span>
+              <span class="scope-help">{{ i18n.spaceForm.scopes.programHelp }}</span>
+            </div>
+          </label>
+
+          <label class="scope-radio-card" [class.selected]="selectedScope() === 'role'">
+            <input
+              type="radio"
+              name="scope"
+              value="role"
+              [ngModel]="selectedScope()"
+              (ngModelChange)="onScopeChange($event)"
+            />
+            <div class="scope-card-content">
+              <span class="scope-title">{{ i18n.spaceForm.scopes.role }}</span>
+              <span class="scope-help">{{ i18n.spaceForm.scopes.roleHelp }}</span>
+            </div>
+          </label>
+
+          <label class="scope-radio-card" [class.selected]="selectedScope() === 'individual'">
+            <input
+              type="radio"
+              name="scope"
+              value="individual"
+              [ngModel]="selectedScope()"
+              (ngModelChange)="onScopeChange($event)"
+            />
+            <div class="scope-card-content">
+              <span class="scope-title">{{ i18n.spaceForm.scopes.individual }}</span>
+              <span class="scope-help">{{ i18n.spaceForm.scopes.individualHelp }}</span>
+            </div>
+          </label>
+        </div>
+      </app-form-field>
+
+      <!-- Cible selon portée -->
+      <!-- Si portée = Filière -->
+      @if (selectedScope() === 'program') {
+        <app-form-field
+          [label]="i18n.spaceForm.programLabel"
+          [error]="programError()"
+        >
+          <select
+            class="form-select"
+            [ngModel]="selectedProgramId()"
+            (ngModelChange)="onProgramChange($event)"
+            name="programId"
+            [disabled]="!selectedSchoolId() || loadingPrograms()"
+          >
+            <option value="" disabled>{{ i18n.spaceForm.programPlaceholder }}</option>
+            @for (program of programs(); track program.id) {
+              <option [value]="program.id">{{ program.name }}</option>
+            }
+          </select>
+        </app-form-field>
+      }
+
+      <!-- Si portée = Rôle -->
+      @if (selectedScope() === 'role') {
+        <app-form-field
+          [label]="i18n.spaceForm.roleLabel"
+          [error]="roleError()"
+        >
+          <select
+            class="form-select"
+            [ngModel]="selectedRoleCode()"
+            (ngModelChange)="onRoleChange($event)"
+            name="roleCode"
+          >
+            <option value="" disabled>{{ i18n.spaceForm.rolePlaceholder }}</option>
+            <option value="staff">{{ i18n.spaceForm.roles.staff }}</option>
+            <option value="admin_staff">{{ i18n.spaceForm.roles.admin_staff }}</option>
+          </select>
+        </app-form-field>
+      }
+    }
+
+    <!-- Statut (en mode édition uniquement) -->
+    @if (isEditing) {
+      <app-form-field [label]="i18n.spaceForm.statusLabel">
+        <select
+          class="form-select"
+          [ngModel]="status()"
+          (ngModelChange)="status.set($event)"
+          name="status"
+        >
+          <option value="active">{{ i18n.status.active }}</option>
+          <option value="inactive">{{ i18n.status.inactive }}</option>
+        </select>
+      </app-form-field>
+    }
+  </form>
+
+  <div footer class="space-form-actions">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="onCancel()"
+      [disabled]="loadingSubmit()"
+    >
+      {{ i18n.spaceForm.cancelBtn }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="onSubmit()"
+      [disabled]="loadingSubmit()"
+    >
+      {{ isEditing ? i18n.spaceForm.submitEdit : i18n.spaceForm.submitCreate }}
+    </button>
+  </div>
+</app-modal>

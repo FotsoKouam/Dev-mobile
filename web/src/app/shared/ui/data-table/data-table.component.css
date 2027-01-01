@@ -1,0 +1,116 @@
+.data-table-container {
+  background: #ffffff;
+  border: 1px solid var(--color-border, #D9DFEA);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(27, 42, 74, 0.04);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+thead th {
+  background: #F8FAFD;
+  color: var(--color-text-muted, #7A8499);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border, #D9DFEA);
+}
+tbody td {
+  padding: 16px 18px;
+  font-size: 14px;
+  color: var(--color-text-dark, #1B2A4A);
+  border-bottom: 1px solid #EEF2F8;
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+tr.clickable {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+tr.clickable:hover {
+  background: #F6F9FD;
+}
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.checkbox-th, .checkbox-td {
+  width: 44px;
+  text-align: center;
+  padding-left: 16px;
+  padding-right: 8px;
+}
+.custom-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--color-border, #D9DFEA);
+  accent-color: var(--color-primary, #1B2A4A);
+  cursor: pointer;
+}
+.row-selected {
+  background: #F4F8FD !important;
+}
+.empty-cell {
+  padding: 32px;
+  text-align: center;
+}
+.default-empty {
+  color: var(--color-text-muted, #7A8499);
+}
+.skeleton-cell {
+  height: 18px;
+  background: #E8EEF8;
+  border-radius: 4px;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-border, #D9DFEA);
+  background: #FFFFFF;
+  font-size: 13px;
+  color: var(--color-text-muted, #7A8499);
+}
+.pagination-actions {
+  display: flex;
+  gap: 6px;
+}
+.page-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border, #D9DFEA);
+  background: #FFFFFF;
+  color: var(--color-text-dark, #1B2A4A);
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.page-btn:hover:not(:disabled) {
+  border-color: var(--color-accent, #4A6FA5);
+  color: var(--color-accent, #4A6FA5);
+}
+.page-btn.active {
+  background: var(--color-primary, #1B2A4A);
+  color: #ffffff;
+  border-color: var(--color-primary, #1B2A4A);
+}
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

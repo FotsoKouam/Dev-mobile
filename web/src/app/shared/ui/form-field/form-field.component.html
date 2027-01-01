@@ -1,0 +1,21 @@
+<div class="form-field-group">
+  @if (label) {
+    <label [attr.for]="fieldId" class="field-label">
+      {{ label }}
+    </label>
+  }
+
+  <div class="field-control" [class.has-error]="!!error">
+    <ng-content></ng-content>
+  </div>
+
+  @if (helpText && !error) {
+    <div class="field-help">{{ helpText }}</div>
+  }
+
+  @if (error) {
+    <p [attr.id]="fieldId ? fieldId + '-error' : null" class="field-error" role="alert">
+      {{ error }}
+    </p>
+  }
+</div>

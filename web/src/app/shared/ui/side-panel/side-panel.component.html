@@ -1,0 +1,36 @@
+@if (isOpen) {
+  <div class="panel-backdrop" (click)="onBackdropClick()"></div>
+  <aside class="side-panel" role="dialog" aria-modal="true" [attr.aria-label]="title">
+    <header class="panel-header">
+      <div class="header-left">
+        <ng-content select="[headerIcon]"></ng-content>
+        <div class="header-titles">
+          <h2 class="panel-title">{{ title }}</h2>
+          <div class="subtitle-badge-row">
+            @if (subtitle) {
+              <div class="panel-subtitle">
+                <svg class="location-pin" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                </svg>
+                <span>{{ subtitle }}</span>
+              </div>
+            }
+            <ng-content select="[headerBadge]"></ng-content>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="close-btn" (click)="close()" aria-label="Fermer le panneau">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="panel-body">
+      <ng-content></ng-content>
+    </div>
+  </aside>
+}

@@ -1,0 +1,67 @@
+<div class="stat-card" [class.loading]="loading">
+  <div class="stat-card-header">
+    @if (icon) {
+      <div class="stat-icon-wrapper" [ngClass]="iconColorClass">
+        @switch (icon) {
+          @case ('school') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 21h18M3 7v14M21 7v14M6 21V11M18 21V11M12 21V11M3 7l9-4 9 4"></path>
+            </svg>
+          }
+          @case ('program') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="18" r="3"></circle>
+              <circle cx="6" cy="6" r="3"></circle>
+              <path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"></path>
+            </svg>
+          }
+          @case ('user') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          }
+          @case ('space') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          }
+          @case ('document') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          }
+        }
+      </div>
+    }
+    <div class="stat-titles">
+      <span class="stat-label">{{ label }}</span>
+      @if (loading) {
+        <div class="skeleton-val"></div>
+      } @else {
+        <div class="stat-value">{{ value ?? '—' }}</div>
+      }
+    </div>
+  </div>
+
+  <div class="stat-card-footer">
+    @if (loading) {
+      <div class="skeleton-sub"></div>
+    } @else {
+      @if (trendText) {
+        <div class="stat-trend">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+          <span>{{ trendText }}</span>
+        </div>
+      }
+      @if (subtext) {
+        <div class="stat-sub">{{ subtext }}</div>
+      }
+    }
+  </div>
+</div>

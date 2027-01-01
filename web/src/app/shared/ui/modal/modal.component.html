@@ -1,0 +1,29 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onBackdropClick()"></div>
+  <div
+    #modalContainer
+    class="modal-window"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="title"
+    tabindex="-1"
+  >
+    <header class="modal-header">
+      <h2 class="modal-title">{{ title }}</h2>
+      <button class="close-btn" (click)="close()" aria-label="Fermer la fenêtre">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    <footer class="modal-footer">
+      <ng-content select="[footer]"></ng-content>
+    </footer>
+  </div>
+}
