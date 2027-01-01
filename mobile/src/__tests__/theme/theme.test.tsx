@@ -17,7 +17,6 @@ import {
 jest.mock('../../hooks/use-color-scheme', () => ({ useColorScheme: jest.fn(() => 'light') }));
 const systemScheme = jest.mocked(useColorScheme);
 
-// ── Contraste WCAG 2.x ───────────────────────────────────────────────────────
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
@@ -31,7 +30,6 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Couples texte / fond réellement utilisés par les écrans. */
 const TEXT_PAIRS: [keyof Palette, keyof Palette][] = [
   ['text', 'background'],
   ['text', 'surface'],
@@ -97,7 +95,6 @@ describe('Apparence', () => {
     expect(await screen.findByText(fr.appearanceNames.dark)).toBeTruthy();
     expect(await Storage.getItem('appearance')).toBe('dark');
 
-    // Redémarrage : l'état mémoire repart de « Système », la préférence est relue.
     __resetThemeForTests();
     expect(getThemePreference()).toBe('system');
     await loadThemePreference();

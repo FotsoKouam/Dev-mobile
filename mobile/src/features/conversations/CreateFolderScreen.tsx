@@ -15,7 +15,6 @@ import { createFolderAndCache } from './folder-actions';
 
 const COLOR_KEYS = Object.keys(FOLDER_COLORS) as FolderColorKey[];
 
-/** Créer un dossier : POST /api/folders (réseau requis), puis retour à la liste. */
 export function CreateFolderScreen() {
   const { colors } = useTheme();
   const styles = useStyles();

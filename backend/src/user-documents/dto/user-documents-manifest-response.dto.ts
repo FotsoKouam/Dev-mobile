@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/** Une ligne du manifeste : de quoi décider quoi (re)télécharger sans rien télécharger. */
 export class ManifestItemDto {
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
   id: string;

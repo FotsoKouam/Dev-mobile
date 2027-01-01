@@ -25,7 +25,6 @@ export interface DocumentsViewProps {
 
 const keyExtractor = (doc: CachedDocument) => doc.id;
 
-/** Documents autorisés : liste virtualisée (FlatList) pour rester fluide avec beaucoup de documents. */
 export function DocumentsView({
   documents,
   loading,

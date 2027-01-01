@@ -99,7 +99,6 @@ describe('Mes conversations : dossiers réels', () => {
     await render(<ConversationsScreen />);
     await screen.findByTestId('folder-card-f1');
     expect(folderApi.listFolders).toHaveBeenCalled();
-    // « Maths » : carte de dossier + étiquette sur « Dérivées » ; « Matrices » n'a pas d'étiquette
     await waitFor(() => expect(screen.getAllByText('Maths')).toHaveLength(2));
     expect(screen.getAllByText('Bac')).toHaveLength(1);
 
@@ -146,7 +145,6 @@ describe('Écran d’un dossier', () => {
 
   it('404 (dossier d’un autre utilisateur) : « Dossier introuvable » et dossier retiré du cache', async () => {
     await seedCache();
-    // Le serveur ne connaît pas ce dossier pour cet utilisateur : absent de GET /api/folders, 404 sur le filtre.
     folderApi.listFolders.mockResolvedValue([BAC]);
     convApi.listConversations.mockRejectedValue(new ApiError('notFound', 404));
     await render(<FolderScreen folderId="f1" />);
@@ -195,7 +193,6 @@ describe('Déplacer une conversation', () => {
     await fireEvent.press(screen.getByTestId('move-sheet-f2'));
 
     await waitFor(() => expect(convApi.moveConversation).toHaveBeenCalledWith('c2', 'f2'));
-    // Étiquette « Bac » sur « Matrices » (en plus de la carte) et compteur mis à jour.
     await waitFor(() => expect(screen.getAllByText('Bac')).toHaveLength(2));
     const d = await db();
     expect((await listCachedFolders(d)).find((f) => f.id === 'f2')?.conversationCount).toBe(1);

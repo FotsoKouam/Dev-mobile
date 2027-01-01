@@ -12,11 +12,9 @@ interface Props {
   visible: boolean;
   references: Reference[];
   onClose: () => void;
-  /** Ouvre le passage cité dans son document. */
   onOpen?: (reference: Reference) => void;
 }
 
-/** Panneau des références : liste des passages cités (document, chapitre, page, extrait). */
 export function ReferencesSheet({ visible, references, onClose, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();

@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { VirusScanService } from './virus-scan.service.js';
 
-/** Faux serveur ClamAV : lit le flux INSTREAM jusqu'au bloc vide puis renvoie `reply`. */
 function startFakeClamAv(reply: string): Promise<{ server: Server; port: number; received: () => Buffer }> {
   return new Promise((resolve) => {
     let payload = Buffer.alloc(0);

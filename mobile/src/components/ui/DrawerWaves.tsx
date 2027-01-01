@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 type Tone = 'dark' | 'light';
 
-/** Couleurs des vagues : nuances de bleu en mode sombre, dorés doux en mode clair. */
 const WAVES: Record<Tone, { glow: string; layers: string[] }> = {
   dark: {
     glow: 'rgba(120, 170, 220, 0.10)',
@@ -15,10 +14,6 @@ const WAVES: Record<Tone, { glow: string; layers: string[] }> = {
   },
 };
 
-/**
- * Décor du bas du tiroir : une lueur en haut et trois vagues superposées, de plus en plus foncées
- * (mode sombre) ou de plus en plus dorées (mode clair). Ce sont de simples formes : aucune image à charger.
- */
 export function DrawerWaves({ tone, width }: { tone: Tone; width: number }) {
   const { glow, layers } = WAVES[tone];
   const wide = width * 1.7;

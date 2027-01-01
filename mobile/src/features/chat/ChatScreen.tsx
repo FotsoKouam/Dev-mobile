@@ -12,10 +12,6 @@ import { useConversationFolder } from './use-conversation-folder';
 import { useAnswerActions } from './use-answer-actions';
 import { useChat } from './use-chat';
 
-/**
- * Écran chat : branché sur l'API via useChat (une conversation existante ou nouvelle ;
- * `folderId` range la nouvelle conversation dans ce dossier).
- */
 export function ChatScreen({ conversationId, folderId }: { conversationId?: string; folderId?: string }) {
   const t = useT();
   const router = useRouter();
@@ -28,7 +24,6 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
   const { folders } = useFolders();
   const { move, error: moveError } = useMoveConversation();
   const currentFolder = useConversationFolder(chat.conversationId);
-  // Raccourci proposé tant que la conversation (déjà créée, avec des messages) n'est dans aucun dossier.
   const canShortcut = !!chat.conversationId && !folderId && !currentFolder && !placedIn && chat.messages.length > 0;
 
   const chooseFolder = (key: string) => {

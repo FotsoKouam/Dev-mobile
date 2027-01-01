@@ -2,7 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/theme';
 
-/** Losange avec un point au centre : repère de la réponse et des références sur les maquettes. */
 export function DiamondIcon({ size = 16 }: { size?: number }) {
   const { colors } = useTheme();
   const side = size * 0.62;

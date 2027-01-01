@@ -16,7 +16,6 @@ interface Props {
   testID?: string;
 }
 
-/** Ligne de liste générique (paramètres, profil, aide…). Hauteur ≥ 48 px. */
 export function ListRow({
   label,
   icon,

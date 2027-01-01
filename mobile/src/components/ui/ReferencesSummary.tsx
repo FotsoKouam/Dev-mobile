@@ -11,11 +11,9 @@ import { ReferenceItem } from './ReferenceItem';
 interface Props {
   references: Reference[];
   onOpen: () => void;
-  /** Ouvre directement le document cité (raccourci de la flèche). */
   onOpenReference?: (reference: Reference) => void;
 }
 
-/** Pastille « Références (n) » sous une réponse, avec l'aperçu des documents cités. */
 export function ReferencesSummary({ references, onOpen, onOpenReference }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();

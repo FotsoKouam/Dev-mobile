@@ -8,7 +8,6 @@ import { loadThemePreference, useTheme } from '../theme/theme';
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
 
-  // Langue (français par défaut) et apparence (Système par défaut) choisies dans Paramètres.
   useEffect(() => {
     void loadLanguage();
     void loadThemePreference();
@@ -18,7 +17,6 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        {/* Each route below inherits headerShown: false */}
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding/[step]" />
         <Stack.Screen name="login" />

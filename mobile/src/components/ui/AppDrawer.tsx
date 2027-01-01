@@ -34,11 +34,6 @@ const OPEN_MS = 260;
 const CLOSE_MS = 200;
 const SWIPE_CLOSE_DISTANCE = 60;
 
-/**
- * Tiroir de navigation : glisse depuis la gauche, se ferme d'un appui à côté ou en le faisant glisser
- * vers la gauche. Thème clair : fond blanc, texte bleu, élément choisi en doré (comme la barre d'onglets) ;
- * thème sombre : panneau bleu marine.
- */
 export function AppDrawer({ visible, userName, userRole, online, active, onClose, onNavigate }: Props) {
   const { colors, scheme } = useTheme();
   const styles = useStyles();
@@ -47,7 +42,6 @@ export function AppDrawer({ visible, userName, userRole, online, active, onClose
   const { width: screenWidth } = useWindowDimensions();
   const panelWidth = Math.min(screenWidth * 0.78, 320);
 
-  // Le Modal reste affiché le temps de l'animation de fermeture.
   const [shown, setShown] = useState(visible);
   const slide = useRef(new Animated.Value(visible ? 0 : -panelWidth)).current;
   const dragging = useRef(false);
@@ -162,7 +156,6 @@ const useStyles = makeStyles((c) => ({
   scrim: { ...StyleSheet.absoluteFill },
   panelWrap: { position: 'absolute', top: 0, bottom: 0, left: 0 },
   panel: { flex: 1, backgroundColor: c.panel, paddingHorizontal: 12, overflow: 'hidden' },
-  // Thème clair : fond blanc, filet à droite.
   panelLight: { backgroundColor: c.surface, borderRightWidth: 1, borderRightColor: c.border },
   textLight: { color: c.brand },
   mutedLight: { color: c.textMuted },

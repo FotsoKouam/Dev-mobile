@@ -8,16 +8,13 @@ export const NO_FOLDER_KEY = '__none__';
 export const DELETE_KEY = '__delete__';
 
 interface Props {
-  /** Conversation dont le menu est ouvert (null : feuille fermée). */
   conversation: ConversationSummary | null;
   folders: Folder[];
   onMove: (conversationId: string, folderId: string | null) => void;
-  /** Suppression (après confirmation) ; absente : l'option n'est pas proposée. */
   onDelete?: (conversationId: string) => void;
   onClose: () => void;
 }
 
-/** Menu d'une conversation : la déplacer vers un dossier ou « Sans dossier ». */
 export function MoveConversationSheet({ conversation, folders, onMove, onDelete, onClose }: Props) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);

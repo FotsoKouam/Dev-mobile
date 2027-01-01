@@ -19,7 +19,6 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   return `${base}${path}${params ? `?${params}` : ''}`;
 }
 
-/** Appel JSON authentifié (Authorization: Bearer <jeton lu dans expo-secure-store>). */
 export async function apiRequest<T>(path: string, { method = 'GET', body, query }: RequestOptions = {}): Promise<T> {
   const token = await getAccessToken();
   if (!API_URL) throw new ApiError('config');

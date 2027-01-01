@@ -13,7 +13,6 @@ import { fonts } from '../../theme/campus';
 import { makeStyles } from '../../theme/theme';
 import { useLogoutConfirmation } from './LogoutConfirmation';
 
-/** « Mon Profil » (onglet Profil) : identité, accès rapides, déconnexion. */
 export function ProfileScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();

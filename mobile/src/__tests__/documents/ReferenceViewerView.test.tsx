@@ -51,7 +51,6 @@ import { parseDocument, splitAroundExcerpt } from '../../features/chat/Reference
 
 describe('document de plusieurs pages', () => {
   const passage = { pageNumber: 4, content: 'Le passage cité se trouve en page quatre.' };
-  // Document texte de 5 pages : le passage cité est à la page 4, entouré d'autres paragraphes.
   const text = [
     'Cours.pdf',
     '',

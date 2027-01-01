@@ -9,7 +9,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** Choix de la raison d'un signalement de réponse incorrecte. */
 export function ReportReasonSheet({ visible, onSelect, onClose }: Props) {
   const t = useT();
   const labels: Record<ReportReason, string> = {

@@ -1,11 +1,6 @@
 import { File } from 'expo-file-system';
 import { currentDb } from './db';
 
-/**
- * Texte d'un document pour l'afficher avec le passage cité surligné.
- * Disponible pour les documents texte (.txt, .md) déjà téléchargés ; un PDF n'est pas lisible ici :
- * l'écran se contente alors du passage cité.
- */
 export async function loadDocumentText(documentName: string): Promise<string | null> {
   try {
     const ctx = await currentDb();

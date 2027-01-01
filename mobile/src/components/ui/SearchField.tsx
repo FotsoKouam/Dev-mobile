@@ -8,7 +8,6 @@ interface Props {
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
-  /** Appelé quand l'utilisateur valide la saisie (touche de recherche du clavier). */
   onSubmit?: () => void;
 }
 

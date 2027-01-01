@@ -1,6 +1,5 @@
 import type { Db } from './db';
 
-/** Raisons proposées pour signaler une réponse incorrecte. */
 export type ReportReason = 'wrong' | 'outdated' | 'unsupported' | 'other';
 export const REPORT_REASONS: ReportReason[] = ['wrong', 'outdated', 'unsupported', 'other'];
 
@@ -10,7 +9,6 @@ export interface AnswerReport {
   reason: ReportReason;
   comment?: string;
   createdAt: string;
-  /** pending : à envoyer au serveur ; sent : reçu par le serveur ; rejected : refusé définitivement par le serveur. */
   status: 'pending' | 'sent' | 'rejected';
 }
 
@@ -32,7 +30,6 @@ const toReport = (r: ReportRow): AnswerReport => ({
   status: r.status,
 });
 
-/** Bascule « réponse enregistrée » ; renvoie le nouvel état. */
 export async function toggleSavedAnswer(db: Db, messageId: string): Promise<boolean> {
   const existing = await db.getFirstAsync<{ message_id: string }>(
     'SELECT message_id FROM saved_answers WHERE message_id = ?',
@@ -62,7 +59,6 @@ export interface SavedAnswer {
   savedAt: string;
 }
 
-/** Réponses enregistrées avec leur conversation d'origine, les plus récentes d'abord. */
 export async function listSavedAnswers(db: Db): Promise<SavedAnswer[]> {
   const rows = await db.getAllAsync<{
     message_id: string;
@@ -90,7 +86,6 @@ function randomId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Enregistre un signalement sur le téléphone ; il sera envoyé dès que possible. Un message n'est signalé qu'une fois. */
 export async function queueReport(
   db: Db,
   messageId: string,
@@ -130,12 +125,10 @@ export async function markReportSent(db: Db, localId: string): Promise<void> {
   await db.runAsync("UPDATE answer_reports SET status = 'sent' WHERE local_id = ?", [localId]);
 }
 
-/** Le serveur refuse ce signalement de façon définitive (données invalides) : inutile de le renvoyer. */
 export async function markReportRejected(db: Db, localId: string): Promise<void> {
   await db.runAsync("UPDATE answer_reports SET status = 'rejected' WHERE local_id = ?", [localId]);
 }
 
-/** Annule le signalement d'un message : le retire du téléphone et renvoie son état d'alors (undefined : aucun). */
 export async function cancelReport(db: Db, messageId: string): Promise<AnswerReport['status'] | undefined> {
   const row = await db.getFirstAsync<ReportRow>('SELECT * FROM answer_reports WHERE message_id = ?', [messageId]);
   if (!row) return undefined;

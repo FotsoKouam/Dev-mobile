@@ -15,7 +15,6 @@ interface Props {
   onAvatarPress: () => void;
 }
 
-/** Bannière du chat : menu à gauche, titre + connexion au centre, avatar à droite. */
 export function AppHeader({ title, online, userName, onMenuPress, onAvatarPress }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();

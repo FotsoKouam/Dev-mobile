@@ -2,7 +2,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { currentDb } from '../../offline/db';
 import { getOfflineVersion, subscribeOffline } from '../../offline/sync';
 
-/** Dossier actuel d'une conversation (cache local), relu à chaque changement hors ligne/déplacement. */
 export function useConversationFolder(conversationId?: string): string | null {
   const version = useSyncExternalStore(subscribeOffline, getOfflineVersion, getOfflineVersion);
   const [folderId, setFolderId] = useState<string | null>(null);

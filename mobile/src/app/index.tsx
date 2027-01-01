@@ -12,11 +12,6 @@ import { fonts } from '../theme/campus';
 import { makeStyles } from '../theme/theme';
 import { resolveStartRoute } from '../services/onboarding';
 
-/**
- * Point d'entrée « / » : relit la session au lancement.
- * Session présente → chat (via /loading) ; onboarding déjà vu → connexion ;
- * sinon (première ouverture) → splash puis onboarding.
- */
 export default function StartScreen() {
   const styles = useStyles();
   const router = useRouter();
@@ -38,7 +33,6 @@ export default function StartScreen() {
     };
   }, [router]);
 
-  // Pendant la lecture (quelques millisecondes) : même fond que l'écran de démarrage natif.
   if (!showSplash) return <View style={styles.boot} testID="start-pending" />;
   return <SplashScreen />;
 }
@@ -50,16 +44,13 @@ function SplashScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* Vagues décoratives en arrière-plan */}
       <View style={styles.topWaveOuter} pointerEvents="none" />
       <View style={styles.topWaveInner} pointerEvents="none" />
       <View style={styles.bottomWaveOuter} pointerEvents="none" />
       <View style={styles.bottomWaveInner} pointerEvents="none" />
 
       <View style={styles.container}>
-        {/* Top decorative corners handled by background; logo centred */}
         <View style={styles.logoRow}>
-          {/* TODO: replace with actual graduation-cap logo asset */}
           <Image
             source={require('../../assets/logo.png')}
             style={styles.logo}
@@ -76,7 +67,6 @@ function SplashScreen() {
         <Text style={styles.body}>{t.splashBody}</Text>
       </View>
 
-      {/* Button pinned to bottom like the design */}
       <View style={styles.footer}>
         <Pressable
           style={styles.button}

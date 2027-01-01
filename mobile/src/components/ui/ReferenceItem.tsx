@@ -6,14 +6,12 @@ import { makeStyles, useTheme } from '../../theme/theme';
 import type { Reference } from '../../types/chat';
 import { Ionicons } from './icon';
 
-/** « Chapitre 4 · p. 12 » */
 export function referenceMeta(ref: Reference, t: Strings): string {
   return [ref.location, ref.page != null ? t.referencePage(ref.page) : undefined]
     .filter(Boolean)
     .join(' · ');
 }
 
-/** Passage cité : document, chapitre/page et, si demandé, extrait. */
 export function ReferenceItem({
   reference,
   showExcerpt,
@@ -21,7 +19,6 @@ export function ReferenceItem({
 }: {
   reference: Reference;
   showExcerpt?: boolean;
-  /** Flèche à droite : la ligne mène au passage. */
   chevron?: boolean;
 }) {
   const { colors } = useTheme();

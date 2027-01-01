@@ -1,4 +1,3 @@
-/** Taille lisible (o, Ko, Mo) : une décimale en dessous de 10 Mo, entier au-delà. */
 export interface SizeUnits {
   bytes: string;
   kilobytes: string;

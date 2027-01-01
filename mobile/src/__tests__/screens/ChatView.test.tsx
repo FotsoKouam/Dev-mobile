@@ -108,7 +108,6 @@ describe('ChatView', () => {
     await setup();
     expect(CHAT_KEYBOARD_BEHAVIOR).toBe('padding');
     const area = screen.getByTestId('chat-keyboard-area');
-    // Le champ de saisie est bien dans la zone qui remonte avec le clavier.
     expect(screen.getByTestId('chat-input')).toBeTruthy();
     expect(area).toContainElement(screen.getByTestId('chat-input'));
   });

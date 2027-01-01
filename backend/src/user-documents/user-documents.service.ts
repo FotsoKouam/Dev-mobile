@@ -18,11 +18,6 @@ export interface UserDocumentFile {
   mimeType: string;
 }
 
-/**
- * Documents visibles par un utilisateur (étudiant, enseignant...).
- * Règle d'accès unique : SpaceAccessService.getAccessibleSpaceIds.
- * Seuls les documents « available » d'un espace actif sont exposés.
- */
 @Injectable()
 export class UserDocumentsService {
   constructor(
@@ -63,7 +58,6 @@ export class UserDocumentsService {
     };
   }
 
-  /** Liste légère (id + version + empreinte) pour la synchronisation différentielle du téléphone. */
   async manifest(user: AuthenticatedUser): Promise<UserDocumentsManifestResponseDto> {
     const spaceIds = await this.spaceAccessService.getAccessibleSpaceIds({
       id: user.id,
@@ -88,7 +82,6 @@ export class UserDocumentsService {
       id: user.id,
       isPlatformAdmin: false,
     });
-    // 404 (et non 403) pour ne pas révéler l'existence d'un document non autorisé
     const document =
       spaceIds.length === 0
         ? null

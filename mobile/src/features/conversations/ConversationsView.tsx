@@ -19,7 +19,6 @@ export interface ConversationsViewProps {
   online: boolean;
   loading?: boolean;
   errorMessage?: string | null;
-  /** Erreur d'une action (déplacement…), affichée au-dessus de la liste. */
   actionError?: string | null;
   onBack?: () => void;
   onOpenConversation: (id: string) => void;
@@ -61,7 +60,6 @@ export function ConversationsView({
   }, [conversations, query]);
   const groups = groupConversations(filtered);
 
-  // Liste à plat (titres de sections + conversations) : FlatList ne crée que les lignes visibles.
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     const add = (title: string, items: ConversationSummary[]) => {

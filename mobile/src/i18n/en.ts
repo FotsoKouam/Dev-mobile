@@ -1,8 +1,7 @@
 import type { fr } from './fr';
+import { helpEn } from './help-en';
 
-// English UI strings. Must keep exactly the same keys as fr.ts (checked by TypeScript).
 export const en: typeof fr = {
-  // ── Splash ──────────────────────────────────────────────────────────────
   splashTitle: 'CampusIA',
   splashAppTagline: 'AI document assistant',
   splashHeading: 'Your documents,\nyour questions, our answers.',
@@ -10,7 +9,6 @@ export const en: typeof fr = {
     "The AI that relies on your school's documents to give you reliable, verifiable answers.",
   splashButton: 'Get started',
 
-  // ── Onboarding ──────────────────────────────────────────────────────────
   onboarding1Title: 'Ask your questions with confidence',
   onboarding1Desc: "The assistant relies only on the school's documents to answer your questions.",
 
@@ -25,7 +23,6 @@ export const en: typeof fr = {
 
   nextButton: 'Next',
 
-  // ── Login ────────────────────────────────────────────────────────────────
   loginAppTagline: 'AI document assistant',
   loginTitle: 'Ask your questions,\nget sourced answers',
   loginDesc: 'Sign in to access your space\nand get started.',
@@ -33,7 +30,6 @@ export const en: typeof fr = {
   termsLink: 'Terms of use',
   legalLink: 'Legal notice',
 
-  // ── Common ───────────────────────────────────────────────────────────────
   back: 'Back',
   cancel: 'Cancel',
   create: 'Create',
@@ -42,19 +38,14 @@ export const en: typeof fr = {
   offline: 'Offline',
   openMenu: 'Open menu',
   openProfile: 'Open settings',
-  comingSoonTitle: 'Coming soon',
-  comingSoonBody: 'This feature is coming soon.',
 
-  // ── Tabs ─────────────────────────────────────────────────────────────────
   tabChat: 'Chat',
   tabConversations: 'Conversations',
   tabProfile: 'Profile',
 
-  // ── Loading ──────────────────────────────────────────────────────────────
   loadingTitle: 'Loading…',
   loadingBody: 'Getting your space ready.',
 
-  // ── Chat ─────────────────────────────────────────────────────────────────
   chatNewConversationTitle: 'New conversation',
   chatEmptyTitle: 'Ask your first question',
   chatEmptyBody: "The assistant will look for the answer in the selected space's documents.",
@@ -73,7 +64,6 @@ export const en: typeof fr = {
   referencesOpen: 'See references',
   referencePage: (p: number) => `p. ${p}`,
 
-  // ── Conversations ────────────────────────────────────────────────────────
   conversationsTitle: 'My conversations',
   conversationsSearch: 'Search a conversation…',
   newConversation: 'New conversation',
@@ -104,13 +94,11 @@ export const en: typeof fr = {
   reportCancelled: 'Report cancelled.',
   moveOffline: 'A connection is required to move a conversation.',
 
-  // ── Folder ───────────────────────────────────────────────────────────────
   folderNewConversation: 'New conversation in this folder',
   folderEmpty: 'No conversations in this folder.',
   folderNotFound: 'Folder not found.',
   folderCreateOffline: 'A connection is required to create a folder.',
 
-  // ── Create a folder ──────────────────────────────────────────────────────
   folderNameLabel: 'Folder name',
   folderNamePlaceholder: 'E.g. Final exam revision 2025',
   folderDescriptionLabel: 'Description (optional)',
@@ -127,13 +115,11 @@ export const en: typeof fr = {
     light: 'Light blue',
   },
 
-  // ── Drawer ───────────────────────────────────────────────────────────────
   drawerMyConversations: 'My conversations',
   drawerSettings: 'Settings',
   drawerHelp: 'Help',
   drawerClose: 'Close menu',
 
-  // ── Documents ────────────────────────────────────────────────────────────
   tabDocuments: 'Documents',
   drawerDocuments: 'My documents',
   documentsTitle: 'Documents',
@@ -183,7 +169,6 @@ export const en: typeof fr = {
   sizeKilobytes: 'KB',
   sizeMegabytes: 'MB',
 
-  // ── Settings ─────────────────────────────────────────────────────────────
   settingsTitle: 'Settings',
   settingsAppearance: 'Appearance',
   settingsAppearanceChoose: 'Choose appearance',
@@ -201,7 +186,6 @@ export const en: typeof fr = {
   logoutConfirmMessage: 'You will need to sign in again to access your space.',
   logoutConfirm: 'Log out',
 
-  // ── My profile ───────────────────────────────────────────────────────────
   profileTitle: 'My Profile',
   profileRoleStudent: 'Student',
   profileSpaces: 'My spaces',
@@ -209,7 +193,6 @@ export const en: typeof fr = {
   profilePreferences: 'Preferences',
   profileHelp: 'Help',
 
-  // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',
   notificationsAnswers: 'New answers',
   notificationsDocuments: 'Documents added',
@@ -221,15 +204,14 @@ export const en: typeof fr = {
   notificationDocumentsTitle: 'New documents',
   notificationDocumentsBody: (count: number) => (count === 1 ? 'A new document is available.' : `${count} new documents are available.`),
 
-  // ── Help ─────────────────────────────────────────────────────────────────
   helpTitle: 'Help',
   helpGuide: 'Quick guide',
   helpFaq: 'FAQ',
   helpContact: 'Contact support',
   helpTerms: 'Terms of use',
   helpLegal: 'Legal notice',
+  help: helpEn,
 
-  // ── Errors ───────────────────────────────────────────────────────────────
   error401: 'Invalid credentials. Please try again.',
   error403: 'Access denied. Your account is not authorised.',
   errorNetwork: 'Network problem. Check your connection.',

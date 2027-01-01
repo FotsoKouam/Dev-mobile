@@ -18,10 +18,6 @@ import { useFolders } from './use-folders';
 import { useDeleteConversation } from './use-delete-conversation';
 import { useMoveConversation } from './use-move-conversation';
 
-/**
- * Écran d'un dossier : son titre, ses conversations et le bouton « + »
- * qui ouvre une nouvelle conversation rangée dans ce dossier.
- */
 export function FolderScreen({ folderId }: { folderId: string }) {
   const { colors } = useTheme();
   const styles = useStyles();

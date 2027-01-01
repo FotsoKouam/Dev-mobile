@@ -1,7 +1,6 @@
 import type { ChatMessage, ConversationDetail, ConversationSummary, Reference } from '../types/chat';
 import { apiRequest } from './http';
 
-// ── Formes renvoyées par le backend (voir backend/src/conversations/dto) ───────
 interface CitationDto {
   marker: number;
   chunkId: string;
@@ -35,7 +34,6 @@ interface ConversationDto {
   id: string;
   title: string;
   status: string;
-  /** Absent sur un serveur antérieur aux dossiers. */
   folderId?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -55,9 +53,6 @@ interface PostMessageDto {
   assistantMessage: MessageDto;
 }
 
-// ── Conversion vers le modèle de l'app ────────────────────────────────────────
-
-/** Références = passages cités (citations ↔ sources par chunkId) ; à défaut, toutes les sources. */
 export function toReferences(dto: Pick<MessageDto, 'citations' | 'sources'>): Reference[] {
   const sources = dto.sources ?? [];
   const citations = dto.citations ?? [];
@@ -104,9 +99,6 @@ function toSummary(dto: ConversationDto): ConversationSummary {
   return summary;
 }
 
-// ── Appels ────────────────────────────────────────────────────────────────────
-
-/** POST /api/conversations { title?, folderId? } → 201 (404 si le dossier n'est pas à l'utilisateur) */
 export async function createConversation(title?: string, folderId?: string): Promise<ConversationSummary> {
   const body: { title?: string; folderId?: string } = {};
   if (title) body.title = title;
@@ -115,7 +107,6 @@ export async function createConversation(title?: string, folderId?: string): Pro
   return toSummary(dto);
 }
 
-/** GET /api/conversations?page=&limit=[&folderId=] → 200 (404 si le dossier n'est pas à l'utilisateur) */
 export async function listConversations(
   page = 1,
   limit = 20,
@@ -125,7 +116,6 @@ export async function listConversations(
   return { items: dto.data.map(toSummary), total: dto.meta.total };
 }
 
-/** PATCH /api/conversations/:id { folderId } → 200 ; null = « Sans dossier ». */
 export async function moveConversation(id: string, folderId: string | null): Promise<ConversationSummary> {
   const dto = await apiRequest<ConversationDto>(`/api/conversations/${encodeURIComponent(id)}`, {
     method: 'PATCH',
@@ -134,7 +124,6 @@ export async function moveConversation(id: string, folderId: string | null): Pro
   return toSummary(dto);
 }
 
-/** PATCH /api/conversations/:id { status: 'archived' } → 200 : suppression (archivage) côté serveur. */
 export async function archiveConversation(id: string): Promise<void> {
   await apiRequest<ConversationDto>(`/api/conversations/${encodeURIComponent(id)}`, {
     method: 'PATCH',
@@ -142,13 +131,11 @@ export async function archiveConversation(id: string): Promise<void> {
   });
 }
 
-/** GET /api/conversations/:id → 200 (404 si introuvable) */
 export async function getConversation(id: string): Promise<ConversationDetail> {
   const dto = await apiRequest<ConversationDetailDto>(`/api/conversations/${encodeURIComponent(id)}`);
   return { ...toSummary(dto), messages: dto.messages.map(toChatMessage) };
 }
 
-/** POST /api/conversations/:id/messages { question } (3 à 500 caractères) → 201 */
 export async function postMessage(
   id: string,
   question: string,

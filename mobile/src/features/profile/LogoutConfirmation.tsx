@@ -3,7 +3,6 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useT } from '../../i18n';
 import { logout } from './logout';
 
-/** Demande confirmation avant de se déconnecter (Mon Profil et Paramètres). */
 export function useLogoutConfirmation() {
   const t = useT();
   const [open, setOpen] = useState(false);

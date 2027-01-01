@@ -19,7 +19,6 @@ type TextKey = 'onboarding1Title' | 'onboarding1Desc' | 'onboarding2Title' | 'on
 interface StepData {
   title: TextKey;
   desc: TextKey;
-  // TODO: replace require() paths with actual onboarding illustrations
   image: ImageSourcePropType;
 }
 
@@ -54,7 +53,6 @@ export default function OnboardingStep() {
   const router = useRouter();
   const { step } = useLocalSearchParams<{ step: string }>();
 
-  // Guard: default to step 1 for unexpected values
   const stepKey: StepKey = (['1', '2', '3', '4'] as StepKey[]).includes(step as StepKey)
     ? (step as StepKey)
     : '1';
@@ -64,7 +62,6 @@ export default function OnboardingStep() {
 
   const handleNext = async () => {
     if (isLast) {
-      // Onboarding terminé : il ne sera plus proposé aux prochaines ouvertures.
       await markOnboardingSeen();
       router.replace('/login' as Href);
     } else {
@@ -75,14 +72,11 @@ export default function OnboardingStep() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
-        {/* Illustration */}
         <Image source={stepData.image} style={styles.image} resizeMode="contain" />
 
-        {/* Text */}
         <Text style={styles.title}>{t[stepData.title]}</Text>
         <Text style={styles.desc}>{t[stepData.desc]}</Text>
 
-        {/* Pagination dots */}
         <View style={styles.dots}>
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
             <View
@@ -93,7 +87,6 @@ export default function OnboardingStep() {
         </View>
       </View>
 
-      {/* CTA button – full‑width, navy, pinned to bottom */}
       <View style={styles.footer}>
         <Pressable
           style={styles.button}

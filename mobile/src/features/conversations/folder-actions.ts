@@ -5,13 +5,6 @@ import { archiveConversation, moveConversation } from '../../services/conversati
 import { createFolder } from '../../services/folders';
 import type { Folder } from '../../types/chat';
 
-/**
- * Actions sur les dossiers. Elles ont besoin du réseau (le serveur attribue l'id du dossier
- * et vérifie qu'il appartient à l'utilisateur) ; le cache local n'est mis à jour qu'après
- * confirmation. Les erreurs (ApiError) remontent à l'écran.
- */
-
-/** POST /api/folders, puis ajout au cache. */
 export async function createFolderAndCache(input: {
   name: string;
   description?: string;
@@ -24,7 +17,6 @@ export async function createFolderAndCache(input: {
   return folder;
 }
 
-/** PATCH /api/conversations/:id { folderId } (null = « Sans dossier »), puis mise à jour du cache. */
 export async function moveConversationAndCache(conversationId: string, folderId: string | null): Promise<void> {
   await moveConversation(conversationId, folderId);
   const ctx = await currentDb();
@@ -32,7 +24,6 @@ export async function moveConversationAndCache(conversationId: string, folderId:
   notifyOfflineChange();
 }
 
-/** Suppression : archivage côté serveur, puis oubli de la conversation dans le cache du téléphone. */
 export async function deleteConversationAndCache(conversationId: string): Promise<void> {
   await archiveConversation(conversationId);
   const ctx = await currentDb();

@@ -37,7 +37,6 @@ describe('déconnexion et cache local', () => {
     expect(await SecureStore.getItemAsync('userId')).toBeNull();
     expect(router.replace).toHaveBeenCalledWith('/login');
 
-    // Reconnexion du même compte : rien ne subsiste.
     await loginAs('alice');
     const { db } = (await currentDb())!;
     expect(await listCachedConversations(db)).toEqual([]);
@@ -47,7 +46,6 @@ describe('déconnexion et cache local', () => {
   it('deux utilisateurs : la déconnexion de l’un ne touche pas le cache de l’autre, et il n’y a pas de fuite', async () => {
     await loginAs('alice');
     await fillCache('Question d’Alice');
-    // Session d'Alice expirée (401) : son cache reste sur l'appareil, mais seulement dans son fichier.
     await SecureStore.deleteItemAsync('userId');
 
     await loginAs('bob');
@@ -56,7 +54,7 @@ describe('déconnexion et cache local', () => {
     expect(await listOutbox(bob.db)).toEqual([]);
     await fillCache('Question de Bob');
 
-    await logout(); // Bob se déconnecte
+    await logout();
     expect(sqlite.__listFiles()).toEqual([dbNameFor(userKeyOf('alice'))]);
 
     await loginAs('alice');

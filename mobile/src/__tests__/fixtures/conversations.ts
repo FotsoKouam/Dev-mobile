@@ -1,4 +1,3 @@
-// Données d'exemple pour les tests d'affichage (les écrans utilisent l'API et le cache local).
 import { FOLDER_COLORS } from '../../theme/campus';
 import type { ConversationSummary, Folder } from '../../types/chat';
 

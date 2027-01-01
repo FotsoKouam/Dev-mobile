@@ -1,16 +1,12 @@
-/**
- * Catégorie d'erreur exploitable par l'UI. Le message technique n'est jamais exposé :
- * aucune réponse serveur, question, ni jeton n'est copié dans l'erreur ou dans les logs.
- */
 export type ApiErrorKind =
-  | 'unauthorized' // 401
-  | 'forbidden' // 403
-  | 'notFound' // 404
-  | 'validation' // 400 / 422
-  | 'unavailable' // 503
-  | 'server' // autres 5xx / codes inattendus
-  | 'network' // pas de réponse
-  | 'config'; // EXPO_PUBLIC_API_URL absente au build
+  | 'unauthorized'
+  | 'forbidden'
+  | 'notFound'
+  | 'validation'
+  | 'unavailable'
+  | 'server'
+  | 'network'
+  | 'config';
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;

@@ -1,7 +1,6 @@
 import type { SearchPassage } from '../types/documents';
 import { apiRequest } from './http';
 
-/** Longueur minimale imposée par le serveur (3 à 500 caractères). */
 export const SEARCH_MIN_LENGTH = 3;
 export const SEARCH_MAX_LENGTH = 500;
 
@@ -15,7 +14,6 @@ interface PassageDto {
   content: string;
 }
 
-/** POST /api/search/passages { question, limit } → 200 : passages des documents autorisés, sans réponse générée. */
 export async function searchPassages(query: string, limit = 10): Promise<SearchPassage[]> {
   const dto = await apiRequest<PassageDto[]>('/api/search/passages', {
     method: 'POST',

@@ -20,13 +20,11 @@ export interface SearchViewProps {
   online: boolean;
   errorMessage: string | null;
   onBack?: () => void;
-  /** Ouvre le document au passage trouvé. */
   onOpenPassage?: (passage: SearchPassage) => void;
 }
 
 const keyExtractor = (p: SearchPassage) => p.chunkId;
 
-/** Recherche directe dans les documents : passages classés, avec document et page. */
 export function SearchView({
   query,
   onQueryChange,

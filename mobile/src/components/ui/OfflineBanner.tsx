@@ -5,7 +5,6 @@ import { TOUCH_MIN } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import { Ionicons } from './icon';
 
-/** Bandeau hors ligne : doré, avec une croix pour le masquer jusqu'à la prochaine coupure. */
 export function OfflineBanner() {
   const { colors } = useTheme();
   const styles = useStyles();

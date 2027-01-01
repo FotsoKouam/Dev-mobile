@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { DocumentFileType } from '../../documents/document.enums.js';
 
-/** Document visible par un utilisateur de l'application mobile (version courante seulement). */
 export class UserDocumentResponseDto {
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
   id: string;

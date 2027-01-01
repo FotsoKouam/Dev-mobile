@@ -1,26 +1,10 @@
 import { Platform } from 'react-native';
 
-/**
- * Palettes CampusIA (claire et sombre), mêmes clés dans les deux.
- * Tout texte respecte le contraste WCAG AA (≥ 4,5:1) sur les fonds prévus pour lui
- * (vérifié par src/__tests__/theme/theme.test.tsx) :
- * - text, textMuted, textBody, brand, accentText, danger (icônes), dangerText (texte) : sur background, surface ou cream ;
- * - brand : aussi sur tagBg ;
- * - onNavy, onNavyMuted : sur navy, navyMid, panel et panelActive ;
- * - warningText : sur warningBg et accentSoft.
- * L'orange vif `accent` sert de décor (ou de titre sur fond sombre) ; pour du texte orange
- * sur fond clair, utiliser `accentText`.
- */
 export interface Palette {
-  /** Texte et icônes de marque posés sur background / surface. */
   brand: string;
-  /** Remplissage principal (boutons, avatar, bulle utilisateur) ; texte : onNavy. */
   navy: string;
-  /** Remplissage secondaire (bulle en attente). */
   navyMid: string;
-  /** Décor profond (écran de démarrage). */
   navyDeep: string;
-  /** Fond du tiroir de navigation et zone active. */
   panel: string;
   panelActive: string;
   onNavy: string;
@@ -39,15 +23,11 @@ export interface Palette {
   online: string;
   offline: string;
   danger: string;
-  /** Fond pâle des pastilles d'icône rouges (documents PDF). */
   dangerSoft: string;
-  /** Rouge pour le texte (contraste 4,5:1 sur surface et background). */
   dangerText: string;
   warningBg: string;
   warningText: string;
-  /** Voile derrière les menus et feuilles. */
   scrim: string;
-  /** Écran de démarrage : fond et vagues décoratives. */
   splashBg: string;
   decorSoft: string;
   decorSofter: string;
@@ -122,10 +102,6 @@ export const darkPalette: Palette = {
   dotInactive: '#3A4658',
 };
 
-/**
- * Couleurs de dossier : ce sont des données enregistrées sur le serveur (#RRGGBB),
- * identiques quel que soit le thème. `onColor` : couleur de l'icône posée dessus.
- */
 export const FOLDER_COLORS = {
   navy: { hex: '#13263F', onColor: '#FFFFFF' },
   orange: { hex: '#F5A623', onColor: '#13263F' },
@@ -136,7 +112,6 @@ export const FOLDER_COLORS = {
 
 export type FolderColorKey = keyof typeof FOLDER_COLORS;
 
-/** Couleur d'icône lisible sur une couleur de dossier quelconque. */
 export function onFolderColor(hex: string): string {
   const known = Object.values(FOLDER_COLORS).find((c) => c.hex.toLowerCase() === hex.toLowerCase());
   return known?.onColor ?? '#FFFFFF';
@@ -147,7 +122,6 @@ export const fonts = {
   sans: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
 } as const;
 
-/** Taille minimale d'une zone tactile (px). */
 export const TOUCH_MIN = 44;
 
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;

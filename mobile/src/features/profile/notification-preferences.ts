@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Storage from 'expo-sqlite/kv-store';
 
-/** Préférences de notifications : simples réglages locaux, rangés dans le stockage clé-valeur. */
 export type NotificationKey = 'answers' | 'documents' | 'reminders' | 'studentLife' | 'admin';
 export const NOTIFICATION_KEYS: NotificationKey[] = ['answers', 'documents', 'reminders', 'studentLife', 'admin'];
 
@@ -31,7 +30,6 @@ export async function saveNotificationPreferences(prefs: NotificationPreferences
   try {
     await Storage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch {
-    // Non persisté : le réglage reste appliqué pour la session.
   }
 }
 

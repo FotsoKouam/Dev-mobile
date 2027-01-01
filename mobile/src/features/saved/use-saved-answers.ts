@@ -8,7 +8,6 @@ export interface UseSavedAnswersResult {
   remove: (messageId: string) => Promise<void>;
 }
 
-/** Réponses enregistrées sur ce téléphone (lecture locale : fonctionne hors ligne). */
 export function useSavedAnswers(): UseSavedAnswersResult {
   const [answers, setAnswers] = useState<SavedAnswer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +29,6 @@ export function useSavedAnswers(): UseSavedAnswersResult {
   const remove = useCallback(async (messageId: string) => {
     const ctx = await currentDb();
     if (!ctx) return;
-    // La bascule retire la réponse puisqu'elle est enregistrée.
     await toggleSavedAnswer(ctx.db, messageId);
     setAnswers((prev) => prev.filter((a) => a.messageId !== messageId));
   }, []);

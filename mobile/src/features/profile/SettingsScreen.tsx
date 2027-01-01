@@ -16,7 +16,6 @@ import { useStorageUsed } from './use-storage-used';
 import { makeStyles, setThemePreference, useTheme, THEME_PREFERENCES, useThemePreference, type ThemePreference } from '../../theme/theme';
 import { useLogoutConfirmation } from './LogoutConfirmation';
 
-/** Paramètres (onglet « Profil ») : identité en lecture seule, préférences, déconnexion. */
 export function SettingsScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();

@@ -6,17 +6,12 @@ import { ensureNotificationPermission, loadNotificationsModule, setupNotificatio
 
 type TapData = Record<string, unknown> | undefined;
 
-/** Où mène un clic sur une notification : la conversation concernée, ou la liste des documents. */
 export function destinationFor(data: TapData) {
   if (data?.kind === 'answer' && typeof data.conversationId === 'string') return routes.chatConversation(data.conversationId);
   if (data?.kind === 'documents') return routes.documents;
   return null;
 }
 
-/**
- * Monté une fois dans l'espace connecté : prépare les notifications, demande l'autorisation si un réglage
- * est actif, et ouvre la bonne page au clic (appli ouverte, en arrière-plan ou fermée).
- */
 export function useNotifications(): void {
   const router = useRouter();
 

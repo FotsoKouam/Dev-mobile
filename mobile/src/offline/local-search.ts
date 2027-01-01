@@ -11,11 +11,6 @@ interface RefRow {
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-/**
- * Recherche sans réseau : parmi les extraits déjà reçus dans les réponses de l'utilisateur
- * (cache local) et le nom des documents. Mêmes résultats que la recherche en ligne, en plus pauvre :
- * seuls les passages déjà consultés sont retrouvables.
- */
 export async function searchLocalPassages(db: Db, query: string, limit = 10): Promise<SearchPassage[]> {
   const term = query.trim();
   if (!term) return [];

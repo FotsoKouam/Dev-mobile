@@ -18,7 +18,6 @@ const ICONS: Record<NotificationKey, IconName> = {
   admin: 'information-circle-outline',
 };
 
-/** Page « Notifications » : un interrupteur par type de notification. */
 export function NotificationsScreen() {
   const styles = useStyles();
   const t = useT();

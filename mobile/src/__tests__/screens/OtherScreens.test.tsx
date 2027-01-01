@@ -1,5 +1,4 @@
 import React from 'react';
-import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
@@ -60,13 +59,20 @@ describe('Paramètres', () => {
 
 describe('Aide', () => {
   it('liste les rubriques d’aide', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render(<HelpScreen />);
     for (const label of [fr.helpGuide, fr.helpFaq, fr.helpContact, fr.helpTerms, fr.helpLegal]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    await fireEvent.press(screen.getByLabelText(fr.helpFaq));
-    expect(alert).toHaveBeenCalledWith(fr.comingSoonTitle, fr.comingSoonBody);
+    for (const [label, path] of [
+      [fr.helpGuide, '/profile/help-guide'],
+      [fr.helpFaq, '/profile/help-faq'],
+      [fr.helpContact, '/profile/help-contact'],
+      [fr.helpTerms, '/profile/help-terms'],
+      [fr.helpLegal, '/profile/help-legal'],
+    ]) {
+      await fireEvent.press(screen.getByLabelText(label));
+      expect(router.push).toHaveBeenLastCalledWith(path);
+    }
   });
 });
 
