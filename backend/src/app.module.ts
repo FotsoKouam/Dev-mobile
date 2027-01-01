@@ -20,6 +20,7 @@ import { SearchModule } from './search/search.module.js';
 import { UserDocumentsModule } from './user-documents/user-documents.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
 import { FoldersModule } from './folders/folders.module.js';
+import { AnswerReportsModule } from './answer-reports/answer-reports.module.js';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { FoldersModule } from './folders/folders.module.js';
     UserDocumentsModule,
     ConversationsModule,
     FoldersModule,
+    AnswerReportsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_INTERCEPTOR, useClass: RequestTimingInterceptor }],
