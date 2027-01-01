@@ -67,6 +67,12 @@ export const routes: Routes = [
       import('./features/reports/reports.component').then((m) => m.ReportsComponent),
   },
   {
+    path: 'conversations',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/conversations/conversations.component').then((m) => m.ConversationsComponent),
+  },
+  {
     path: 'audit',
     canActivate: [authGuard],
     loadComponent: () =>

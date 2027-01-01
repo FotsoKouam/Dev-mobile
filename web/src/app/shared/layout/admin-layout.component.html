@@ -93,6 +93,16 @@
         </a>
       }
 
+      <!-- Conversations -->
+      @if (canAccessSupervision) {
+        <a class="nav-item" routerLink="/conversations" routerLinkActive="active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path>
+          </svg>
+          <span>{{ i18n.layout.nav.conversations }}</span>
+        </a>
+      }
+
       <!-- Audit -->
       @if (canAccessAudit) {
         <a class="nav-item" routerLink="/audit" routerLinkActive="active">
