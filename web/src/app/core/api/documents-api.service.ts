@@ -111,6 +111,10 @@ export class DocumentsApiService {
     );
   }
 
+  deleteDocument(documentId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${documentId}`);
+  }
+
   downloadDocument(documentId: string): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/${documentId}/download`, {
       responseType: 'blob',

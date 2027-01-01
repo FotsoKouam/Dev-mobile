@@ -606,6 +606,8 @@ export const I18N_FR = {
         openNewTab: 'Ouvrir dans un nouvel onglet',
         replaceVersion: 'Remplacer par une nouvelle version',
         delete: 'Supprimer',
+        deleteConfirm: 'Supprimer ce document ? Il ne sera plus utilisé dans les réponses.',
+        cancel: 'Annuler',
       },
       versions: {
         versionPrefix: 'v',
@@ -619,6 +621,7 @@ export const I18N_FR = {
         downloadFailed: 'Le fichier n’a pas pu être récupéré.',
         conflictError: 'Impossible de télécharger un document en statut erreur.',
         forbidden: 'Vous n’avez pas l’autorisation de télécharger ce document.',
+        deleteFailed: 'Le document n’a pas pu être supprimé.',
       },
     },
     versionUploadModal: {

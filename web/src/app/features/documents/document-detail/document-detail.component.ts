@@ -38,6 +38,7 @@ export class DocumentDetailComponent {
   @Output() panelClosed = new EventEmitter<void>();
   @Output() replaceVersionRequested = new EventEmitter<DocumentItem>();
   @Output() documentRefreshed = new EventEmitter<DocumentItem>();
+  @Output() documentDeleted = new EventEmitter<DocumentItem>();
 
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sessionService = inject(SessionService);
@@ -61,6 +62,32 @@ export class DocumentDetailComponent {
 
   get canAddDocument(): boolean {
     return this.sessionService.hasPermission('add_document');
+  }
+
+  readonly confirmingDelete = signal<boolean>(false);
+  readonly isDeleting = signal<boolean>(false);
+
+  get canDelete(): boolean {
+    return this.sessionService.hasPermission('replace_or_delete_document');
+  }
+
+  onConfirmDelete(): void {
+    const doc = this.document;
+    if (!doc) return;
+
+    this.actionError.set(null);
+    this.isDeleting.set(true);
+    this.documentsApi.deleteDocument(doc.id).subscribe({
+      next: () => {
+        this.isDeleting.set(false);
+        this.confirmingDelete.set(false);
+        this.documentDeleted.emit(doc);
+      },
+      error: () => {
+        this.isDeleting.set(false);
+        this.actionError.set(this.i18n.documentsPage.detail.errors.deleteFailed);
+      },
+    });
   }
 
   onSelectTab(tab: DocumentDetailTab): void {
@@ -200,6 +227,7 @@ export class DocumentDetailComponent {
   }
 
   onClose(): void {
+    this.confirmingDelete.set(false);
     this.actionError.set(null);
     this.panelClosed.emit();
   }

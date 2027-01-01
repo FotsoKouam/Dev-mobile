@@ -469,6 +469,13 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
     this.loadStats();
   }
 
+  onDocumentDeleted(): void {
+    this.isDetailPanelOpen.set(false);
+    this.selectedDocument.set(null);
+    this.loadDocuments();
+    this.loadStats();
+  }
+
   onDocumentRefreshed(refreshedDoc: DocumentItem): void {
     this.selectedDocument.set(refreshedDoc);
   }

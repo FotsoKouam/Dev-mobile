@@ -230,3 +230,8 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.delete-question {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}

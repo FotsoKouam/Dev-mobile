@@ -216,14 +216,21 @@
           </button>
         }
 
-        <button
-          type="button"
-          class="btn btn-danger-outline action-btn disabled-btn"
-          disabled
-          [title]="i18n.common.comingSoon"
-        >
-          {{ i18n.documentsPage.detail.actions.delete }}
-        </button>
+        @if (canDelete) {
+          @if (confirmingDelete()) {
+            <span class="delete-question">{{ i18n.documentsPage.detail.actions.deleteConfirm }}</span>
+            <button type="button" class="btn btn-danger-outline action-btn" [disabled]="isDeleting()" (click)="onConfirmDelete()">
+              {{ i18n.documentsPage.detail.actions.delete }}
+            </button>
+            <button type="button" class="btn btn-secondary action-btn" [disabled]="isDeleting()" (click)="confirmingDelete.set(false)">
+              {{ i18n.documentsPage.detail.actions.cancel }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn-danger-outline action-btn" (click)="confirmingDelete.set(true)">
+              {{ i18n.documentsPage.detail.actions.delete }}
+            </button>
+          }
+        }
       </div>
     </div>
   }
