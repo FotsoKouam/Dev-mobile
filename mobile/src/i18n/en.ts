@@ -43,8 +43,6 @@ export const en: typeof fr = {
   offline: 'Offline',
   openMenu: 'Open menu',
   openProfile: 'Open settings',
-  comingSoonTitle: 'Coming soon',
-  comingSoonBody: 'This feature is coming soon.',
 
   // ── Tabs ─────────────────────────────────────────────────────────────────
   tabChat: 'Chat',

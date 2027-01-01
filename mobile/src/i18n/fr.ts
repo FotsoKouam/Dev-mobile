@@ -46,8 +46,6 @@ export const fr = {
   offline: 'Hors ligne',
   openMenu: 'Ouvrir le menu',
   openProfile: 'Ouvrir les paramètres',
-  comingSoonTitle: 'Bientôt disponible',
-  comingSoonBody: 'Cette fonctionnalité arrive prochainement.',
 
   // ── Onglets ──────────────────────────────────────────────────────────────
   tabChat: 'Chat',
