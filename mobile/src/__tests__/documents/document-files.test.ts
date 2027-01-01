@@ -29,7 +29,8 @@ jest.mock('expo-file-system', () => {
     delete() {
       mockFs.delete(this.uri);
     }
-    move(dest: File) {
+    async move(dest: File) {
+      await Promise.resolve();
       mockFs.set(dest.uri, mockFs.get(this.uri)!);
       mockFs.delete(this.uri);
     }
