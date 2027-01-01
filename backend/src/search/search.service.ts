@@ -19,6 +19,7 @@ import { SearchAnswerResponseDto, SearchResultItemDto } from './dto/search-respo
 import { LlmService } from '../llm/llm.service.js';
 import { buildRagPrompt, NO_INFO_FALLBACK } from '../llm/prompt-builder.js';
 import { validateCitations } from '../llm/citation-validator.js';
+import { buildRetrievalQuery } from './follow-up.js';
 import { extractKeywords, fuseAndRerank } from './hybrid-ranking.js';
 
 export interface SearchUserContext {
@@ -54,11 +55,15 @@ export class SearchService {
   async searchAndAnswer(
     user: SearchUserContext,
     dto: SearchQueryDto,
+    previousQuestions: string[] = [],
   ): Promise<SearchAnswerResponseDto> {
     const startTime = Date.now();
 
     // 1. Recherche vectorielle des passages accessibles (garde admin et filtre d'accès inclus)
-    const sources = await this.search(user, dto);
+    const sources = await this.search(user, {
+      ...dto,
+      question: buildRetrievalQuery(dto.question, previousQuestions),
+    });
 
     // 2. Pas de passage -> Pas d'appel au modèle
     if (sources.length === 0) {
@@ -74,7 +79,7 @@ export class SearchService {
     }
 
     // 3. Construction du prompt RAG avec délimitation sécurisée
-    const prompt = buildRagPrompt(dto.question, sources);
+    const prompt = buildRagPrompt(dto.question, sources, previousQuestions);
 
     // 4. Appel au modèle LLM (Gemini)
     const llmResult = await this.llmService.generate(prompt);
