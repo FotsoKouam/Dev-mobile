@@ -7,6 +7,7 @@ import { Space } from '../spaces/space.entity.js';
 import { Assignment } from '../assignments/assignment.entity.js';
 import { AuditLog } from '../audit/audit-log.entity.js';
 import { VirusScanService } from './security/virus-scan.service.js';
+import { StoredFile } from './storage/stored-file.entity.js';
 import { StorageService } from './storage/storage.service.js';
 import { DocumentsService } from './documents.service.js';
 import { DocumentStatusService } from './document-status.service.js';
@@ -24,6 +25,7 @@ import { IngestionService } from './ingestion/ingestion.service.js';
     TypeOrmModule.forFeature([
       Document,
       DocumentVersion,
+      StoredFile,
       Chunk,
       Space,
       Assignment,

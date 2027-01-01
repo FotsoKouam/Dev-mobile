@@ -5,15 +5,22 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { existsSync, mkdirSync, writeFileSync, unlinkSync, readFileSync } from 'node:fs';
 import { isAbsolute, normalize, resolve } from 'node:path';
+import { StoredFile } from './stored-file.entity.js';
 
 @Injectable()
 export class StorageService {
   private readonly storageRoot: string;
   private readonly maxUploadMb: number;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectRepository(StoredFile)
+    private readonly storedFiles: Repository<StoredFile>,
+  ) {
     const rawPath = this.configService.get<string>('STORAGE_PATH') || './storage';
     this.storageRoot = resolve(process.cwd(), rawPath);
 
@@ -61,6 +68,7 @@ export class StorageService {
     }
 
     const destinationPath = this.resolveSafePath(storageKey);
+    await this.storedFiles.upsert({ storageKey, content: buffer }, ['storageKey']);
     this.ensureDirectoryExists(this.storageRoot);
     writeFileSync(destinationPath, buffer);
     return destinationPath;
@@ -70,12 +78,16 @@ export class StorageService {
     return this.resolveSafePath(storageKey);
   }
 
-  readFile(storageKey: string): Buffer {
+  async readFile(storageKey: string): Promise<Buffer> {
     const filePath = this.resolveSafePath(storageKey);
-    if (!existsSync(filePath)) {
+    if (existsSync(filePath)) return readFileSync(filePath);
+    const stored = await this.storedFiles.findOneBy({ storageKey });
+    if (!stored) {
       throw new NotFoundException(`Fichier introuvable sur le stockage : ${storageKey}`);
     }
-    return readFileSync(filePath);
+    this.ensureDirectoryExists(this.storageRoot);
+    writeFileSync(filePath, stored.content);
+    return stored.content;
   }
 
   deleteFile(storageKey: string): void {
