@@ -41,6 +41,13 @@ export class Document extends BaseEntity {
   @JoinColumn({ name: 'current_version_id' })
   currentVersion?: Relation<DocumentVersion | null>;
 
+  /** Suppression logique : un document supprimé reste en base mais n'est plus jamais servi ni cherché. */
+  @Column({ type: 'timestamptz', nullable: true })
+  deletedAt?: Date | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  deletedById?: string | null;
+
   @Column({ type: 'uuid' })
   uploadedById: string;
 
