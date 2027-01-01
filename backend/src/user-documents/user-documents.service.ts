@@ -131,6 +131,7 @@ export class UserDocumentsService {
       .innerJoinAndSelect('document.currentVersion', 'version')
       .where('document.spaceId IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :status', { status: DocumentStatus.AVAILABLE })
+      .andWhere('document.deletedAt IS NULL')
       .andWhere('space.status = :spaceStatus', { spaceStatus: SpaceStatus.ACTIVE });
   }
 

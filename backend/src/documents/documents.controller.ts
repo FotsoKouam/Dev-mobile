@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -76,6 +77,21 @@ export class DocumentsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<DocumentResponseDto> {
     return this.documentsService.findOne(id);
+  }
+
+  @Delete('documents/:id')
+  @RequirePermissions('replace_or_delete_document')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Supprimer un document (suppression logique)' })
+  @ApiNotFoundResponse({ description: 'Document introuvable ou déjà supprimé' })
+  @ApiForbiddenResponse({ description: 'Droits insuffisants' })
+  async remove(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+    @Ip() ipAddress: string,
+    @Headers('user-agent') userAgent: string,
+  ): Promise<void> {
+    await this.documentsService.remove(id, req.user, ipAddress, userAgent);
   }
 
   @Post('spaces/:spaceId/documents')

@@ -627,6 +627,7 @@ describe('DocumentsService', () => {
     it('regroupe pending, ocr, segmentation, indexing dans processing', async () => {
       const qbMock: any = {
         leftJoin: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
         select: vi.fn().mockReturnThis(),
         addSelect: vi.fn().mockReturnThis(),
         groupBy: vi.fn().mockReturnThis(),
@@ -645,5 +646,38 @@ describe('DocumentsService', () => {
       expect(stats.processing).toBe(5);
       expect(stats.error).toBe(1);
     });
+  });
+});
+
+describe('DocumentsService.remove (suppression logique)', () => {
+  const build = (doc: unknown) => {
+    const documents = { findOne: vi.fn().mockResolvedValue(doc), update: vi.fn() };
+    const audit = { create: vi.fn((d) => d), save: vi.fn() };
+    const service = new DocumentsService(
+      documents as any, {} as any, {} as any, {} as any, audit as any,
+      {} as any, {} as any, {} as any, {} as any,
+    );
+    return { service, documents, audit };
+  };
+  const admin = { id: 'admin', isPlatformAdmin: true };
+
+  it('marks the document as deleted and writes an audit entry', async () => {
+    const { service, documents, audit } = build({ id: 'd1', space: { schoolId: 's1' } });
+    await service.remove('d1', admin);
+    expect(documents.update).toHaveBeenCalledWith('d1', { deletedAt: expect.any(Date), deletedById: 'admin' });
+    expect(audit.save).toHaveBeenCalled();
+  });
+
+  it('returns 404 when already deleted', async () => {
+    const { service, documents } = build({ id: 'd1', deletedAt: new Date(), space: {} });
+    await expect(service.remove('d1', admin)).rejects.toThrow('Document introuvable');
+    expect(documents.update).not.toHaveBeenCalled();
+  });
+
+  it('forbids a school admin from deleting another school document', async () => {
+    const { service } = build({ id: 'd1', space: { schoolId: 's2' } });
+    await expect(
+      service.remove('d1', { id: 'u', roles: ['school_admin'], schoolId: 's1' }),
+    ).rejects.toThrow('autre école');
   });
 });

@@ -195,6 +195,7 @@ export class SearchService {
       .where('space.id IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :docStatus', { docStatus: DocumentStatus.AVAILABLE })
       .andWhere('document.currentVersionId = documentVersion.id')
+      .andWhere('document.deletedAt IS NULL')
       .andWhere('space.status = :spaceStatus', { spaceStatus: SpaceStatus.ACTIVE })
       .setParameter('queryVector', vectorString);
   }

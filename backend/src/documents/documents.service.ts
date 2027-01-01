@@ -334,7 +334,7 @@ export class DocumentsService {
         lock: { mode: 'pessimistic_write', tables: ['documents'] },
       });
 
-      if (!doc) {
+      if (!doc || doc.deletedAt) {
         throw new NotFoundException('Document introuvable');
       }
 
@@ -434,7 +434,7 @@ export class DocumentsService {
     limit: number = 10,
   ): Promise<PaginatedResponseDto<DocumentVersionResponseDto>> {
     const docExists = await this.documentsRepository.findOne({ where: { id: documentId } });
-    if (!docExists) {
+    if (!docExists || docExists.deletedAt) {
       throw new NotFoundException('Document introuvable');
     }
 
@@ -493,7 +493,7 @@ export class DocumentsService {
       .where('document.id = :id', { id: documentId })
       .getOne();
 
-    if (!doc) {
+    if (!doc || doc.deletedAt) {
       throw new NotFoundException('Document introuvable');
     }
 
@@ -564,6 +564,44 @@ export class DocumentsService {
     };
   }
 
+  /** Suppression logique (le fichier et les passages sont conservés pour la traçabilité). */
+  async remove(
+    documentId: string,
+    user: UserContext & { schoolId?: string | null },
+    ipAddress?: string,
+    userAgent?: string,
+  ): Promise<void> {
+    const doc = await this.documentsRepository.findOne({
+      where: { id: documentId },
+      relations: ['space'],
+    });
+    if (!doc || doc.deletedAt) {
+      throw new NotFoundException('Document introuvable');
+    }
+
+    await this.checkStaffAccess(user, doc.space);
+    // Un administrateur d'école ne supprime que les documents de son école
+    if (!user.isPlatformAdmin && user.schoolId && doc.space.schoolId !== user.schoolId) {
+      throw new ForbiddenException('Ce document appartient à une autre école');
+    }
+
+    await this.documentsRepository.update(doc.id, { deletedAt: new Date(), deletedById: user.id });
+
+    try {
+      await this.auditLogsRepository.save(
+        this.auditLogsRepository.create({
+          actorUserId: user.id,
+          action: AuditActionQuery.DOCUMENT_DELETE,
+          target: `document:${doc.id}`,
+          ipAddress: ipAddress || null,
+          userAgent: userAgent || null,
+        }),
+      );
+    } catch (auditErr: any) {
+      this.logger.warn(`Échec journalisation audit pour suppression document ${doc.id}: ${auditErr?.message}`);
+    }
+  }
+
   async verify(documentId: string): Promise<DocumentVerifyResponseDto> {
     const doc = await this.documentsRepository
       .createQueryBuilder('document')
@@ -571,7 +609,7 @@ export class DocumentsService {
       .where('document.id = :id', { id: documentId })
       .getOne();
 
-    if (!doc) {
+    if (!doc || doc.deletedAt) {
       throw new NotFoundException('Document introuvable');
     }
 
@@ -650,6 +688,7 @@ export class DocumentsService {
       .leftJoinAndSelect('space.scopeProgram', 'scopeProgram')
       .leftJoinAndSelect('document.uploadedBy', 'uploadedBy')
       .leftJoinAndSelect('document.currentVersion', 'currentVersion')
+      .andWhere('document.deletedAt IS NULL')
       .orderBy('document.createdAt', 'DESC')
       .skip(skip)
       .take(limit);
@@ -703,7 +742,7 @@ export class DocumentsService {
       .where('document.id = :id', { id })
       .getOne();
 
-    if (!doc) {
+    if (!doc || doc.deletedAt) {
       throw new NotFoundException('Document introuvable');
     }
 
@@ -713,7 +752,8 @@ export class DocumentsService {
   async getStats(schoolId?: string, programId?: string): Promise<DocumentStatsResponseDto> {
     const qb = this.documentsRepository
       .createQueryBuilder('document')
-      .leftJoin('document.space', 'space');
+      .leftJoin('document.space', 'space')
+      .andWhere('document.deletedAt IS NULL');
 
     if (programId) {
       qb.andWhere('space.scopeProgramId = :programId', { programId });
