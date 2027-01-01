@@ -387,7 +387,8 @@ export class DocumentsService {
       // Mise à jour de document
       doc.currentVersionId = versionId;
       doc.fileType = detected.fileType;
-      doc.status = DocumentStatus.AVAILABLE;
+      // « pending » : l'ingestion fait ensuite pending → segmentation/OCR → available
+      doc.status = DocumentStatus.PENDING;
       doc.errorMessage = null;
 
       await queryRunner.manager.save(doc);
