@@ -19,6 +19,7 @@ import { SearchAnswerResponseDto, SearchResultItemDto } from './dto/search-respo
 import { LlmService } from '../llm/llm.service.js';
 import { buildRagPrompt, NO_INFO_FALLBACK } from '../llm/prompt-builder.js';
 import { validateCitations } from '../llm/citation-validator.js';
+import { extractKeywords, fuseAndRerank } from './hybrid-ranking.js';
 
 export interface SearchUserContext {
   id: string;
@@ -94,7 +95,7 @@ export class SearchService {
   }
 
   /**
-   * Effectue une recherche vectorielle restreinte au filtre d'accès utilisateur.
+   * Effectue une recherche hybride (sens + mots exacts) restreinte au filtre d'accès utilisateur.
    */
   async search(
     user: SearchUserContext,
@@ -133,8 +134,47 @@ export class SearchService {
     const limit = dto.limit ? Math.min(Math.max(dto.limit, 1), 20) : 5;
     const vectorString = `[${queryVector.join(',')}]`;
 
-    // 4. Requête vectorielle avec opérateur cosine distance (<=>)
-    const qb = this.chunksRepository
+    // 4. Recherche par le sens (distance cosinus) et recherche par mots exacts, même filtre d'accès
+    const candidates = Math.max(limit * 4, 20);
+    const semantic = await this.accessibleChunks(accessibleSpaceIds, vectorString)
+      .andWhere('chunk.embedding IS NOT NULL')
+      .orderBy('chunk.embedding <=> :queryVector', 'ASC')
+      .limit(candidates)
+      .getRawMany();
+
+    const keywords = extractKeywords(dto.question);
+    const tsQuery = "to_tsquery('simple', :tsQuery)";
+    const tsVector = "to_tsvector('simple', chunk.content)";
+    const lexical =
+      keywords.length === 0
+        ? []
+        : await this.accessibleChunks(accessibleSpaceIds, vectorString)
+            .andWhere('chunk.embedding IS NOT NULL')
+            .andWhere(`${tsVector} @@ ${tsQuery}`)
+            .orderBy(`ts_rank_cd(${tsVector}, ${tsQuery})`, 'DESC')
+            .limit(candidates)
+            .setParameter('tsQuery', keywords.join(' | '))
+            .getRawMany();
+
+    // 5. Fusion des deux listes puis reclassement
+    const results = fuseAndRerank(
+      semantic.map((raw) => this.toResult(raw)),
+      lexical.map((raw) => this.toResult(raw)),
+      keywords,
+      limit,
+    );
+
+    const duration = Date.now() - startTime;
+    this.logger.log(
+      `Recherche hybride utilisateur ${user.id} terminée en ${duration}ms (${results.length} résultat(s))`,
+    );
+
+    return results;
+  }
+
+  /** Requête de base : seuls les passages de la version courante de documents accessibles. */
+  private accessibleChunks(spaceIds: string[], vectorString: string) {
+    return this.chunksRepository
       .createQueryBuilder('chunk')
       .innerJoin('chunk.documentVersion', 'documentVersion')
       .innerJoin('documentVersion.document', 'document')
@@ -147,17 +187,15 @@ export class SearchService {
       .addSelect('chunk.pageNumber', 'pageNumber')
       .addSelect('chunk.content', 'content')
       .addSelect('(chunk.embedding <=> :queryVector)', 'distance')
-      .where('space.id IN (:...spaceIds)', { spaceIds: accessibleSpaceIds })
+      .where('space.id IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :docStatus', { docStatus: DocumentStatus.AVAILABLE })
+      .andWhere('document.currentVersionId = documentVersion.id')
       .andWhere('space.status = :spaceStatus', { spaceStatus: SpaceStatus.ACTIVE })
-      .andWhere('chunk.embedding IS NOT NULL')
-      .orderBy('chunk.embedding <=> :queryVector', 'ASC')
-      .limit(limit)
       .setParameter('queryVector', vectorString);
+  }
 
-    const rawResults = await qb.getRawMany();
-
-    const results: SearchResultItemDto[] = rawResults.map((raw) => ({
+  private toResult(raw: any): SearchResultItemDto {
+    return {
       chunkId: raw.chunkId,
       documentId: raw.documentId,
       documentName: raw.documentName,
@@ -166,14 +204,7 @@ export class SearchService {
       pageNumber: Number(raw.pageNumber),
       content: raw.content,
       distance: Number.parseFloat(raw.distance),
-    }));
-
-    const duration = Date.now() - startTime;
-    this.logger.log(
-      `Recherche vectorielle utilisateur ${user.id} terminée en ${duration}ms (${results.length} résultat(s))`,
-    );
-
-    return results;
+    };
   }
 
   /**
