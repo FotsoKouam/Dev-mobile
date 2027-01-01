@@ -54,7 +54,7 @@ export async function downloadDocumentFile(
     });
     if (partFile.size !== doc.sizeBytes) throw new DocumentDownloadError('incomplete');
     if (finalFile.exists) finalFile.delete();
-    partFile.move(finalFile);
+    await partFile.move(finalFile);
     return finalFile.uri;
   } catch (e) {
     if (partFile.exists) partFile.delete();
