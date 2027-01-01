@@ -1,0 +1,166 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEdit ? i18n.schools.form.editTitle : i18n.schools.form.createTitle"
+  (closeModal)="close()"
+>
+  <form class="school-form" (ngSubmit)="onSubmit()">
+    @if (serverError) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError }}
+      </div>
+    }
+
+    <!-- 1. Nom de l'école * -->
+    <app-form-field
+      [label]="i18n.schools.form.nameLabel"
+      fieldId="school-name"
+      [error]="errors.name"
+    >
+      <input
+        id="school-name"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.name"
+        name="name"
+        required
+        minlength="2"
+        maxlength="150"
+        [class.input-error]="!!errors.name"
+      />
+    </app-form-field>
+
+    <!-- 2. Type * -->
+    <app-form-field
+      [label]="i18n.schools.form.typeLabel"
+      [error]="errors.type"
+    >
+      <div class="radio-group">
+        <label class="radio-label">
+          <input
+            type="radio"
+            name="type"
+            value="public"
+            [(ngModel)]="formData.type"
+          />
+          <span>{{ i18n.type.public }}</span>
+        </label>
+        <label class="radio-label">
+          <input
+            type="radio"
+            name="type"
+            value="private"
+            [(ngModel)]="formData.type"
+          />
+          <span>{{ i18n.type.private }}</span>
+        </label>
+      </div>
+    </app-form-field>
+
+    <!-- 3. Ville * -->
+    <app-form-field
+      [label]="i18n.schools.form.cityLabel"
+      fieldId="school-city"
+      [error]="errors.city"
+    >
+      <input
+        id="school-city"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.city"
+        name="city"
+        required
+        [class.input-error]="!!errors.city"
+      />
+    </app-form-field>
+
+    <!-- 4. Adresse -->
+    <app-form-field
+      [label]="i18n.schools.form.addressLabel"
+      fieldId="school-address"
+    >
+      <input
+        id="school-address"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.address"
+        name="address"
+      />
+    </app-form-field>
+
+    <!-- 5. Téléphone -->
+    <app-form-field
+      [label]="i18n.schools.form.phoneLabel"
+      fieldId="school-phone"
+    >
+      <input
+        id="school-phone"
+        type="tel"
+        class="input-control"
+        [(ngModel)]="formData.phone"
+        name="phone"
+      />
+    </app-form-field>
+
+    <!-- 6. Description (3 lignes) -->
+    <app-form-field
+      [label]="i18n.schools.form.descLabel"
+      fieldId="school-desc"
+    >
+      <textarea
+        id="school-desc"
+        class="input-control textarea-control"
+        rows="3"
+        [(ngModel)]="formData.description"
+        name="description"
+      ></textarea>
+    </app-form-field>
+
+    <!-- 7. Domaine Google Workspace -->
+    <app-form-field
+      [label]="i18n.schools.form.domainLabel"
+      fieldId="school-domain"
+      [helpText]="i18n.schools.form.domainHelp"
+      [error]="errors.domain"
+    >
+      <input
+        id="school-domain"
+        type="text"
+        class="input-control"
+        [placeholder]="i18n.schools.form.domainPlaceholder"
+        [(ngModel)]="formData.googleWorkspaceDomain"
+        name="domain"
+        [class.input-error]="!!errors.domain"
+      />
+    </app-form-field>
+
+    <!-- 8. Langue principale -->
+    <app-form-field
+      [label]="i18n.schools.form.langLabel"
+      fieldId="school-lang"
+    >
+      <select
+        id="school-lang"
+        class="input-control select-control"
+        [(ngModel)]="formData.mainLanguage"
+        name="mainLanguage"
+      >
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </app-form-field>
+  </form>
+
+  <div footer class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="close()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading"
+      (click)="onSubmit()"
+    >
+      {{ isEdit ? i18n.schools.form.submitEdit : i18n.schools.form.submitCreate }}
+    </button>
+  </div>
+</app-modal>

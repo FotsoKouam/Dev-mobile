@@ -1,0 +1,196 @@
+.user-avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1B2A4A;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.header-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tabs-nav-bar {
+  display: flex;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 20px;
+}
+.tab-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6B7280;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover {
+  color: #111827;
+}
+.tab-btn.active {
+  color: #1B2A4A;
+  border-bottom-color: #1B2A4A;
+  font-weight: 600;
+}
+.tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+.info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 14px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.info-label-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6B7280;
+}
+.info-label-with-icon svg {
+  width: 16px;
+  height: 16px;
+  color: #9CA3AF;
+}
+.info-val {
+  font-size: 13px;
+  color: #111827;
+}
+.info-val.bold {
+  font-weight: 600;
+}
+.coming-soon-notice {
+  font-size: 13px;
+  color: #6B7280;
+  font-style: italic;
+  margin: 0;
+  padding: 12px;
+  background: #F8FAFD;
+  border-radius: 6px;
+}
+.empty-muted-text {
+  font-size: 13px;
+  color: #9CA3AF;
+  margin: 0;
+}
+.loading-text {
+  font-size: 13px;
+  color: #6B7280;
+}
+.other-assignments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.other-assignment-card {
+  background: #F8FAFD;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.oa-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #4B5563;
+}
+.oa-school {
+  font-weight: 500;
+  color: #111827;
+}
+.info-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: #EBF3FC;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1E40AF;
+}
+.info-callout svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.history-tab-content {
+  padding: 20px 0;
+}
+.detail-bottom-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  width: 100%;
+}
+.btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+.btn-primary {
+  background: #1B2A4A;
+  color: #FFFFFF;
+}
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.btn-outline-danger {
+  background: #FFFFFF;
+  border-color: #F87171;
+  color: #DC2626;
+}
+.btn-outline-danger:hover:not(:disabled) {
+  background: #FEF2F2;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

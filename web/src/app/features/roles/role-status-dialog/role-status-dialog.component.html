@@ -1,0 +1,25 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isDeactivate ? i18n.rolesPage.statusDialog.deactivateTitle : i18n.rolesPage.statusDialog.reactivateTitle"
+  (closeModal)="cancel()"
+>
+  <p class="confirm-message">
+    {{ isDeactivate ? i18n.rolesPage.statusDialog.deactivateConfirm : i18n.rolesPage.statusDialog.reactivateConfirm }}
+  </p>
+
+  <div footer class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [class.btn-danger]="isDeactivate"
+      [class.btn-primary]="!isDeactivate"
+      [disabled]="loading || (role?.isSystem ?? false)"
+      (click)="confirm()"
+    >
+      {{ isDeactivate ? i18n.rolesPage.statusDialog.deactivateBtn : i18n.rolesPage.statusDialog.reactivateBtn }}
+    </button>
+  </div>
+</app-modal>

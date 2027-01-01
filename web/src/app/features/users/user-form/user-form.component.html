@@ -1,0 +1,165 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEdit ? i18n.users.form.editTitle : i18n.users.form.inviteTitle"
+  (closeModal)="close()"
+>
+  <form class="user-form" (ngSubmit)="onSubmit()">
+    @if (serverError) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError }}
+      </div>
+    }
+
+    <!-- 1. Prénom * -->
+    <app-form-field
+      [label]="i18n.users.form.firstNameLabel"
+      fieldId="user-firstname"
+      [error]="errors.firstName"
+    >
+      <input
+        id="user-firstname"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.firstName"
+        name="firstName"
+        required
+        minlength="2"
+        maxlength="80"
+        [class.input-error]="!!errors.firstName"
+      />
+    </app-form-field>
+
+    <!-- 2. Nom * -->
+    <app-form-field
+      [label]="i18n.users.form.lastNameLabel"
+      fieldId="user-lastname"
+      [error]="errors.lastName"
+    >
+      <input
+        id="user-lastname"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.lastName"
+        name="lastName"
+        required
+        minlength="2"
+        maxlength="80"
+        [class.input-error]="!!errors.lastName"
+      />
+    </app-form-field>
+
+    <!-- 3. Email * -->
+    <app-form-field
+      [label]="i18n.users.form.emailLabel"
+      fieldId="user-email"
+      [error]="errors.email"
+    >
+      <input
+        id="user-email"
+        type="email"
+        class="input-control"
+        [(ngModel)]="formData.email"
+        name="email"
+        required
+        [disabled]="isEdit"
+        [class.input-error]="!!errors.email"
+      />
+    </app-form-field>
+
+    <!-- 4. Téléphone -->
+    <app-form-field
+      [label]="i18n.users.form.phoneLabel"
+      fieldId="user-phone"
+    >
+      <input
+        id="user-phone"
+        type="tel"
+        class="input-control"
+        [(ngModel)]="formData.phone"
+        name="phone"
+        placeholder="+237 6 12 34 56 78"
+      />
+    </app-form-field>
+
+    <!-- Affectation initiale uniquement en création -->
+    @if (!isEdit) {
+      <!-- 5. École * -->
+      <app-form-field
+        [label]="i18n.users.form.schoolLabel"
+        fieldId="user-school"
+        [error]="errors.schoolId"
+      >
+        <select
+          id="user-school"
+          class="input-control select-control"
+          [(ngModel)]="formData.schoolId"
+          name="schoolId"
+          (ngModelChange)="onSchoolChange($event)"
+          [class.input-error]="!!errors.schoolId"
+        >
+          <option value="">{{ i18n.users.form.selectSchoolPlaceholder }}</option>
+          @for (school of schools; track school.id) {
+            <option [value]="school.id">{{ school.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <!-- 6. Filière (conditionnelle ou obligatoire selon rôle) -->
+      <app-form-field
+        [label]="i18n.users.form.programLabel"
+        fieldId="user-program"
+        [error]="errors.programId"
+      >
+        <select
+          id="user-program"
+          class="input-control select-control"
+          [(ngModel)]="formData.programId"
+          name="programId"
+          [disabled]="!formData.schoolId || loadingPrograms"
+          [class.input-error]="!!errors.programId"
+        >
+          <option value="">{{ i18n.users.form.selectProgramPlaceholder }}</option>
+          @for (prog of programs; track prog.id) {
+            <option [value]="prog.id">{{ prog.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <!-- 7. Rôle * -->
+      <app-form-field
+        [label]="i18n.users.form.roleLabel"
+        fieldId="user-role"
+        [error]="errors.roleCode"
+      >
+        <select
+          id="user-role"
+          class="input-control select-control"
+          [(ngModel)]="formData.roleCode"
+          name="roleCode"
+          [class.input-error]="!!errors.roleCode"
+        >
+          <option value="">{{ i18n.users.form.selectRolePlaceholder }}</option>
+          <option value="school_admin">{{ i18n.roles.school_admin }}</option>
+          <option value="staff">{{ i18n.roles.staff }}</option>
+          <option value="student">{{ i18n.roles.student }}</option>
+          <option value="guest">{{ i18n.roles.guest }}</option>
+          <option value="platform_admin">{{ i18n.roles.platform_admin }}</option>
+        </select>
+      </app-form-field>
+    }
+  </form>
+
+  <div footer class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="close()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading"
+      (click)="onSubmit()"
+    >
+      {{ isEdit ? i18n.users.form.submitEdit : i18n.users.form.submitInvite }}
+    </button>
+  </div>
+</app-modal>

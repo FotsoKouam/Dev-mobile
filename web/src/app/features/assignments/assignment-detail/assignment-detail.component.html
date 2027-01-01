@@ -1,0 +1,180 @@
+@if (assignment) {
+  <app-side-panel
+    [isOpen]="isOpen"
+    [title]="userFullName"
+    [subtitle]="assignment.user.email"
+    (closePanel)="close()"
+  >
+    <!-- Header custom icon -->
+    <div headerIcon class="user-avatar-circle">
+      <span>{{ userInitials }}</span>
+    </div>
+
+    <!-- Header badge -->
+    <div headerBadge class="header-badges-row">
+      <app-status-badge [status]="assignment.status"></app-status-badge>
+    </div>
+
+    <!-- Onglets -->
+    <div class="tabs-nav-bar">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="currentTab() === 'assignment'"
+        (click)="selectTab('assignment')"
+      >
+        {{ i18n.assignmentsPage.detail.tabs.assignment }}
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="currentTab() === 'history'"
+        (click)="selectTab('history')"
+      >
+        {{ i18n.assignmentsPage.detail.tabs.history }}
+      </button>
+    </div>
+
+    <!-- Contenu des onglets -->
+    <div class="tab-body">
+      @if (currentTab() === 'assignment') {
+        <!-- 1. Affectation principale -->
+        <section class="detail-section">
+          <h3 class="section-title">
+            {{ i18n.assignmentsPage.detail.mainSection.title }}
+          </h3>
+          <div class="info-grid">
+            <div class="info-row">
+              <div class="info-label-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 21h18M3 7v14M21 7v14M6 21V11M18 21V11M12 21V11M3 7l9-4 9 4"></path>
+                </svg>
+                <span>{{ i18n.assignmentsPage.detail.mainSection.school }}</span>
+              </div>
+              <div class="info-val bold">
+                {{ assignment.school ? assignment.school.name : '—' }}
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-label-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="18" cy="18" r="3"></circle>
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"></path>
+                </svg>
+                <span>{{ i18n.assignmentsPage.detail.mainSection.program }}</span>
+              </div>
+              <div class="info-val">
+                {{ assignment.program ? assignment.program.name : (assignment.role.code === 'school_admin' ? i18n.assignmentsPage.table.allPrograms : '—') }}
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-label-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>{{ i18n.assignmentsPage.detail.mainSection.role }}</span>
+              </div>
+              <div class="info-val">
+                <app-role-badge [role]="assignment.role.code"></app-role-badge>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Espaces accessibles -->
+        <section class="detail-section">
+          <h3 class="section-title">
+            {{ i18n.assignmentsPage.detail.spacesSection.title }}
+          </h3>
+          <p class="coming-soon-notice">
+            {{ i18n.assignmentsPage.detail.spacesSection.comingSoon }}
+          </p>
+        </section>
+
+        <!-- 3. Autres affectations -->
+        <section class="detail-section">
+          <h3 class="section-title">
+            {{ i18n.assignmentsPage.detail.otherAssignmentsSection.title }}
+          </h3>
+          @if (loadingOtherAssignments()) {
+            <div class="loading-text">Chargement des affectations…</div>
+          } @else if (otherAssignments().length === 0) {
+            <p class="empty-muted-text">
+              {{ i18n.assignmentsPage.detail.otherAssignmentsSection.empty }}
+            </p>
+          } @else {
+            <div class="other-assignments-list">
+              @for (oa of otherAssignments(); track oa.id) {
+                <div class="other-assignment-card">
+                  <div class="oa-header">
+                    <app-role-badge [role]="oa.role.code"></app-role-badge>
+                    <app-status-badge [status]="oa.status"></app-status-badge>
+                  </div>
+                  <div class="oa-body">
+                    <span class="oa-school">{{ oa.school?.name || 'Toutes les écoles' }}</span>
+                    @if (oa.program) {
+                      <span class="oa-program">Filière {{ oa.program.name }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Mention d'information -->
+        <div class="info-callout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>{{ i18n.assignmentsPage.detail.notice }}</span>
+        </div>
+      } @else if (currentTab() === 'history') {
+        <!-- Onglet Historique (hors périmètre / audit) -->
+        <div class="history-tab-content">
+          <app-empty-state
+            [title]="i18n.common.comingSoon"
+            [description]="i18n.assignmentsPage.detail.historySoon"
+          ></app-empty-state>
+        </div>
+      }
+    </div>
+
+    <!-- Footer Actions -->
+    @if (canManageAssignments) {
+      <div footer class="detail-bottom-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="onEdit()"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>{{ i18n.assignmentsPage.detail.actions.edit }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          [disabled]="isSelfAdmin"
+          [title]="isSelfAdmin ? i18n.assignmentsPage.removeDialog.selfAdminError : ''"
+          (click)="onRemove()"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>{{ i18n.assignmentsPage.detail.actions.remove }}</span>
+        </button>
+      </div>
+    }
+  </app-side-panel>
+}

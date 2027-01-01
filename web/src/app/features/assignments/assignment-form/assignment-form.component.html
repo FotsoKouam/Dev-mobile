@@ -1,0 +1,156 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEdit ? i18n.assignmentsPage.form.editTitle : i18n.assignmentsPage.form.createTitle"
+  (closeModal)="close()"
+>
+  <form class="assignment-form" (ngSubmit)="onSubmit()">
+    @if (serverError) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError }}
+      </div>
+    }
+
+    <!-- 1. Utilisateur * -->
+    <app-form-field
+      [label]="i18n.assignmentsPage.form.userLabel"
+      fieldId="assign-user"
+      [error]="errors.user"
+    >
+      @if (isEdit) {
+        <input
+          id="assign-user"
+          type="text"
+          class="input-control disabled-input"
+          [value]="selectedUserName"
+          disabled
+          readonly
+        />
+      } @else {
+        <div class="user-picker-container">
+          <input
+            id="assign-user"
+            type="text"
+            class="input-control"
+            [placeholder]="i18n.assignmentsPage.form.userSearchPlaceholder"
+            [(ngModel)]="userSearchQuery"
+            [ngModelOptions]="{ standalone: true }"
+            (input)="onSearchUsers()"
+            autocomplete="off"
+          />
+          @if (isSearchingUsers) {
+            <div class="user-dropdown-loading">Recherche en cours…</div>
+          } @else if (foundUsers.length > 0 && showUserDropdown) {
+            <ul class="user-dropdown-list">
+              @for (u of foundUsers; track u.id) {
+                <li (click)="selectUser(u)" class="user-dropdown-item">
+                  <span class="user-item-name">{{ u.firstName }} {{ u.lastName }}</span>
+                  <span class="user-item-email">{{ u.email }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (selectedUser) {
+            <div class="selected-user-pill">
+              <span>{{ selectedUser.firstName }} {{ selectedUser.lastName }} ({{ selectedUser.email }})</span>
+              <button type="button" class="pill-remove-btn" (click)="clearSelectedUser()">✕</button>
+            </div>
+          }
+        </div>
+      }
+    </app-form-field>
+
+    <!-- 2. Rôle * -->
+    <app-form-field
+      [label]="i18n.assignmentsPage.form.roleLabel"
+      fieldId="assign-role"
+      [error]="errors.role"
+    >
+      @if (isEdit) {
+        <input
+          id="assign-role"
+          type="text"
+          class="input-control disabled-input"
+          [value]="selectedRoleDisplayName"
+          disabled
+          readonly
+        />
+      } @else {
+        <select
+          id="assign-role"
+          class="select-control"
+          [(ngModel)]="selectedRoleCode"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="onRoleChange()"
+        >
+          <option value="" disabled>{{ i18n.assignmentsPage.form.rolePlaceholder }}</option>
+          @for (r of roleOptions; track r.code) {
+            <option [value]="r.code">{{ r.label }}</option>
+          }
+        </select>
+      }
+    </app-form-field>
+
+    <!-- 3. École (selon rôle) -->
+    @if (selectedRoleCode !== 'platform_admin') {
+      <app-form-field
+        [label]="i18n.assignmentsPage.form.schoolLabel"
+        fieldId="assign-school"
+        [error]="errors.school"
+      >
+        <select
+          id="assign-school"
+          class="select-control"
+          [(ngModel)]="selectedSchoolId"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="onSchoolChange()"
+        >
+          <option value="">{{ i18n.assignmentsPage.form.schoolPlaceholder }}</option>
+          @for (s of schools; track s.id) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    }
+
+    <!-- 4. Filière (selon rôle) -->
+    @if (selectedRoleCode === 'staff' || selectedRoleCode === 'student') {
+      <app-form-field
+        [label]="i18n.assignmentsPage.form.programLabel + ' *'"
+        fieldId="assign-program"
+        [error]="errors.program"
+      >
+        <select
+          id="assign-program"
+          class="select-control"
+          [(ngModel)]="selectedProgramId"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="!selectedSchoolId || loadingPrograms"
+        >
+          <option value="">{{ i18n.assignmentsPage.form.programPlaceholder }}</option>
+          @for (p of programs; track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    } @else if (selectedRoleCode === 'school_admin') {
+      <div class="school-admin-notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>{{ i18n.assignmentsPage.form.allProgramsNotice }}</span>
+      </div>
+    }
+
+    <!-- Footer Actions -->
+    <div footer class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        {{ i18n.common.cancel }}
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading">
+        {{ isEdit ? i18n.assignmentsPage.form.submitEdit : i18n.assignmentsPage.form.submitCreate }}
+      </button>
+    </div>
+  </form>
+</app-modal>
