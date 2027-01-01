@@ -11,6 +11,9 @@ import type { AuthenticatedUser } from '../auth/decorators/current-user.decorato
 import { QueryUserDocumentsDto } from './dto/query-user-documents.dto.js';
 import { UserDocumentResponseDto } from './dto/user-document-response.dto.js';
 import { UserDocumentsManifestResponseDto } from './dto/user-documents-manifest-response.dto.js';
+import { Chunk } from '../documents/chunk/chunk.entity.js';
+import { UserDocumentPagesResponseDto } from './dto/user-document-pages-response.dto.js';
+import { mergeChunksByPage } from './merge-chunks.js';
 
 export interface UserDocumentFile {
   buffer: Buffer;
@@ -25,6 +28,8 @@ export class UserDocumentsService {
     private readonly documentsRepository: Repository<Document>,
     private readonly spaceAccessService: SpaceAccessService,
     private readonly storageService: StorageService,
+    @InjectRepository(Chunk)
+    private readonly chunksRepository: Repository<Chunk>,
   ) {}
 
   async list(
@@ -77,7 +82,24 @@ export class UserDocumentsService {
     };
   }
 
-  async download(user: AuthenticatedUser, documentId: string): Promise<UserDocumentFile> {
+  async pages(user: AuthenticatedUser, documentId: string): Promise<UserDocumentPagesResponseDto> {
+    const document = await this.findAccessible(user, documentId);
+    const version = document.currentVersion!;
+    const chunks = await this.chunksRepository.find({
+      where: { documentVersionId: version.id },
+      order: { chunkIndex: 'ASC' },
+    });
+    return {
+      documentId: document.id,
+      name: document.name,
+      versionId: version.id,
+      versionNumber: version.versionNumber,
+      pages: mergeChunksByPage(chunks),
+    };
+  }
+
+  /** 404 (et non 403) pour ne pas révéler l'existence d'un document non autorisé. */
+  private async findAccessible(user: AuthenticatedUser, documentId: string): Promise<Document> {
     const spaceIds = await this.spaceAccessService.getAccessibleSpaceIds({
       id: user.id,
       isPlatformAdmin: false,
@@ -89,6 +111,11 @@ export class UserDocumentsService {
     if (!document) {
       throw new NotFoundException('Document introuvable');
     }
+    return document;
+  }
+
+  async download(user: AuthenticatedUser, documentId: string): Promise<UserDocumentFile> {
+    const document = await this.findAccessible(user, documentId);
     const version = document.currentVersion!;
     return {
       buffer: this.storageService.readFile(version.storageKey),
