@@ -83,6 +83,16 @@
         </a>
       }
 
+      <!-- Signalements -->
+      @if (canAccessSupervision) {
+        <a class="nav-item" routerLink="/reports" routerLinkActive="active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1v19"></path>
+          </svg>
+          <span>{{ i18n.layout.nav.reports }}</span>
+        </a>
+      }
+
       <!-- Audit -->
       @if (canAccessAudit) {
         <a class="nav-item" routerLink="/audit" routerLinkActive="active">

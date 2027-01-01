@@ -56,6 +56,11 @@ export class AdminLayoutComponent {
     );
   }
 
+  /** Signalements et suivi des conversations : administrateurs. */
+  get canAccessSupervision(): boolean {
+    return this.sessionService.hasPermission('manage_programs');
+  }
+
   get canAccessAudit(): boolean {
     return (
       this.sessionService.hasPermission('view_audit_log') ||
