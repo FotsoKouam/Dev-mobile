@@ -1,4 +1,6 @@
 // Textes français de l'application (référence : en.ts doit avoir exactement les mêmes clés).
+import { helpFr } from './help-fr';
+
 export const fr = {
   // ── Splash ──────────────────────────────────────────────────────────────
   splashTitle: 'CampusIA',
@@ -230,6 +232,7 @@ export const fr = {
   helpContact: 'Contacter le support',
   helpTerms: "Conditions d'utilisation",
   helpLegal: 'Mentions légales',
+  help: helpFr,
 
   // ── Errors ───────────────────────────────────────────────────────────────
   error401: 'Identifiants invalides. Veuillez réessayer.',

@@ -1,4 +1,5 @@
 import type { fr } from './fr';
+import { helpEn } from './help-en';
 
 // English UI strings. Must keep exactly the same keys as fr.ts (checked by TypeScript).
 export const en: typeof fr = {
@@ -228,6 +229,7 @@ export const en: typeof fr = {
   helpContact: 'Contact support',
   helpTerms: 'Terms of use',
   helpLegal: 'Legal notice',
+  help: helpEn,
 
   // ── Errors ───────────────────────────────────────────────────────────────
   error401: 'Invalid credentials. Please try again.',
