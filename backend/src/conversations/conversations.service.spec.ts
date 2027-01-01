@@ -35,6 +35,7 @@ describe('ConversationsService', () => {
       create: vi.fn((data) => ({ ...data, id: 'msg-uuid-1', createdAt: new Date() })),
       save: vi.fn((data) => Promise.resolve({ ...data, id: data.id || 'msg-uuid-1', createdAt: data.createdAt || new Date() })),
       count: vi.fn().mockResolvedValue(0),
+      find: vi.fn().mockResolvedValue([]),
       findAndCount: vi.fn(),
     };
 
@@ -274,6 +275,7 @@ describe('ConversationsService', () => {
       expect(searchServiceMock.searchAndAnswer).toHaveBeenCalledWith(
         { id: mockStudentUser.id, isPlatformAdmin: false },
         { question: 'Quelles sont les consignes pour le TP de graphes ?' },
+        [],
       );
 
       // 3. Message assistant sauvegardé

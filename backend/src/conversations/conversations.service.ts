@@ -33,6 +33,7 @@ export interface ConversationsUserContext {
 }
 
 const DEFAULT_CONVERSATION_TITLE = 'Nouvelle conversation';
+const HISTORY_SIZE = 3;
 
 @Injectable()
 export class ConversationsService {
@@ -256,6 +257,15 @@ export class ConversationsService {
       where: { conversationId: conversation.id },
     });
 
+    // Questions précédentes (avant d'enregistrer la nouvelle). Les anciennes réponses ne sont pas
+    // réinjectées : les droits d'accès ou les documents ont pu changer depuis.
+    const previousMessages = await this.messagesRepository.find({
+      where: { conversationId: conversation.id, role: MessageRole.USER },
+      order: { createdAt: 'DESC' },
+      take: HISTORY_SIZE,
+    });
+    const previousQuestions = previousMessages.map((m) => m.content).reverse();
+
     // 3. Enregistrement du message utilisateur
     const userMessageEntity = this.messagesRepository.create({
       conversationId: conversation.id,
@@ -272,6 +282,7 @@ export class ConversationsService {
     const ragResult = await this.searchService.searchAndAnswer(
       { id: user.id, isPlatformAdmin: false },
       { question },
+      previousQuestions,
     );
 
     // 5. Tronquer les extraits de sources à 500 caractères maximum et omettre tout embedding
