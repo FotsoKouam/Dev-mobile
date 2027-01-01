@@ -15,7 +15,6 @@ interface Props {
   onOpen?: (reference: Reference) => void;
 }
 
-/** Panneau des références : liste des passages cités (document, chapitre, page, extrait). */
 export function ReferencesSheet({ visible, references, onClose, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();

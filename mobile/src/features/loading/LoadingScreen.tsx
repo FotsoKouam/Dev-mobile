@@ -7,7 +7,6 @@ import { routes } from '../../navigation/routes';
 import { getAccessToken } from '../../services/session';
 import { makeStyles } from '../../theme/theme';
 
-/** Chargement : vérifie la présence d'une session puis ouvre le chat (ou la connexion). */
 export function LoadingScreen() {
   const styles = useStyles();
   const t = useT();

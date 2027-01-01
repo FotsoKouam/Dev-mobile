@@ -12,10 +12,6 @@ import { useConversationFolder } from './use-conversation-folder';
 import { useAnswerActions } from './use-answer-actions';
 import { useChat } from './use-chat';
 
-/**
- * Écran chat : branché sur l'API via useChat (une conversation existante ou nouvelle ;
- * `folderId` range la nouvelle conversation dans ce dossier).
- */
 export function ChatScreen({ conversationId, folderId }: { conversationId?: string; folderId?: string }) {
   const t = useT();
   const router = useRouter();

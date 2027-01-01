@@ -13,7 +13,6 @@ interface Props {
   message: ChatMessage;
   onOpenReferences: (message: ChatMessage) => void;
   onOpenReference?: (reference: Reference) => void;
-  /** Renvoi d'une question « Non envoyé ». */
   onRetry?: (message: ChatMessage) => void;
   saved?: boolean;
   reported?: boolean;

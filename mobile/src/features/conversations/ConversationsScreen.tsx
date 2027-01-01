@@ -7,7 +7,6 @@ import { useFolders } from './use-folders';
 import { useDeleteConversation } from './use-delete-conversation';
 import { useMoveConversation } from './use-move-conversation';
 
-/** Mes conversations : conversations et dossiers réels (API + cache hors ligne). */
 export function ConversationsScreen() {
   const router = useRouter();
   const { folders } = useFolders();

@@ -8,11 +8,9 @@ import { Ionicons } from './icon';
 interface Props {
   title: string;
   onBack?: () => void;
-  /** Action à droite du titre (ex. bouton « + »). */
   right?: React.ReactNode;
 }
 
-/** En-tête des écrans secondaires : flèche retour + titre serif. */
 export function ScreenHeader({ title, onBack, right }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();

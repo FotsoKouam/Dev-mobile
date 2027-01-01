@@ -16,7 +16,6 @@ import { makeStyles, useTheme } from '../theme/theme';
 import { markOnboardingSeen } from '../services/onboarding';
 import { saveSession } from '../services/session';
 
-// Required for OAuth redirect flow to close the browser session automatically
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
@@ -26,19 +25,15 @@ export default function LoginScreen() {
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const [loading, setLoading] = useState(false);
-  // Retour après un 401 : on l'indique à l'utilisateur
   const [errorMsg, setErrorMsg] = useState<string | null>(
     reason === 'expired' ? t.sessionExpired : null,
   );
 
-  // useAuthRequest hook from expo-auth-session – the recommended approach
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     androidClientId: ANDROID_CLIENT_ID,
   });
 
-  // Handle the auth response whenever it changes
   useEffect(() => {
-    // Échec côté navigateur d'authentification : message générique, aucun détail technique
     if (response?.type === 'error') {
       setErrorMsg(t.errorGoogleSignIn);
       return;
@@ -70,14 +65,11 @@ export default function LoginScreen() {
         }
 
         const data = await res.json();
-        // Jetons stockés dans expo-secure-store – jamais journalisés
         await saveSession(data);
-        // Utilisateur déjà connecté une fois : pas d'onboarding après une future déconnexion.
         await markOnboardingSeen();
 
         router.replace('/loading' as Href);
       } catch {
-        // No sensitive data in logs
         setErrorMsg(t.errorNetwork);
       } finally {
         setLoading(false);
@@ -94,9 +86,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Logo */}
       <Image
-        // TODO: replace with actual logo when available
         source={require('../../assets/logo.png')}
         style={styles.logo}
         accessibilityIgnoresInvertColors
@@ -112,7 +102,6 @@ export default function LoginScreen() {
 
       {errorMsg && <Text style={styles.error}>{errorMsg}</Text>}
 
-      {/* Google Sign‑In button */}
       <Pressable
         style={[styles.googleButton, (!request || loading) && styles.googleButtonDisabled]}
         onPress={handleGooglePress}
@@ -124,14 +113,12 @@ export default function LoginScreen() {
           <ActivityIndicator color={colors.textMuted} />
         ) : (
           <>
-            {/* Google "G" logo placeholder text – replace with actual SVG/PNG */}
             <Text style={styles.googleLogo}>G</Text>
             <Text style={styles.googleButtonText}>{t.googleButton}</Text>
           </>
         )}
       </Pressable>
 
-      {/* Legal links */}
       <View style={styles.linksContainer}>
         <Pressable accessibilityRole="link">
           <Text style={styles.link}>{t.termsLink}</Text>
@@ -207,7 +194,7 @@ const useStyles = makeStyles((c) => ({
   googleLogo: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#4285F4', // couleur du logo Google, identique dans les deux thèmes
+    color: '#4285F4',
   },
   googleButtonText: {
     fontSize: 15,

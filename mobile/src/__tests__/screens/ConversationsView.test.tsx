@@ -25,7 +25,6 @@ describe('ConversationsView', () => {
     expect(screen.getByText(fr.recentSection)).toBeTruthy();
     expect(screen.getByText(fr.lastWeekSection)).toBeTruthy();
     expect(screen.getByText('Projet de stage')).toBeTruthy();
-    // « Math » : carte de dossier + étiquette sur la conversation
     expect(screen.getAllByText('Math').length).toBe(2);
   });
 

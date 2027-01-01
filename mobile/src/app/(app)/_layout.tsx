@@ -12,7 +12,6 @@ type TabIconProps = { focused: boolean; color: ColorValue; size: number };
 export default function AppTabsLayout() {
   const t = useT();
   const { colors } = useTheme();
-  // Synchronisation hors ligne : au démarrage et au retour du réseau.
   useOfflineSync();
   useNotifications();
 

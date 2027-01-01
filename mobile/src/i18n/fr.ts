@@ -1,8 +1,6 @@
-// Textes français de l'application (référence : en.ts doit avoir exactement les mêmes clés).
 import { helpFr } from './help-fr';
 
 export const fr = {
-  // ── Splash ──────────────────────────────────────────────────────────────
   splashTitle: 'CampusIA',
   splashAppTagline: 'Assistant documentaire IA',
   splashHeading: 'Vos documents,\nvos questions, nos réponses.',
@@ -10,7 +8,6 @@ export const fr = {
     "L'IA qui s'appuie sur les documents de votre établissement pour vous fournir des réponses fiables et vérifiables.",
   splashButton: 'Commencer',
 
-  // ── Onboarding ──────────────────────────────────────────────────────────
   onboarding1Title: 'Posez vos questions en toute confiance',
   onboarding1Desc:
     "L'assistant s'appuie uniquement sur les documents de l'école pour répondre à vos questions.",
@@ -29,7 +26,6 @@ export const fr = {
 
   nextButton: 'Suivant',
 
-  // ── Login ────────────────────────────────────────────────────────────────
   loginAppTagline: 'Assistant documentaire IA',
   loginTitle: 'Pose tes questions,\nobtiens des réponses sourcées',
   loginDesc: 'Connecte-toi pour accéder à ton espace\net commencer.',
@@ -37,7 +33,6 @@ export const fr = {
   termsLink: "Conditions d'utilisation",
   legalLink: 'Mentions légales',
 
-  // ── Commun ───────────────────────────────────────────────────────────────
   back: 'Retour',
   cancel: 'Annuler',
   create: 'Créer',
@@ -47,16 +42,13 @@ export const fr = {
   openMenu: 'Ouvrir le menu',
   openProfile: 'Ouvrir les paramètres',
 
-  // ── Onglets ──────────────────────────────────────────────────────────────
   tabChat: 'Chat',
   tabConversations: 'Conversations',
   tabProfile: 'Profil',
 
-  // ── Chargement ───────────────────────────────────────────────────────────
   loadingTitle: 'Chargement…',
   loadingBody: 'On prépare votre espace.',
 
-  // ── Chat ─────────────────────────────────────────────────────────────────
   chatNewConversationTitle: 'Nouvelle conversation',
   chatEmptyTitle: 'Pose ta première question',
   chatEmptyBody: "L'assistant va chercher la réponse dans les documents de l'espace sélectionné.",
@@ -75,7 +67,6 @@ export const fr = {
   referenceNoExcerpt: "Le texte de ce passage n'est pas disponible.",
   referencePage: (p: number) => `p. ${p}`,
 
-  // ── Conversations ────────────────────────────────────────────────────────
   conversationsTitle: 'Mes conversations',
   conversationsSearch: 'Rechercher une conversation…',
   newConversation: 'Nouvelle conversation',
@@ -106,13 +97,11 @@ export const fr = {
   reportCancelled: 'Signalement annulé.',
   moveOffline: 'Connexion requise pour déplacer une conversation.',
 
-  // ── Dossier ──────────────────────────────────────────────────────────────
   folderNewConversation: 'Nouvelle conversation dans ce dossier',
   folderEmpty: 'Aucune conversation dans ce dossier.',
   folderNotFound: 'Dossier introuvable.',
   folderCreateOffline: 'Connexion requise pour créer un dossier.',
 
-  // ── Créer un dossier ─────────────────────────────────────────────────────
   folderNameLabel: 'Nom du dossier',
   folderNamePlaceholder: 'Ex. Révisions Bac S 2025',
   folderDescriptionLabel: 'Description (optionnel)',
@@ -129,7 +118,6 @@ export const fr = {
     light: 'bleu clair',
   },
 
-  // ── Tiroir ───────────────────────────────────────────────────────────────
   drawerMyConversations: 'Mes conversations',
   drawerSettings: 'Paramètres',
   drawerHelp: 'Aide',
@@ -184,7 +172,6 @@ export const fr = {
   sizeKilobytes: 'Ko',
   sizeMegabytes: 'Mo',
 
-  // ── Paramètres ───────────────────────────────────────────────────────────
   settingsTitle: 'Paramètres',
   settingsAppearance: 'Apparence',
   settingsAppearanceChoose: "Choisir l'apparence",
@@ -220,7 +207,6 @@ export const fr = {
   notificationDocumentsTitle: 'Nouveaux documents',
   notificationDocumentsBody: (count: number) => (count === 1 ? 'Un nouveau document est disponible.' : `${count} nouveaux documents sont disponibles.`),
 
-  // ── Aide ─────────────────────────────────────────────────────────────────
   helpTitle: 'Aide',
   helpGuide: 'Guide rapide',
   helpFaq: 'FAQ',
@@ -229,7 +215,6 @@ export const fr = {
   helpLegal: 'Mentions légales',
   help: helpFr,
 
-  // ── Errors ───────────────────────────────────────────────────────────────
   error401: 'Identifiants invalides. Veuillez réessayer.',
   error403: "Accès refusé. Votre compte n'est pas autorisé.",
   errorNetwork: 'Problème réseau. Vérifiez votre connexion.',

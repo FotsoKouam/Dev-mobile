@@ -1,4 +1,3 @@
-// Données simulées — aucune donnée réelle, aucun appel réseau.
 import type { ChatMessage, Reference } from '../../types/chat';
 
 export const mockReferences: Reference[] = [

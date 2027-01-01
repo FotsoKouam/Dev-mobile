@@ -1,15 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { getSessionUser } from '../services/session';
 
-/**
- * Base SQLite locale, une par utilisateur (fichier distinct) : aucune donnée d'un compte
- * n'est lisible depuis un autre compte, et la déconnexion supprime simplement le fichier.
- *
- * Contenu : conversations, dossiers, messages, références (document, espace, page, extrait limité)
- * et file d'attente des questions. Jamais de jeton (il reste dans expo-secure-store),
- * jamais de vecteur.
- */
-
 export type Db = SQLite.SQLiteDatabase;
 
 const SCHEMA_V1 = `
@@ -52,7 +43,6 @@ CREATE TABLE IF NOT EXISTS local_conversations (
 );
 `;
 
-/** v2 : dossiers de conversations (et dossier visé par une conversation pas encore créée). */
 const SCHEMA_V2 = `
 ALTER TABLE conversations ADD COLUMN folder_id TEXT;
 CREATE TABLE IF NOT EXISTS folders (
@@ -105,11 +95,9 @@ CREATE TABLE IF NOT EXISTS answer_reports (
 CREATE INDEX IF NOT EXISTS idx_answer_reports_status ON answer_reports (status, created_at);
 `;
 
-/** Migrations successives : l'index + 1 est le numéro de version atteint. */
 const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
 const SCHEMA_VERSION = MIGRATIONS.length;
 
-/** Empreinte courte et stable (FNV-1a 64 bits) : le nom du fichier ne révèle ni l'id ni l'email. */
 export function userKeyOf(identity: string): string {
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
@@ -125,7 +113,6 @@ export function dbNameFor(userKey: string): string {
   return `campusia-cache-${userKey}.db`;
 }
 
-/** Clé de l'utilisateur connecté (id serveur, à défaut l'email des sessions plus anciennes). */
 export async function currentUserKey(): Promise<string | null> {
   const user = await getSessionUser();
   const identity = user.id || user.email;
@@ -154,7 +141,6 @@ export function openUserDb(userKey: string): Promise<Db> {
   return handle;
 }
 
-/** Base de l'utilisateur connecté, ou null sans session. */
 export async function currentDb(): Promise<{ db: Db; userKey: string } | null> {
   const userKey = await currentUserKey();
   if (!userKey) return null;
@@ -163,11 +149,6 @@ export async function currentDb(): Promise<{ db: Db; userKey: string } | null> {
 
 const transactionQueues = new WeakMap<Db, Promise<void>>();
 
-/**
- * Transaction exécutée après les précédentes sur la même base : deux écrans qui
- * rafraîchissent en même temps (conversations et dossiers) ne peuvent pas ouvrir
- * une transaction dans une autre (SQLite le refuse sur une même connexion).
- */
 export function inTransaction(db: Db, task: () => Promise<void>): Promise<void> {
   const previous = transactionQueues.get(db) ?? Promise.resolve();
   const run = previous.catch(() => undefined).then(() => db.withTransactionAsync(task));
@@ -178,7 +159,6 @@ export function inTransaction(db: Db, task: () => Promise<void>): Promise<void> 
   return run;
 }
 
-/** Supprime toute la base locale d'un utilisateur (déconnexion). */
 export async function deleteUserDb(userKey: string): Promise<void> {
   const handle = handles.get(userKey);
   handles.delete(userKey);
@@ -186,17 +166,14 @@ export async function deleteUserDb(userKey: string): Promise<void> {
     try {
       await (await handle).closeAsync();
     } catch {
-      // Base déjà fermée.
     }
   }
   try {
     await SQLite.deleteDatabaseAsync(dbNameFor(userKey));
   } catch {
-    // Aucun fichier à supprimer.
   }
 }
 
-/** Tests : ferme les connexions comme à l'arrêt de l'application (les fichiers restent). */
 export async function __closeAllForTests(): Promise<void> {
   const all = [...handles.values()];
   handles.clear();

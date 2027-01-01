@@ -22,7 +22,6 @@ import { useT } from '../../i18n';
 import { makeStyles, useTheme } from '../../theme/theme';
 import type { ChatMessage, Reference } from '../../types/chat';
 
-/** Android (edge-to-edge depuis le SDK 54) ne redimensionne plus la fenêtre : « padding » sur les deux plateformes. */
 export const CHAT_KEYBOARD_BEHAVIOR = 'padding' as const;
 
 const Separator = () => <View style={{ height: 14 }} />;
@@ -88,7 +87,6 @@ export function ChatView({
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Clavier ouvert : la liste se réduit, on garde le dernier message visible au-dessus du champ.
   useEffect(() => {
     const sub = Keyboard.addListener('keyboardDidShow', () => scrollRef.current?.scrollToEnd({ animated: true }));
     return () => sub.remove();
@@ -103,7 +101,6 @@ export function ChatView({
         onMenuPress={onMenuPress}
         onAvatarPress={onAvatarPress}
       />
-      {/* Hors ligne : bandeau toujours visible (contenu synchronisé consultable, questions mises en file). */}
       {!online ? <OfflineBanner /> : null}
 
       <KeyboardAvoidingView style={styles.flex} behavior={CHAT_KEYBOARD_BEHAVIOR} testID="chat-keyboard-area">

@@ -26,17 +26,10 @@ import {
   type OutboxItem,
 } from './outbox';
 
-/**
- * Moteur hors ligne : synchronisation (liste + historiques récemment ouverts) et envoi de la
- * file d'attente, une question à la fois. Les écrans relisent la base locale à chaque
- * notification. Aucune question, réponse ni jeton n'est journalisé.
- */
-
 export const LIST_PAGE_SIZE = 50;
 export const RECENT_HISTORIES = 5;
 const TITLE_MAX = 60;
 
-// ── Notifications vers les écrans ────────────────────────────────────────────
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -54,18 +47,15 @@ export function notifyOfflineChange(): void {
   listeners.forEach((l) => l());
 }
 
-// ── État mémoire du moteur ───────────────────────────────────────────────────
 let sending: OutboxItem | null = null;
 const errors = new Map<string, string>();
 const sessionExpiredHandlers: (() => Promise<void>)[] = [];
 let flushing: Promise<void> | null = null;
 
-/** Question en cours d'envoi (affichée « L'assistant rédige sa réponse… »). */
 export function getSendingItem(): OutboxItem | null {
   return sending;
 }
 
-/** Dernière erreur d'envoi pour une conversation (id serveur ou clé locale). */
 export function getConversationError(...keys: (string | undefined)[]): string | null {
   for (const k of keys) {
     if (k && errors.has(k)) return errors.get(k) ?? null;
@@ -77,10 +67,6 @@ export function clearConversationError(...keys: (string | undefined)[]): void {
   keys.forEach((k) => k && errors.delete(k));
 }
 
-/**
- * 401 : enregistre la redirection vers la connexion (la file locale est conservée).
- * Le dernier écran monté l'emporte ; la fonction renvoyée le retire.
- */
 export function registerSessionExpiredHandler(handler: () => Promise<void>): () => void {
   sessionExpiredHandlers.push(handler);
   return () => {
@@ -94,7 +80,6 @@ async function expireSession(): Promise<void> {
   if (handler) await handler();
 }
 
-/** Remet l'état mémoire à zéro (déconnexion, tests). */
 export function resetOfflineEngine(): void {
   sending = null;
   errors.clear();
@@ -103,9 +88,6 @@ export function resetOfflineEngine(): void {
   notifyOfflineChange();
 }
 
-// ── Synchronisation ──────────────────────────────────────────────────────────
-
-/** Rafraîchit la liste des conversations. Retourne false si la session a expiré. */
 export async function syncConversationList(db: Db): Promise<boolean> {
   try {
     const { items } = await listConversations(1, LIST_PAGE_SIZE);
@@ -121,7 +103,6 @@ export async function syncConversationList(db: Db): Promise<boolean> {
   }
 }
 
-/** Rafraîchit la liste des dossiers. Retourne false si la session a expiré. */
 export async function syncFolders(db: Db): Promise<boolean> {
   try {
     await replaceFolders(db, await listFolders());
@@ -136,7 +117,6 @@ export async function syncFolders(db: Db): Promise<boolean> {
   }
 }
 
-/** Rafraîchit l'historique d'une conversation. Retourne false si la session a expiré. */
 export async function syncConversation(db: Db, id: string): Promise<boolean> {
   try {
     await saveConversationDetail(db, await getConversation(id));
@@ -156,10 +136,6 @@ export async function syncConversation(db: Db, id: string): Promise<boolean> {
   }
 }
 
-/**
- * Au démarrage et au retour du réseau : liste, dossiers, historiques récemment ouverts,
- * puis file d'attente. Une erreur réseau ou serveur laisse le cache intact (il reste affiché).
- */
 export async function syncNow(): Promise<void> {
   const ctx = await currentDb();
   if (!ctx) return;
@@ -168,13 +144,11 @@ export async function syncNow(): Promise<void> {
     try {
       if (!(await syncFolders(ctx.db))) return;
     } catch {
-      // Dossiers indisponibles : les conversations restent synchronisées.
     }
     for (const id of await recentlyOpenedIds(ctx.db, RECENT_HISTORIES)) {
       if (!(await syncConversation(ctx.db, id))) return;
     }
   } catch {
-    // Réseau ou serveur indisponible : on garde les données locales.
   }
   await flushOutbox();
   try {
@@ -189,8 +163,6 @@ export async function syncNow(): Promise<void> {
   }
 }
 
-// ── File d'attente ───────────────────────────────────────────────────────────
-
 async function resolveConversationId(db: Db, item: OutboxItem): Promise<string> {
   if (!isLocalConversationKey(item.conversationKey)) return item.conversationKey;
   const known = await serverIdForLocalKey(db, item.conversationKey);
@@ -202,12 +174,10 @@ async function resolveConversationId(db: Db, item: OutboxItem): Promise<string> 
     try {
       created = folderId ? await createConversation(title, folderId) : await createConversation(title);
     } catch (e) {
-      // Dossier supprimé entre-temps (404) : la conversation est créée sans dossier.
       if (!(folderId && e instanceof ApiError && e.kind === 'notFound')) throw e;
       created = await createConversation(title);
     }
   } catch (e) {
-    // 404 sur la création = route absente du serveur, pas une conversation perdue.
     throw e instanceof ApiError && e.kind === 'notFound' ? new ApiError('unavailable', 404) : e;
   }
   await upsertConversations(db, [created]);
@@ -241,13 +211,11 @@ async function runFlush(): Promise<void> {
     } catch (e) {
       sending = null;
       if (isUnauthorized(e)) {
-        // La question reste dans la file : elle partira après la reconnexion de l'utilisateur.
         notifyOfflineChange();
         await expireSession();
         return;
       }
       if (e instanceof ApiError && e.kind === 'network') {
-        // Réseau perdu pendant l'envoi : la question reste en attente.
         notifyOfflineChange();
         return;
       }
@@ -261,10 +229,8 @@ async function runFlush(): Promise<void> {
 
 let flushAgain = false;
 
-/** Envoie les questions en attente, une à une (un seul envoi à la fois). */
 export function flushOutbox(): Promise<void> {
   if (flushing) {
-    // Une question ajoutée pendant un envoi est reprise juste après.
     flushAgain = true;
     return flushing;
   }

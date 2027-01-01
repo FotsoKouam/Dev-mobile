@@ -19,7 +19,6 @@ export interface ConversationsViewProps {
   online: boolean;
   loading?: boolean;
   errorMessage?: string | null;
-  /** Erreur d'une action (déplacement…), affichée au-dessus de la liste. */
   actionError?: string | null;
   onBack?: () => void;
   onOpenConversation: (id: string) => void;

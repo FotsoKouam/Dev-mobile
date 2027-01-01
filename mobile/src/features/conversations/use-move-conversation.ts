@@ -6,7 +6,6 @@ import { isUnauthorized, messageForError } from '../../services/error-messages';
 import { ApiError } from '../../services/http';
 import { moveConversationAndCache } from './folder-actions';
 
-/** Déplacement d'une conversation (réseau requis) et message d'erreur à afficher. */
 export function useMoveConversation() {
   const online = useIsOnline();
   const onSessionExpired = useSessionExpired();
@@ -28,7 +27,6 @@ export function useMoveConversation() {
           await onSessionExpired();
           return false;
         }
-        // 404 : dossier supprimé ou appartenant à un autre utilisateur (ou conversation disparue).
         if (e instanceof ApiError && e.kind === 'notFound') {
           setError(folderId ? t.folderNotFound : t.conversationNotFound);
           return false;

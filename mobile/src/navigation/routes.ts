@@ -1,7 +1,6 @@
 import type { Href } from 'expo-router';
 import type { DrawerDestination } from '../components/ui/AppDrawer';
 
-// Chemins centralisés (le groupe (app) n'apparaît pas dans l'URL).
 export const routes = {
   login: '/login' as Href,
   loading: '/loading' as Href,
@@ -15,7 +14,6 @@ export const routes = {
     `/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}` as Href,
   newFolder: '/conversations/new-folder' as Href,
   folder: (id: string) => `/conversations/folder/${id}` as Href,
-  /** Nouvelle conversation rangée dans un dossier. */
   newChatInFolder: (folderId: string) => `/chat?folderId=${encodeURIComponent(folderId)}` as Href,
   profile: '/profile' as Href,
   profileFromSettings: '/profile?from=settings' as Href,
