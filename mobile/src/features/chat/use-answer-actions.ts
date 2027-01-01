@@ -10,14 +10,9 @@ export interface UseAnswerActionsResult {
   reportedIds: ReadonlySet<string>;
   toggleSave: (messageId: string) => Promise<void>;
   report: (messageId: string, reason: ReportReason) => Promise<void>;
-  /** Annule le signalement (en touchant de nouveau le drapeau). */
   unreport: (messageId: string) => Promise<void>;
 }
 
-/**
- * Actions sur une réponse : l'enregistrer (marque locale, disponible hors ligne) ou la signaler
- * comme incorrecte (mise en file sur le téléphone, envoyée au serveur dès que le réseau le permet).
- */
 export function useAnswerActions(): UseAnswerActionsResult {
   const online = useIsOnline();
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
@@ -60,7 +55,6 @@ export function useAnswerActions(): UseAnswerActionsResult {
         try {
           await flushReports(ctx.db);
         } catch {
-          // Session expirée ou réseau : le signalement reste en attente.
         }
       }
     },
@@ -80,7 +74,6 @@ export function useAnswerActions(): UseAnswerActionsResult {
       try {
         await cancelAnswerReport(messageId);
       } catch {
-        // Route absente ou réseau coupé : l'annulation reste valable sur le téléphone.
       }
     }
   }, []);

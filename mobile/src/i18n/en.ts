@@ -132,7 +132,6 @@ export const en: typeof fr = {
   drawerHelp: 'Help',
   drawerClose: 'Close menu',
 
-  // ── Documents ────────────────────────────────────────────────────────────
   tabDocuments: 'Documents',
   drawerDocuments: 'My documents',
   documentsTitle: 'Documents',
@@ -200,7 +199,6 @@ export const en: typeof fr = {
   logoutConfirmMessage: 'You will need to sign in again to access your space.',
   logoutConfirm: 'Log out',
 
-  // ── My profile ───────────────────────────────────────────────────────────
   profileTitle: 'My Profile',
   profileRoleStudent: 'Student',
   profileSpaces: 'My spaces',
@@ -208,7 +206,6 @@ export const en: typeof fr = {
   profilePreferences: 'Preferences',
   profileHelp: 'Help',
 
-  // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',
   notificationsAnswers: 'New answers',
   notificationsDocuments: 'Documents added',

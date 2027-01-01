@@ -11,7 +11,6 @@ export interface UseSearchResult {
   query: string;
   setQuery: (text: string) => void;
   results: SearchPassage[];
-  /** true une fois qu'une recherche a abouti (distingue « aucun résultat » de « pas encore cherché »). */
   searched: boolean;
   loading: boolean;
   online: boolean;
@@ -19,10 +18,6 @@ export interface UseSearchResult {
   submit: () => Promise<void>;
 }
 
-/**
- * Recherche directe, indépendante du chat : en ligne elle interroge le serveur, hors ligne elle
- * cherche dans les passages déjà reçus sur ce téléphone.
- */
 export function useSearch(): UseSearchResult {
   const online = useIsOnline();
   const onSessionExpired = useSessionExpired();

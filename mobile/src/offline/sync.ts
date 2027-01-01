@@ -183,7 +183,6 @@ export async function syncNow(): Promise<void> {
     if (isUnauthorized(e)) await expireSession();
   }
   try {
-    // Liste des documents : un nouveau document déclenche la notification « Documents ajoutés ».
     await syncDocumentList(ctx.db);
   } catch (e) {
     if (isUnauthorized(e)) await expireSession();

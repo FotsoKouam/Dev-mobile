@@ -8,17 +8,13 @@ interface Props {
   visible: boolean;
   title: string;
   message?: string;
-  /** Libellé du bouton de confirmation (« Supprimer », « OK »…). */
   confirmLabel: string;
-  /** Action dangereuse : le bouton de confirmation est en rouge. */
   destructive?: boolean;
   onConfirm: () => void;
-  /** Absent : simple message avec un seul bouton. */
   onCancel?: () => void;
   testID?: string;
 }
 
-/** Fenêtre de confirmation (ou d'information) au centre de l'écran, comme dans une application courante. */
 export function ConfirmDialog({ visible, title, message, confirmLabel, destructive, onConfirm, onCancel, testID }: Props) {
   const styles = useStyles();
   const t = useT();

@@ -12,7 +12,6 @@ interface Props {
   conversation: ConversationSummary | null;
   folders: Folder[];
   onMove: (conversationId: string, folderId: string | null) => void;
-  /** Suppression (après confirmation) ; absente : l'option n'est pas proposée. */
   onDelete?: (conversationId: string) => void;
   onClose: () => void;
 }

@@ -28,7 +28,6 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
   const { folders } = useFolders();
   const { move, error: moveError } = useMoveConversation();
   const currentFolder = useConversationFolder(chat.conversationId);
-  // Raccourci proposé tant que la conversation (déjà créée, avec des messages) n'est dans aucun dossier.
   const canShortcut = !!chat.conversationId && !folderId && !currentFolder && !placedIn && chat.messages.length > 0;
 
   const chooseFolder = (key: string) => {

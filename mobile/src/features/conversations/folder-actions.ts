@@ -32,7 +32,6 @@ export async function moveConversationAndCache(conversationId: string, folderId:
   notifyOfflineChange();
 }
 
-/** Suppression : archivage côté serveur, puis oubli de la conversation dans le cache du téléphone. */
 export async function deleteConversationAndCache(conversationId: string): Promise<void> {
   await archiveConversation(conversationId);
   const ctx = await currentDb();

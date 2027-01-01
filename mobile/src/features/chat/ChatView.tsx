@@ -37,18 +37,13 @@ export interface ChatViewProps {
   errorMessage?: string | null;
   onSend: (question: string) => void;
   onRetry?: (messageId: string) => void;
-  /** Réponses enregistrées / signalées, et leurs actions (boutons masqués si absentes). */
   savedIds?: ReadonlySet<string>;
   reportedIds?: ReadonlySet<string>;
   onToggleSave?: (messageId: string) => void;
   onReport?: (messageId: string, reason: ReportReason) => void;
-  /** Annule un signalement déjà fait (second appui sur le drapeau). */
   onCancelReport?: (messageId: string) => void;
-  /** Ouvre un passage cité dans son document. */
   onOpenReference?: (reference: Reference) => void;
-  /** Raccourci « Ajouter la conversation à un dossier » (absent : non affiché). */
   onAddToFolder?: () => void;
-  /** Message d'état venant de l'extérieur (ex. conversation rangée). */
   statusNotice?: string | null;
   onMenuPress: () => void;
   onAvatarPress: () => void;

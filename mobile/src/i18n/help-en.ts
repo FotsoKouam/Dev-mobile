@@ -1,6 +1,5 @@
 import type { helpFr } from './help-fr';
 
-/** Help section content in English. Same shape as help-fr.ts (checked by TypeScript). */
 export const helpEn: typeof helpFr = {
   guideIntro: 'Five steps to get started with CampusIA.',
   guideStart: 'Ask a question',

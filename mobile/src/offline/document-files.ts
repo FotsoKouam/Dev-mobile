@@ -2,18 +2,12 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { documentDownloadRequest } from '../services/documents';
 import type { UserDocument } from '../types/documents';
 
-/**
- * Fichiers des documents enregistrés sur le téléphone.
- * Un dossier par utilisateur (même clé que sa base SQLite) : un autre compte ne voit pas ces fichiers,
- * et la déconnexion supprime tout le dossier.
- */
 const ROOT = 'documents';
 
 export function documentsDirectory(userKey: string): Directory {
   return new Directory(Paths.document, ROOT, userKey);
 }
 
-/** Nom de fichier sûr : l'identifiant du document et sa version, jamais le nom d'origine. */
 export function localFileName(doc: Pick<UserDocument, 'id' | 'versionId' | 'fileType'>): string {
   const safe = (s: string) => s.replace(/[^A-Za-z0-9-]/g, '');
   const ext = safe(doc.fileType).toLowerCase() || 'bin';
@@ -27,12 +21,6 @@ export class DocumentDownloadError extends Error {
   }
 }
 
-/**
- * Télécharge la version courante d'un document. Le fichier est d'abord écrit sous un nom
- * provisoire puis renommé : une coupure réseau ne laisse jamais un fichier incomplet
- * qui passerait pour un document disponible.
- * Renvoie l'adresse locale du fichier.
- */
 export async function downloadDocumentFile(
   userKey: string,
   doc: UserDocument,
@@ -62,22 +50,18 @@ export async function downloadDocumentFile(
   }
 }
 
-/** Supprime un fichier local (sans erreur s'il n'existe déjà plus). */
 export function deleteDocumentFile(localPath: string): void {
   try {
     const file = new File(localPath);
     if (file.exists) file.delete();
   } catch {
-    // Fichier déjà absent ou inaccessible : rien à supprimer.
   }
 }
 
-/** Déconnexion : efface tous les documents enregistrés pour cet utilisateur. */
 export function deleteAllDocumentFiles(userKey: string): void {
   try {
     const dir = documentsDirectory(userKey);
     if (dir.exists) dir.delete();
   } catch {
-    // Dossier déjà absent.
   }
 }

@@ -12,11 +12,9 @@ import { ReferencesSummary } from './ReferencesSummary';
 interface Props {
   message: ChatMessage;
   onOpenReferences: (message: ChatMessage) => void;
-  /** Ouvre directement le document d'une référence (flèche de la liste). */
   onOpenReference?: (reference: Reference) => void;
   /** Renvoi d'une question « Non envoyé ». */
   onRetry?: (message: ChatMessage) => void;
-  /** Actions sur une réponse de l'assistant (absentes : boutons masqués). */
   saved?: boolean;
   reported?: boolean;
   onToggleSave?: (message: ChatMessage) => void;

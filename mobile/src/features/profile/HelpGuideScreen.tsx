@@ -8,7 +8,6 @@ import { routes } from '../../navigation/routes';
 import { makeStyles } from '../../theme/theme';
 import { HelpPage } from './HelpPage';
 
-/** Guide rapide : étapes numérotées, puis accès direct au chat. */
 export function HelpGuideScreen() {
   const styles = useStyles();
   const t = useT();

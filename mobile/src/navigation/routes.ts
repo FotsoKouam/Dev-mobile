@@ -11,19 +11,15 @@ export const routes = {
   documents: '/documents' as Href,
   search: '/search' as Href,
   saved: '/chat/saved' as Href,
-  /** Passage cité, ouvert dans son document. */
   reference: (r: { name: string; location?: string; page?: number; excerpt?: string }) =>
     `/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}` as Href,
   newFolder: '/conversations/new-folder' as Href,
   folder: (id: string) => `/conversations/folder/${id}` as Href,
   /** Nouvelle conversation rangée dans un dossier. */
   newChatInFolder: (folderId: string) => `/chat?folderId=${encodeURIComponent(folderId)}` as Href,
-  // L'onglet « Profil » ouvre « Mon Profil » ; les paramètres sont une page à part.
   profile: '/profile' as Href,
-  /** Mon Profil ouvert depuis Paramètres : le retour revient à Paramètres. */
   profileFromSettings: '/profile?from=settings' as Href,
   settings: '/profile/settings' as Href,
-  /** Paramètres ouverts depuis Mon Profil : le retour revient à Mon Profil. */
   settingsFromProfile: '/profile/settings?from=profile' as Href,
   notifications: '/profile/notifications' as Href,
   help: '/profile/help' as Href,

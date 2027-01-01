@@ -10,13 +10,10 @@ import { Ionicons } from './icon';
 
 interface Props {
   document: CachedDocument;
-  /** Progression (0 à 1) du téléchargement en cours, absente sinon. */
   progress?: number;
-  /** Consulte le document (téléchargé : ouvert ; sinon : invite à le télécharger). */
   onOpen: (doc: CachedDocument) => void;
 }
 
-/** Ligne d'un document : nom, date, taille, état ; toucher la ligne (ou la flèche) consulte le document. */
 function DocumentRowBase({ document: doc, progress, onOpen }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -65,7 +62,6 @@ function DocumentRowBase({ document: doc, progress, onOpen }: Props) {
   );
 }
 
-/** Mémorisée : une ligne n'est redessinée que si son document ou sa progression change. */
 export const DocumentRow = React.memo(DocumentRowBase);
 
 const useStyles = makeStyles((c) => ({

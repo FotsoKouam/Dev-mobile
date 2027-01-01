@@ -6,7 +6,6 @@ import { Card } from '../../components/ui/Card';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { makeStyles } from '../../theme/theme';
 
-/** Cadre commun des pages de l'aide : en-tête avec retour vers « Aide », contenu défilant. */
 export function HelpPage({ title, children }: { title: string; children: React.ReactNode }) {
   const styles = useStyles();
   const router = useRouter();
@@ -24,7 +23,6 @@ export function HelpPage({ title, children }: { title: string; children: React.R
   );
 }
 
-/** Page de texte en sections titrées (conditions d'utilisation, mentions légales). */
 export function HelpTextPage({ title, sections }: { title: string; sections: { title: string; body: string }[] }) {
   const styles = useStyles();
   return (

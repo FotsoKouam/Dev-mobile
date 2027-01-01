@@ -7,7 +7,6 @@ import { useT } from '../../i18n';
 import { radius } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 
-/** Surlignage du passage cité : doré clair de la charte, texte bleu foncé dessus (thèmes clair et sombre). */
 export const HIGHLIGHT_BACKGROUND = '#FBE3AE';
 export const HIGHLIGHT_TEXT = '#13263F';
 
@@ -15,9 +14,7 @@ export interface ReferenceViewerViewProps {
   documentName: string;
   location?: string;
   page?: number;
-  /** Texte du passage cité : surligné dans le document. */
   excerpt?: string;
-  /** Texte complet du document, quand l'application peut le lire. */
   text?: string | null;
   onBack: () => void;
 }
@@ -27,12 +24,10 @@ interface DocPage {
   paragraphs: string[];
 }
 
-/** Ligne qui sépare les pages dans un document texte : « --- Page 3 --- ». */
 const PAGE_MARKER = /^--- Page (\d+) ---$/;
 
 const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-/** Découpe le texte en pages (repères « --- Page N --- ») puis en paragraphes. */
 export function parseDocument(text: string): DocPage[] {
   const pages: DocPage[] = [{ page: null, paragraphs: [] }];
   let paragraph: string[] = [];
@@ -53,14 +48,12 @@ export function parseDocument(text: string): DocPage[] {
   return pages.filter((p) => p.paragraphs.length > 0);
 }
 
-/** Coupe un paragraphe autour du passage cité, ou renvoie null s'il ne le contient pas. */
 export function splitAroundExcerpt(paragraph: string, excerpt: string): [string, string, string] | null {
   const i = paragraph.indexOf(excerpt);
   if (i >= 0) return [paragraph.slice(0, i), excerpt, paragraph.slice(i + excerpt.length)];
   return normalize(paragraph).includes(normalize(excerpt)) ? ['', paragraph, ''] : null;
 }
 
-/** Document d'origine d'une réponse : on arrive sur le passage cité, surligné en jaune. */
 export function ReferenceViewerView({ documentName, location, page, excerpt, text, onBack }: ReferenceViewerViewProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -68,7 +61,6 @@ export function ReferenceViewerView({ documentName, location, page, excerpt, tex
   const meta = [location, page != null ? t.referencePage(page) : undefined].filter(Boolean).join(' · ');
   const pages = useMemo(() => (text ? parseDocument(text) : []), [text]);
 
-  // Défilement jusqu'au passage : il faut connaître la position de la page puis celle du paragraphe.
   const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
   const pageY = useRef<number | null>(null);
   const paragraphY = useRef<number | null>(null);

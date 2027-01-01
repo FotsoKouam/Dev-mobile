@@ -7,14 +7,12 @@ import { DocumentsView } from './DocumentsView';
 import type { CachedDocument } from '../../types/documents';
 import { useDocuments } from './use-documents';
 
-/** Écran Documents : documents autorisés, téléchargement hors ligne, espace occupé. */
 export function DocumentsScreen() {
   const router = useRouter();
   const t = useT();
   const d = useDocuments();
   const [unavailable, setUnavailable] = useState(false);
   const { open } = d;
-  // Callback stable : pendant un téléchargement, seule la ligne concernée est redessinée.
   const onOpen = useCallback(
     async (doc: CachedDocument) => {
       const result = await open(doc);

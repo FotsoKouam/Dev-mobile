@@ -134,7 +134,6 @@ export async function moveConversation(id: string, folderId: string | null): Pro
   return toSummary(dto);
 }
 
-/** PATCH /api/conversations/:id { status: 'archived' } → 200 : suppression (archivage) côté serveur. */
 export async function archiveConversation(id: string): Promise<void> {
   await apiRequest<ConversationDto>(`/api/conversations/${encodeURIComponent(id)}`, {
     method: 'PATCH',

@@ -4,7 +4,6 @@ import { routes } from '../../navigation/routes';
 import { SearchView } from './SearchView';
 import { useSearch } from './use-search';
 
-/** Recherche directe dans les documents, sans passer par le chat. */
 export function SearchScreen() {
   const router = useRouter();
   const s = useSearch();

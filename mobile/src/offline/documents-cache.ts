@@ -46,7 +46,6 @@ const UPSERT = `INSERT INTO documents
     mime_type = excluded.mime_type, size_bytes = excluded.size_bytes, checksum_sha256 = excluded.checksum_sha256,
     updated_at = excluded.updated_at`;
 
-/** Le serveur fait foi pour les métadonnées ; l'état du fichier local est conservé. */
 export async function upsertDocuments(db: Db, docs: UserDocument[]): Promise<void> {
   if (docs.length === 0) return;
   await inTransaction(db, async () => {
@@ -68,7 +67,6 @@ export async function upsertDocuments(db: Db, docs: UserDocument[]): Promise<voi
   });
 }
 
-/** Liste locale (hors ligne comprise), triée par nom, avec filtre optionnel sur le nom. */
 export async function listCachedDocuments(db: Db, search?: string): Promise<CachedDocument[]> {
   const term = search?.trim();
   const rows = term
@@ -85,7 +83,6 @@ export async function getCachedDocument(db: Db, id: string): Promise<CachedDocum
   return row ? toCached(row) : null;
 }
 
-/** Enregistre qu'une version du document est maintenant sur le téléphone. */
 export async function markDocumentDownloaded(db: Db, id: string, versionId: string, localPath: string): Promise<void> {
   await db.runAsync(
     'UPDATE documents SET local_path = ?, local_version_id = ?, downloaded_at = ? WHERE id = ?',
@@ -93,12 +90,10 @@ export async function markDocumentDownloaded(db: Db, id: string, versionId: stri
   );
 }
 
-/** Le fichier local a été supprimé : le document reste dans la liste, sans téléchargement. */
 export async function clearDocumentDownload(db: Db, id: string): Promise<void> {
   await db.runAsync('UPDATE documents SET local_path = NULL, local_version_id = NULL, downloaded_at = NULL WHERE id = ?', [id]);
 }
 
-/** Documents dont le fichier est sur le téléphone. */
 export async function listDownloadedDocuments(db: Db): Promise<CachedDocument[]> {
   const rows = await db.getAllAsync<DocumentRow>(
     'SELECT * FROM documents WHERE local_path IS NOT NULL ORDER BY name COLLATE NOCASE',
@@ -106,7 +101,6 @@ export async function listDownloadedDocuments(db: Db): Promise<CachedDocument[]>
   return rows.map(toCached);
 }
 
-/** Espace occupé par les documents téléchargés, en octets. */
 export async function downloadedBytes(db: Db): Promise<number> {
   const row = await db.getFirstAsync<{ total: number | null }>(
     'SELECT SUM(size_bytes) AS total FROM documents WHERE local_path IS NOT NULL',
@@ -114,10 +108,6 @@ export async function downloadedBytes(db: Db): Promise<number> {
   return row?.total ?? 0;
 }
 
-/**
- * Retire de la liste locale les documents que le serveur n'autorise plus.
- * Renvoie les chemins des fichiers à effacer du téléphone.
- */
 export async function removeDocumentsNotIn(db: Db, allowedIds: string[]): Promise<string[]> {
   const allowed = new Set(allowedIds);
   const rows = await db.getAllAsync<{ id: string; local_path: string | null }>('SELECT id, local_path FROM documents');

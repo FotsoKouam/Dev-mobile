@@ -10,7 +10,6 @@ import { TOUCH_MIN } from '../../theme/campus';
 import { makeStyles, useTheme } from '../../theme/theme';
 import { HelpPage } from './HelpPage';
 
-/** FAQ : toucher une question affiche ou masque sa réponse (une seule ouverte à la fois). */
 export function HelpFaqScreen() {
   const { colors } = useTheme();
   const styles = useStyles();

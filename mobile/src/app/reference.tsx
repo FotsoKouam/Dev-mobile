@@ -4,10 +4,6 @@ import { ReferenceViewerView } from '../features/chat/ReferenceViewerView';
 import { loadDocumentText } from '../offline/document-text';
 import { routes } from '../navigation/routes';
 
-/**
- * Passage cité (ou document), ouvert au-dessus des onglets : le retour revient à l'écran d'où l'on vient
- * (conversation ou liste de documents). Paramètres : name, location, page, excerpt.
- */
 export default function ReferenceRoute() {
   const router = useRouter();
   const p = useLocalSearchParams<{ name?: string; location?: string; page?: string; excerpt?: string }>();

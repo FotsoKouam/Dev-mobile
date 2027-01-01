@@ -7,7 +7,6 @@ import { SearchView } from '../../features/search/SearchView';
 import type { ChatMessage } from '../../types/chat';
 import type { CachedDocument } from '../../types/documents';
 
-/** Chaque élément pressable doit avoir un rôle et un nom lisibles par le lecteur d'écran. */
 function assertButtonsAreLabelled() {
   const buttons = screen.queryAllByRole('button');
   const named = screen.queryAllByRole('button', { name: /\S/ });

@@ -9,16 +9,13 @@ import { useTheme } from '../../theme/theme';
 
 type TabIconProps = { focused: boolean; color: ColorValue; size: number };
 
-/** Onglets : Chat (barre masquée, navigation par le tiroir), Conversations, Documents, Profil (paramètres). */
 export default function AppTabsLayout() {
   const t = useT();
   const { colors } = useTheme();
   // Synchronisation hors ligne : au démarrage et au retour du réseau.
   useOfflineSync();
-  // Notifications locales : autorisation, réglages et ouverture de la bonne page au clic.
   useNotifications();
 
-  // Maquette : onglet actif = icône dorée et titre bleu gras ; onglets inactifs = icône et titre grisés.
   const icon =
     (name: IconName) =>
     ({ focused, size }: TabIconProps) => <Ionicons name={name} color={focused ? colors.accent : colors.textMuted} size={size} />;
@@ -33,7 +30,6 @@ export default function AppTabsLayout() {
         headerShown: false,
         animation: 'shift',
         tabBarLabel: label,
-        // Filet doré au-dessus de la barre, comme sur la maquette.
         tabBarStyle: { borderTopColor: colors.accent, borderTopWidth: 1, backgroundColor: colors.surface },
         sceneStyle: { backgroundColor: colors.background },
       }}

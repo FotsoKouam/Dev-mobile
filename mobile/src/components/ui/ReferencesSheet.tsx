@@ -12,7 +12,6 @@ interface Props {
   visible: boolean;
   references: Reference[];
   onClose: () => void;
-  /** Ouvre le passage cité dans son document. */
   onOpen?: (reference: Reference) => void;
 }
 

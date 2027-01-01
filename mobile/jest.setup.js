@@ -1,5 +1,3 @@
-/* global jest */
-// Mocks globaux des modules natifs utilisés par l'app (aucun appel réseau ni stockage réel en test).
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
@@ -18,10 +16,8 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-// SQLite réel (sql.js) à la place du module natif.
 jest.mock('expo-sqlite', () => require('./jest/expo-sqlite-mock'));
 
-// Stockage clé-valeur non sensible d'expo-sqlite (apparence) : en mémoire.
 jest.mock('expo-sqlite/kv-store', () => {
   const store = new Map();
   const Storage = {
@@ -39,7 +35,6 @@ jest.mock('expo-sqlite/kv-store', () => {
 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
-// Routeur simulé : les tests vérifient les navigations via `require('expo-router').router`.
 jest.mock('expo-router', () => {
   const router = {
     push: jest.fn(),
@@ -73,11 +68,9 @@ beforeEach(async () => {
   NetInfo.useNetInfo.mockReturnValue({ isConnected: true, isInternetReachable: true });
 });
 
-// Reanimated / Worklets n'ont pas de runtime natif sous Jest.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
-// Module de partage de fichiers (ouverture d'un document téléchargé).
 jest.mock(
   'expo-sharing',
   () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn(async () => {}) }),

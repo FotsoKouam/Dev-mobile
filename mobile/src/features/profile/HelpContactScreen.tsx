@@ -13,14 +13,12 @@ type Subject = (typeof SUBJECTS)[number];
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 1000;
 
-/** Lien « mailto: » : la version et le système aident le support, rien d'autre n'est ajouté. */
 export function supportMailUrl(email: string, subject: string, message: string): string {
   const version = Constants.expoConfig?.version ?? '';
   const body = `${message.trim()}\n\n---\nCampusIA ${version} (${Platform.OS})`;
   return `mailto:${email}?subject=${encodeURIComponent(`[CampusIA] ${subject}`)}&body=${encodeURIComponent(body)}`;
 }
 
-/** Contacter le support : prépare un e-mail dans l'application de messagerie, l'utilisateur l'envoie lui-même. */
 export function HelpContactScreen() {
   const { colors } = useTheme();
   const styles = useStyles();

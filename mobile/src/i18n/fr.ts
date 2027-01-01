@@ -135,7 +135,6 @@ export const fr = {
   drawerHelp: 'Aide',
   drawerClose: 'Fermer le menu',
 
-  // ── Documents ────────────────────────────────────────────────────────────
   tabDocuments: 'Documents',
   drawerDocuments: 'Mes documents',
   documentsTitle: 'Documents',
@@ -203,7 +202,6 @@ export const fr = {
   logoutConfirmMessage: 'Vous devrez vous reconnecter pour accéder à votre espace.',
   logoutConfirm: 'Se déconnecter',
 
-  // ── Mon Profil ───────────────────────────────────────────────────────────
   profileTitle: 'Mon Profil',
   profileRoleStudent: 'Étudiant',
   profileSpaces: 'Mes espaces',
@@ -211,7 +209,6 @@ export const fr = {
   profilePreferences: 'Préférences',
   profileHelp: 'Aide',
 
-  // ── Notifications ────────────────────────────────────────────────────────
   notificationsTitle: 'Notifications',
   notificationsAnswers: 'Nouvelles réponses',
   notificationsDocuments: 'Documents ajoutés',

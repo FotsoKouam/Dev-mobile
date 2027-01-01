@@ -21,7 +21,6 @@ export function ReferenceItem({
 }: {
   reference: Reference;
   showExcerpt?: boolean;
-  /** Flèche à droite : la ligne mène au passage. */
   chevron?: boolean;
 }) {
   const { colors } = useTheme();

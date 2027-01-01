@@ -15,27 +15,16 @@ export interface UseDocumentsResult {
   documents: CachedDocument[];
   loading: boolean;
   online: boolean;
-  /** Message d'erreur ou d'information (synchronisation, téléchargement). */
   message: string | null;
-  /** Espace occupé par les documents enregistrés sur le téléphone (octets). */
   storageBytes: number;
-  /** Progression (0 à 1) des téléchargements en cours, par identifiant de document. */
   progress: Record<string, number>;
   search: string;
   setSearch: (text: string) => void;
   download: (doc: CachedDocument) => Promise<void>;
   remove: (doc: CachedDocument) => Promise<void>;
-  /**
-   * Consulte un document. Téléchargé : ouvert (même sans réseau). Pas téléchargé : avec du réseau il est
-   * d'abord téléchargé puis ouvert ; sans réseau il est indisponible (`unavailable`).
-   */
   open: (doc: CachedDocument) => Promise<OpenResult | { kind: 'unavailable' } | undefined>;
 }
 
-/**
- * Documents autorisés : la liste vient du cache local (disponible hors ligne), rafraîchie à chaque
- * affichage quand le réseau est là. La recherche porte sur le cache : elle marche sans réseau.
- */
 export function useDocuments(): UseDocumentsResult {
   const online = useIsOnline();
   const onSessionExpired = useSessionExpired();
@@ -55,7 +44,6 @@ export function useDocuments(): UseDocumentsResult {
     setStorageBytes(await downloadedBytes(ctx.db));
   }, []);
 
-  // La recherche relit le cache local : aucun appel réseau à chaque lettre tapée.
   useEffect(() => {
     void reload();
   }, [search, reload]);
@@ -125,7 +113,6 @@ export function useDocuments(): UseDocumentsResult {
     async (doc: CachedDocument) => {
       const t = getStrings();
       let target = doc;
-      // Pas encore téléchargé, ou périmé et réseau disponible : on (re)télécharge avant d'ouvrir.
       const needsFetch = !doc.downloaded || !doc.localPath || (doc.outdated && online);
       if (needsFetch) {
         if (!online && (!doc.downloaded || !doc.localPath)) return { kind: 'unavailable' as const };

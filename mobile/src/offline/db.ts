@@ -69,7 +69,6 @@ CREATE TABLE IF NOT EXISTS local_conversation_folders (
 );
 `;
 
-/** v3 : documents autorisés et état de leur téléchargement sur le téléphone. */
 const SCHEMA_V3 = `
 CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY NOT NULL,
@@ -90,7 +89,6 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE INDEX IF NOT EXISTS idx_documents_name ON documents (name);
 `;
 
-/** v4 : réponses enregistrées par l'utilisateur et signalements de réponses incorrectes (envoyés dès que possible). */
 const SCHEMA_V4 = `
 CREATE TABLE IF NOT EXISTS saved_answers (
   message_id TEXT PRIMARY KEY NOT NULL,

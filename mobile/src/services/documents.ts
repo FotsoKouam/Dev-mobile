@@ -13,7 +13,6 @@ export interface DocumentsPage {
   total: number;
 }
 
-/** GET /api/me/documents?page=&limit=&search=&spaceId= → 200 (documents autorisés, disponibles) */
 export async function listUserDocuments(
   page = 1,
   limit = 20,
@@ -25,13 +24,11 @@ export async function listUserDocuments(
   return { items: dto.data, total: dto.meta.total };
 }
 
-/** GET /api/me/documents/manifest → 200 (id, version et empreinte de chaque document autorisé) */
 export async function fetchDocumentsManifest(): Promise<ManifestItem[]> {
   const dto = await apiRequest<{ items: ManifestItem[] }>('/api/me/documents/manifest');
   return dto.items;
 }
 
-/** Adresse et en-têtes pour télécharger un document (GET /api/me/documents/:id/download). */
 export async function documentDownloadRequest(
   documentId: string,
 ): Promise<{ url: string; headers: Record<string, string> }> {

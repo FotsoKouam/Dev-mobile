@@ -39,7 +39,6 @@ async function db() {
 }
 
 beforeEach(() => {
-  // Seuls nos simulacres sont remis à zéro : ceux d'expo-secure-store doivent rester actifs.
   for (const fn of [...Object.values(apiMock), ...Object.values(filesMock)]) {
     if (jest.isMockFunction(fn)) fn.mockReset();
   }

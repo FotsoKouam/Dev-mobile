@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 import { useTheme } from '../../theme/theme';
 
-/** Anneau doré en pointillés qui tourne (écran de chargement de la maquette). */
 export function DashedSpinner({ size = 44 }: { size?: number }) {
   const { colors } = useTheme();
   const turn = useRef(new Animated.Value(0)).current;

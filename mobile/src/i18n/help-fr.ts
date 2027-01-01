@@ -1,4 +1,3 @@
-/** Contenu de la rubrique Aide en français. help-en.ts suit exactement la même forme (vérifié par TypeScript). */
 export const helpFr = {
   guideIntro: 'Cinq étapes pour bien démarrer avec CampusIA.',
   guideStart: 'Poser une question',

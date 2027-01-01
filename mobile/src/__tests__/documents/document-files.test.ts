@@ -1,7 +1,6 @@
 import { DocumentDownloadError, downloadDocumentFile, localFileName } from '../../offline/document-files';
 import type { UserDocument } from '../../types/documents';
 
-// Faux stockage de fichiers en mémoire (le module natif n'existe pas en test).
 const mockFs = new Map<string, { size: number }>();
 const mockDownload = jest.fn();
 

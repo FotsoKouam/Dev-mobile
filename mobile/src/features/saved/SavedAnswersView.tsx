@@ -16,7 +16,6 @@ export interface SavedAnswersViewProps {
   onBack?: () => void;
 }
 
-/** Réponses gardées par l'étudiant, lisibles hors ligne ; un appui ouvre la conversation d'origine. */
 export function SavedAnswersView({ answers, loading, onOpen, onRemove, onBack }: SavedAnswersViewProps) {
   const { colors } = useTheme();
   const styles = useStyles();

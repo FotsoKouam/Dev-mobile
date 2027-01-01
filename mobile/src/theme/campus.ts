@@ -39,9 +39,7 @@ export interface Palette {
   online: string;
   offline: string;
   danger: string;
-  /** Fond pâle des pastilles d'icône rouges (documents PDF). */
   dangerSoft: string;
-  /** Rouge pour le texte (contraste 4,5:1 sur surface et background). */
   dangerText: string;
   warningBg: string;
   warningText: string;
