@@ -19,6 +19,12 @@ export class MessageCitationDto {
 
   @ApiProperty({ example: 1 })
   pageNumber: number;
+
+  @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
+  location?: string;
+
+  @ApiPropertyOptional({ description: 'Extrait cité (500 caractères au plus)' })
+  excerpt?: string;
 }
 
 export class MessageSourceDto {

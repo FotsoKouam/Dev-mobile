@@ -9,14 +9,18 @@ export interface CitationItem {
   documentName: string;
   spaceName: string;
   pageNumber: number;
+  location: string;
+  excerpt: string;
 }
 
 export interface ValidatedAnswer {
   answer: string;
   citations: CitationItem[];
 }
+import { passageLocation } from './passage-location.js';
 
 const logger = new Logger('CitationValidator');
+const EXCERPT_MAX_LENGTH = 500;
 
 /**
  * Valide et filtre les citations de la réponse générée.
@@ -83,6 +87,8 @@ export function validateCitations(
       documentName: p.documentName,
       spaceName: p.spaceName,
       pageNumber: p.pageNumber,
+      location: passageLocation(p.content, p.spaceName),
+      excerpt: p.content.slice(0, EXCERPT_MAX_LENGTH),
     };
   });
 
