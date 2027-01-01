@@ -121,7 +121,6 @@ export class ConversationsService {
     }
 
     const [items, total] = await this.conversationsRepository.findAndCount({
-      // Les conversations supprimées (archivées) n'apparaissent plus dans la liste.
       where: folderId
         ? { userId: user.id, folderId, status: ConversationStatus.ACTIVE }
         : { userId: user.id, status: ConversationStatus.ACTIVE },

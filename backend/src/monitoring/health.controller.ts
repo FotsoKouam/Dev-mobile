@@ -10,11 +10,6 @@ export interface ReadinessResponse {
   databaseLatencyMs: number;
 }
 
-/**
- * Supervision : `/api/health/ready` dit si le serveur peut vraiment répondre (base de données jointe).
- * À brancher sur la sonde de l'hébergeur (Render : « Health Check Path ») ou sur un outil externe.
- * `/health` (AppController) reste la sonde simple « le processus tourne ».
- */
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

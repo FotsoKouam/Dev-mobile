@@ -2,14 +2,8 @@ import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } fr
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
-/** Durée au-delà de laquelle une requête est signalée dans les journaux. */
 export const SLOW_REQUEST_MS = 1000;
 
-/**
- * Mesure de performance : journalise (niveau warn) toute requête plus lente que SLOW_REQUEST_MS,
- * avec méthode, route et durée. Ne journalise ni le corps, ni les en-têtes, ni les paramètres
- * de requête (ils peuvent contenir des données personnelles ou des jetons).
- */
 @Injectable()
 export class RequestTimingInterceptor implements NestInterceptor {
   private readonly logger = new Logger('Performance');

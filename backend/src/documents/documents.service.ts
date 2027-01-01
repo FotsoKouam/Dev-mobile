@@ -240,7 +240,6 @@ export class DocumentsService {
     // Détection du type et validation magic numbers
     const detected = this.detectFileType(file.buffer, file.originalname);
 
-    // Analyse antivirus avant toute écriture (fichier ou base)
     await this.virusScanService.assertClean(file.buffer, file.originalname);
 
     // Nom du document : fourni ou nom d'origine
@@ -319,7 +318,6 @@ export class DocumentsService {
     // Détection du type
     const detected = this.detectFileType(file.buffer, file.originalname);
 
-    // Analyse antivirus avant toute écriture (fichier ou base)
     await this.virusScanService.assertClean(file.buffer, file.originalname);
 
     // Exécution dans une transaction avec verrou pessimiste

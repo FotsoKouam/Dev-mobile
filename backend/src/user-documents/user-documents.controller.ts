@@ -33,7 +33,6 @@ export class UserDocumentsController {
     return this.userDocumentsService.list(user, query);
   }
 
-  // Doit rester déclarée avant « :id/download » pour ne pas être prise pour un identifiant
   @Get('manifest')
   @ApiOperation({ summary: 'Liste légère des documents autorisés pour la synchronisation hors connexion' })
   @ApiOkResponse({ type: UserDocumentsManifestResponseDto })

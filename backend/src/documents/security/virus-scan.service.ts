@@ -7,20 +7,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Socket } from 'node:net';
 
-/** Chaîne de test standard (EICAR) : inoffensive, mais tous les antivirus la détectent. */
 const EICAR_SIGNATURE = 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*';
 
 const CHUNK_SIZE = 64 * 1024;
 const SCAN_TIMEOUT_MS = 15_000;
 
-/**
- * Analyse antivirus d'un fichier avant son enregistrement.
- *
- * - Contrôle intégré, toujours actif : détection de la chaîne de test EICAR.
- * - Contrôle ClamAV, actif si `CLAMAV_HOST` est défini (protocole INSTREAM, port 3310 par défaut).
- *   Si ClamAV est configuré mais injoignable, l'import est refusé (503) : on ne laisse
- *   jamais passer un fichier non analysé quand l'analyse est demandée.
- */
 @Injectable()
 export class VirusScanService {
   private readonly logger = new Logger(VirusScanService.name);
@@ -36,7 +27,6 @@ export class VirusScanService {
     return !!this.host;
   }
 
-  /** Lève une erreur si le fichier est infecté ou si l'analyse demandée n'a pas pu avoir lieu. */
   async assertClean(buffer: Buffer, filename: string): Promise<void> {
     if (buffer.includes(EICAR_SIGNATURE)) {
       this.logger.warn(`Fichier refusé (signature de test antivirus) : ${filename}`);
@@ -69,12 +59,10 @@ export class VirusScanService {
     }
   }
 
-  /** Réponse ClamAV : « stream: OK » ou « stream: <nom> FOUND ». */
   static isInfected(verdict: string): boolean {
     return verdict.trim().endsWith('FOUND');
   }
 
-  /** Découpe en blocs précédés de leur taille (4 octets), terminés par un bloc vide. */
   static frameForInstream(buffer: Buffer): Buffer[] {
     const frames: Buffer[] = [];
     for (let offset = 0; offset < buffer.length; offset += CHUNK_SIZE) {
