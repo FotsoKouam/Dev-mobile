@@ -293,5 +293,14 @@ describe('SearchService', () => {
       expect(result.citations).toHaveLength(1);
       expect(result.citations[0].documentName).toBe('Cours_Graphes.pdf');
     });
+
+    it('réponse introuvable → aucune source renvoyée', async () => {
+      queryBuilderMock.getRawMany.mockResolvedValue([
+        { chunkId: 'c1', documentName: 'Cours.pdf', spaceName: 'ISI', pageNumber: 1, content: 'Graphes', distance: '0.5' },
+      ]);
+      llmServiceMock.generate.mockResolvedValue({ text: NO_INFO_FALLBACK });
+      const result = await service.searchAndAnswer({ id: 'student-1' }, { question: 'Recette du ndolé ?' });
+      expect(result).toMatchObject({ answer: NO_INFO_FALLBACK, citations: [], sources: [] });
+    });
   });
 });

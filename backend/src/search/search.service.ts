@@ -68,7 +68,7 @@ export class SearchService {
     return {
       answer: validated.answer,
       citations: validated.citations,
-      sources,
+      sources: validated.citations.length > 0 ? sources : [],
       generation: { model: llmResult.model, temperature: llmResult.temperature, historyTurns: history.length },
     };
   }

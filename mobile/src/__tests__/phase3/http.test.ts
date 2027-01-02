@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { ApiError, apiRequest } from '../../services/http';
-import { postMessage, toReferences } from '../../services/conversations';
+import { postMessage, toChatMessage, toReferences } from '../../services/conversations';
 
 jest.mock('../../config/env', () => ({ API_URL: 'https://api.example.test/', ANDROID_CLIENT_ID: '' }));
 
@@ -43,6 +43,14 @@ describe('apiRequest', () => {
 });
 
 describe('service conversations', () => {
+  it('une réponse sans citation n’affiche aucune référence', () => {
+    const message = toChatMessage({
+      id: 'm', conversationId: 'c', role: 'assistant', content: 'Je ne trouve pas cette information.', createdAt: '', citations: [],
+      sources: [{ chunkId: 'k', documentId: 'd', documentName: 'A.pdf', spaceId: 's', spaceName: '', pageNumber: 1, content: 'x' }],
+    });
+    expect(message.references).toEqual([]);
+  });
+
   it('POST /messages avec { question } et convertit citations + sources en références', async () => {
     fetchMock.mockResolvedValue(
       json(201, {
