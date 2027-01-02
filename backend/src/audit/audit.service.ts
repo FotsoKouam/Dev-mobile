@@ -20,6 +20,12 @@ import { AuditActionQuery, AuditResult } from './audit.enums.js';
 const MAX_PERIOD_DAYS = 366;
 const DEFAULT_PERIOD_DAYS = 30;
 
+const CONNECTION_ACTIONS = new Set<string>([
+  AuditActionQuery.LOGIN_SUCCESS,
+  AuditActionQuery.LOGIN_FAILURE,
+  AuditActionQuery.LOGOUT,
+]);
+
 @Injectable()
 export class AuditService {
   constructor(
@@ -129,6 +135,10 @@ export class AuditService {
         qb.andWhere("auditLog.action = 'login_success'");
       } else if (query.action === AuditActionQuery.LOGOUT) {
         qb.andWhere("auditLog.action = 'logout'");
+      } else if (query.action === AuditActionQuery.ADMINISTRATION) {
+        qb.andWhere("auditLog.action NOT IN ('login_success', 'login_failed', 'login_failure', 'logout')");
+      } else {
+        qb.andWhere('auditLog.action = :action', { action: query.action });
       }
     }
 
@@ -339,7 +349,7 @@ export class AuditService {
       createdAt: log.createdAt instanceof Date ? log.createdAt.toISOString() : new Date(log.createdAt).toISOString(),
       action: normalizedAction,
       result,
-      target: null, // Pas de colonne channel en base, renvoie null comme convenu
+      target: CONNECTION_ACTIONS.has(normalizedAction) ? null : (log.target ?? null),
       user: log.actorUser
         ? {
             id: log.actorUser.id,

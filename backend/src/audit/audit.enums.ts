@@ -4,6 +4,7 @@ export enum AuditActionQuery {
   LOGOUT = 'logout',
   DOCUMENT_DOWNLOAD = 'document_download',
   DOCUMENT_DELETE = 'document_delete',
+  ADMINISTRATION = 'administration',
 }
 
 export enum AuditResult {
