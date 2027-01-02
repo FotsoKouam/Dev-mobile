@@ -11,6 +11,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL, ANDROID_CLIENT_ID } from '../config/env';
 import { useT } from '../i18n';
+import { routes } from '../navigation/routes';
 import { fonts } from '../theme/campus';
 import { makeStyles, useTheme } from '../theme/theme';
 import { markOnboardingSeen } from '../services/onboarding';
@@ -120,10 +121,10 @@ export default function LoginScreen() {
       </Pressable>
 
       <View style={styles.linksContainer}>
-        <Pressable accessibilityRole="link">
+        <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push(routes.terms)} testID="login-terms">
           <Text style={styles.link}>{t.termsLink}</Text>
         </Pressable>
-        <Pressable accessibilityRole="link">
+        <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push(routes.legal)} testID="login-legal">
           <Text style={styles.link}>{t.legalLink}</Text>
         </Pressable>
       </View>
