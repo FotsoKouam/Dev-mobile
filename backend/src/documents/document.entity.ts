@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { BaseEntity } from '../common/base.entity.js';
 import { DocumentFileType, DocumentStatus } from './document.enums.js';
@@ -41,19 +41,18 @@ export class Document extends BaseEntity {
   @JoinColumn({ name: 'current_version_id' })
   currentVersion?: Relation<DocumentVersion | null>;
 
-  /** Suppression logique : un document supprimé reste en base mais n'est plus jamais servi ni cherché. */
-  @Column({ type: 'timestamptz', nullable: true })
-  deletedAt?: Date | null;
-
-  @Column({ type: 'uuid', nullable: true })
-  deletedById?: string | null;
-
   @Column({ type: 'uuid' })
   uploadedById: string;
 
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'uploaded_by_id' })
   uploadedBy: Relation<User>;
+
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+  deletedAt?: Date | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  deletedById?: string | null;
 
   @OneToMany(() => DocumentVersion, (v) => v.document)
   versions: Relation<DocumentVersion[]>;

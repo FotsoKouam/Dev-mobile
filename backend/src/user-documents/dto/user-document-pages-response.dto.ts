@@ -1,12 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-
-export class DocumentPageDto {
-  @ApiProperty({ example: 1 })
-  pageNumber: number;
-
-  @ApiProperty()
-  text: string;
-}
+import { DocumentPageDto } from '../../documents/dto/document-page.dto.js';
 
 export class UserDocumentPagesResponseDto {
   @ApiProperty()

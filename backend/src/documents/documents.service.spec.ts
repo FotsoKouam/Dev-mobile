@@ -125,6 +125,59 @@ describe('DocumentsService', () => {
     });
   });
 
+  describe('suppression et relance', () => {
+    const space = { id: 'space-1', schoolId: 'school-1', scopeProgramId: 'program-1' };
+    const assign = (code: string, programId: string | null = null) => {
+      assignmentsRepo.find = vi.fn().mockResolvedValue([{ programId, role: { code } }]);
+    };
+
+    beforeEach(() => {
+      documentsRepo.findOne = vi.fn().mockResolvedValue({
+        id: 'doc-1',
+        status: DocumentStatus.ERROR,
+        currentVersionId: 'ver-1',
+        space,
+      });
+    });
+
+    it('garde le document en base avec la date, l auteur et une trace d audit', async () => {
+      await service.remove('doc-1', { id: 'admin', isPlatformAdmin: true });
+      expect(documentsRepo.update).toHaveBeenCalledWith('doc-1', { deletedAt: expect.any(Date), deletedById: 'admin' });
+      expect(auditLogsRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'document_delete', target: 'document:doc-1', actorUserId: 'admin' }),
+      );
+    });
+
+    it('accepte le personnel de la filière et l administrateur de l école', async () => {
+      assign('staff', 'program-1');
+      await expect(service.remove('doc-1', { id: 'u' })).resolves.toBeUndefined();
+      assign('school_admin');
+      await expect(service.remove('doc-1', { id: 'u' })).resolves.toBeUndefined();
+      expect(assignmentsRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: 'u', schoolId: 'school-1', status: 'active' } }),
+      );
+    });
+
+    it('refuse une autre filière, un étudiant et une autre école', async () => {
+      assign('staff', 'program-2');
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      assign('student', 'program-1');
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      assignmentsRepo.find = vi.fn().mockResolvedValue([]);
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      expect(documentsRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('relance seulement un document en erreur', async () => {
+      const findOne = vi.spyOn(service, 'findOne').mockResolvedValue({ id: 'doc-1' } as any);
+      await service.reprocess('doc-1', { id: 'admin', isPlatformAdmin: true });
+      expect(ingestionService.process).toHaveBeenCalledWith('ver-1');
+      expect(findOne).toHaveBeenCalledWith('doc-1');
+      documentsRepo.findOne.mockResolvedValue({ id: 'doc-1', status: DocumentStatus.AVAILABLE, space });
+      await expect(service.reprocess('doc-1', { id: 'admin', isPlatformAdmin: true })).rejects.toThrow(ConflictException);
+    });
+  });
+
   describe('antivirus', () => {
     it('un fichier infecté est refusé et rien n’est enregistré', async () => {
       const spaceQbMock: any = {
@@ -627,7 +680,6 @@ describe('DocumentsService', () => {
     it('regroupe pending, ocr, segmentation, indexing dans processing', async () => {
       const qbMock: any = {
         leftJoin: vi.fn().mockReturnThis(),
-        andWhere: vi.fn().mockReturnThis(),
         select: vi.fn().mockReturnThis(),
         addSelect: vi.fn().mockReturnThis(),
         groupBy: vi.fn().mockReturnThis(),
@@ -646,38 +698,5 @@ describe('DocumentsService', () => {
       expect(stats.processing).toBe(5);
       expect(stats.error).toBe(1);
     });
-  });
-});
-
-describe('DocumentsService.remove (suppression logique)', () => {
-  const build = (doc: unknown) => {
-    const documents = { findOne: vi.fn().mockResolvedValue(doc), update: vi.fn() };
-    const audit = { create: vi.fn((d) => d), save: vi.fn() };
-    const service = new DocumentsService(
-      documents as any, {} as any, {} as any, {} as any, audit as any,
-      {} as any, {} as any, {} as any, {} as any,
-    );
-    return { service, documents, audit };
-  };
-  const admin = { id: 'admin', isPlatformAdmin: true };
-
-  it('marks the document as deleted and writes an audit entry', async () => {
-    const { service, documents, audit } = build({ id: 'd1', space: { schoolId: 's1' } });
-    await service.remove('d1', admin);
-    expect(documents.update).toHaveBeenCalledWith('d1', { deletedAt: expect.any(Date), deletedById: 'admin' });
-    expect(audit.save).toHaveBeenCalled();
-  });
-
-  it('returns 404 when already deleted', async () => {
-    const { service, documents } = build({ id: 'd1', deletedAt: new Date(), space: {} });
-    await expect(service.remove('d1', admin)).rejects.toThrow('Document introuvable');
-    expect(documents.update).not.toHaveBeenCalled();
-  });
-
-  it('forbids a school admin from deleting another school document', async () => {
-    const { service } = build({ id: 'd1', space: { schoolId: 's2' } });
-    await expect(
-      service.remove('d1', { id: 'u', roles: ['school_admin'], schoolId: 's1' }),
-    ).rejects.toThrow('autre école');
   });
 });

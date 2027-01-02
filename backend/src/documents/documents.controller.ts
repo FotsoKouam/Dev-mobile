@@ -25,6 +25,7 @@ import {
   ApiConsumes,
   ApiForbiddenResponse,
   ApiInternalServerErrorResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -36,11 +37,14 @@ import { DocumentsService } from './documents.service.js';
 import type { UploadedFilePayload } from './documents.service.js';
 import { QueryDocumentDto } from './dto/query-document.dto.js';
 import { UploadDocumentDto } from './dto/upload-document.dto.js';
+import { DocumentPageDto } from './dto/document-page.dto.js';
 import { DocumentResponseDto } from './dto/document-response.dto.js';
 import { DocumentStatsResponseDto } from './dto/document-stats-response.dto.js';
 import { DocumentVersionResponseDto } from './dto/document-version-response.dto.js';
 import { DocumentVerifyResponseDto } from './dto/document-verify-response.dto.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator.js';
 
 @ApiTags('documents')
@@ -77,21 +81,6 @@ export class DocumentsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<DocumentResponseDto> {
     return this.documentsService.findOne(id);
-  }
-
-  @Delete('documents/:id')
-  @RequirePermissions('replace_or_delete_document')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Supprimer un document (suppression logique)' })
-  @ApiNotFoundResponse({ description: 'Document introuvable ou déjà supprimé' })
-  @ApiForbiddenResponse({ description: 'Droits insuffisants' })
-  async remove(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Req() req: any,
-    @Ip() ipAddress: string,
-    @Headers('user-agent') userAgent: string,
-  ): Promise<void> {
-    await this.documentsService.remove(id, req.user, ipAddress, userAgent);
   }
 
   @Post('spaces/:spaceId/documents')
@@ -137,6 +126,36 @@ export class DocumentsController {
     return this.documentsService.addVersion(id, file, user);
   }
 
+  @Delete('documents/:id')
+  @RequirePermissions('replace_or_delete_document')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Supprimer un document (suppression logique)' })
+  @ApiNoContentResponse({ description: 'Document retiré de la recherche, du portail et des téléphones' })
+  @ApiForbiddenResponse({ description: 'Personnel hors filière ou permissions insuffisantes' })
+  @ApiNotFoundResponse({ description: 'Document introuvable' })
+  async remove(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Ip() ipAddress: string,
+    @Headers('user-agent') userAgent: string,
+  ): Promise<void> {
+    await this.documentsService.remove(id, user, ipAddress, userAgent);
+  }
+
+  @Post('documents/:id/reprocess')
+  @RequirePermissions('replace_or_delete_document')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Relancer le traitement d un document en erreur' })
+  @ApiForbiddenResponse({ description: 'Personnel hors filière ou permissions insuffisantes' })
+  @ApiNotFoundResponse({ description: 'Document introuvable' })
+  @ApiConflictResponse({ description: 'Le document n est pas en erreur' })
+  async reprocess(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<DocumentResponseDto> {
+    return this.documentsService.reprocess(id, user);
+  }
+
   @Get('documents/:id/versions')
   @RequirePermissions('manage_programs')
   @ApiOperation({ summary: 'Historique des versions d un document' })
@@ -150,6 +169,15 @@ export class DocumentsController {
     const p = page ? parseInt(page, 10) : 1;
     const l = limit ? parseInt(limit, 10) : 10;
     return this.documentsService.getVersions(id, p, l);
+  }
+
+  @Get('documents/:id/pages')
+  @RequirePermissions('manage_programs')
+  @ApiOperation({ summary: 'Lire le texte extrait d un document, page par page' })
+  @ApiOkResponse({ type: [DocumentPageDto] })
+  @ApiNotFoundResponse({ description: 'Document introuvable' })
+  getPages(@Param('id', new ParseUUIDPipe()) id: string): Promise<DocumentPageDto[]> {
+    return this.documentsService.getPages(id);
   }
 
   @Get('documents/:id/download')

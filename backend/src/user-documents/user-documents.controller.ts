@@ -1,9 +1,10 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Res, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -43,13 +44,15 @@ export class UserDocumentsController {
 
   @Get(':id/pages')
   @ApiOperation({ summary: 'Texte d un document autorisé, page par page (PDF, images, Word, PowerPoint)' })
+  @ApiQuery({ name: 'page', required: false, description: 'Page citée : renvoie cette page et ses voisines' })
   @ApiOkResponse({ type: UserDocumentPagesResponseDto })
   @ApiNotFoundResponse({ description: 'Document introuvable ou non autorisé' })
   pages(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page?: number,
   ): Promise<UserDocumentPagesResponseDto> {
-    return this.userDocumentsService.pages(user, id);
+    return this.userDocumentsService.pages(user, id, page);
   }
 
   @Get(':id/download')
