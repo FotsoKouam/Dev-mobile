@@ -8,6 +8,11 @@ interface PageDto {
   meta: { page: number; limit: number; total: number };
 }
 
+export interface DocumentPage {
+  pageNumber: number;
+  text: string;
+}
+
 export interface DocumentsPage {
   items: UserDocument[];
   total: number;
@@ -27,6 +32,13 @@ export async function listUserDocuments(
 export async function fetchDocumentsManifest(): Promise<ManifestItem[]> {
   const dto = await apiRequest<{ items: ManifestItem[] }>('/api/me/documents/manifest');
   return dto.items;
+}
+
+export async function fetchDocumentPages(documentId: string, page: number): Promise<DocumentPage[]> {
+  const dto = await apiRequest<{ pages: DocumentPage[] }>(`/api/me/documents/${encodeURIComponent(documentId)}/pages`, {
+    query: { page },
+  });
+  return dto.pages;
 }
 
 export async function documentDownloadRequest(

@@ -10,8 +10,11 @@ export const routes = {
   documents: '/documents' as Href,
   search: '/search' as Href,
   saved: '/chat/saved' as Href,
-  reference: (r: { name: string; location?: string; page?: number; excerpt?: string }) =>
-    `/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}` as Href,
+  reference: (r: { name: string; location?: string; page?: number; excerpt?: string; documentId?: string }) =>
+    `/reference?name=${encodeURIComponent(r.name)}&location=${encodeURIComponent(r.location ?? '')}&page=${r.page ?? ''}&excerpt=${encodeURIComponent(r.excerpt ?? '')}${r.documentId ? `&documentId=${encodeURIComponent(r.documentId)}` : ''}` as Href,
+  assistance: '/assistance' as Href,
+  interventions: '/assistance/history' as Href,
+  intervention: (id: string) => `/assistance/${encodeURIComponent(id)}` as Href,
   newFolder: '/conversations/new-folder' as Href,
   folder: (id: string) => `/conversations/folder/${id}` as Href,
   newChatInFolder: (folderId: string) => `/chat?folderId=${encodeURIComponent(folderId)}` as Href,
@@ -33,6 +36,7 @@ export const drawerRoutes: Record<DrawerDestination, Href> = {
   documents: routes.documents,
   search: routes.search,
   saved: routes.saved,
+  assistance: routes.assistance,
   settings: routes.settings,
   help: routes.help,
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ReferencesSheet } from '../../components/ui/ReferencesSheet';
 import { ReferenceViewerView } from '../../features/chat/ReferenceViewerView';
 import { routes } from '../../navigation/routes';
@@ -80,6 +80,20 @@ describe('document de plusieurs pages', () => {
   it('affiche toutes les pages avec le passage surligné', async () => {
     await render(<ReferenceViewerView documentName="Cours.pdf" page={4} excerpt={passage.content} text={text} onBack={jest.fn()} />);
     expect(screen.getByText('p. 5')).toBeTruthy();
+    expect(screen.getByTestId('reference-highlight').props.children).toBe(passage.content);
+  });
+
+  it('ouvre la bonne page même si le passage est coupé sur plusieurs lignes', async () => {
+    await render(
+      <ReferenceViewerView
+        documentName="Cours.pdf"
+        page={4}
+        excerpt={'Le passage cité\nse trouve en   page quatre.'}
+        text={text}
+        onBack={jest.fn()}
+      />,
+    );
+    expect(within(screen.getByTestId('reference-target-page')).getByText('p. 4')).toBeTruthy();
     expect(screen.getByTestId('reference-highlight').props.children).toBe(passage.content);
   });
 });

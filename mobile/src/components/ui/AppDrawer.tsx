@@ -9,7 +9,7 @@ import { DrawerWaves } from './DrawerWaves';
 import { ConnectionStatus } from './ConnectionStatus';
 import { Ionicons, type IconName } from './icon';
 
-export type DrawerDestination = 'conversations' | 'documents' | 'search' | 'saved' | 'settings' | 'help';
+export type DrawerDestination = 'conversations' | 'documents' | 'search' | 'saved' | 'assistance' | 'settings' | 'help';
 
 interface Props {
   visible: boolean;
@@ -26,6 +26,7 @@ const ITEMS: { key: DrawerDestination; label: keyof Strings; icon: IconName }[] 
   { key: 'documents', label: 'drawerDocuments', icon: 'document-text-outline' },
   { key: 'search', label: 'drawerSearch', icon: 'search-outline' },
   { key: 'saved', label: 'drawerSaved', icon: 'bookmark-outline' },
+  { key: 'assistance', label: 'drawerAssistance', icon: 'scan-outline' },
   { key: 'settings', label: 'drawerSettings', icon: 'settings-outline' },
   { key: 'help', label: 'drawerHelp', icon: 'help-circle-outline' },
 ];

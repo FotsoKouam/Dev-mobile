@@ -1,4 +1,4 @@
-import { documentDownloadRequest, fetchDocumentsManifest, listUserDocuments } from '../../services/documents';
+import { documentDownloadRequest, fetchDocumentPages, fetchDocumentsManifest, listUserDocuments } from '../../services/documents';
 
 jest.mock('../../config/env', () => ({ API_URL: 'https://api.example.test/', ANDROID_CLIENT_ID: '' }));
 jest.mock('../../services/session', () => ({ getAccessToken: jest.fn().mockResolvedValue('jeton-test') }));
@@ -43,5 +43,11 @@ describe('API documents', () => {
     const req = await documentDownloadRequest('d 1');
     expect(req.url).toBe('https://api.example.test/api/me/documents/d%201/download');
     expect(req.headers).toEqual({ Authorization: 'Bearer jeton-test' });
+  });
+
+  it('GET /api/me/documents/:id/pages : page citée et voisines', async () => {
+    fetchMock.mockResolvedValue(json(200, { documentId: 'd1', pages: [{ pageNumber: 12, text: 'Texte' }] }));
+    expect(await fetchDocumentPages('d1', 12)).toEqual([{ pageNumber: 12, text: 'Texte' }]);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.example.test/api/me/documents/d1/pages?page=12');
   });
 });

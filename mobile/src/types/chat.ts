@@ -5,6 +5,7 @@ export type MessageStatus = 'sent' | 'sending' | 'pending' | 'failed';
 
 export interface Reference {
   id: string;
+  documentId?: string;
   documentName: string;
   /** Chapitre, exercice ou espace d'origine du passage. */
   location?: string;

@@ -69,7 +69,17 @@ beforeEach(async () => {
 });
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+jest.mock('react-native-reanimated', () => {
+  const { useRef } = require('react');
+  const { View, Text } = require('react-native');
+  const shared = (value) => ({ value, get() { return this.value; }, set(next) { this.value = next; } });
+  return {
+    __esModule: true,
+    default: { View, Text },
+    useSharedValue: (initial) => useRef(shared(initial)).current,
+    useAnimatedStyle: (style) => style(),
+  };
+});
 
 jest.mock(
   'expo-sharing',

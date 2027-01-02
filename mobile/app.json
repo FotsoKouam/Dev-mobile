@@ -40,7 +40,29 @@
       ],
       "expo-sqlite",
       "./plugins/with-upload-signing",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "CampusIA utilise la caméra pour lire le QR code d'un objet et prendre les photos d'une intervention.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "@reactvision/react-viro",
+        {
+          "telemetry": false,
+          "android": {
+            "xRMode": [
+              "AR"
+            ]
+          },
+          "ios": {
+            "cameraUsagePermission": "CampusIA utilise la caméra pour lire le QR code d'un objet et prendre les photos d'une intervention."
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

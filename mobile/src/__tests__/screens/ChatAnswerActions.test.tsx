@@ -69,4 +69,16 @@ describe('actions sur une réponse', () => {
     await setup({ onToggleSave: undefined, onReport: undefined });
     expect(screen.queryByTestId('answer-save-a1')).toBeNull();
   });
+
+  it('copie et partage la réponse seulement', async () => {
+    const onCopy = jest.fn();
+    const onShare = jest.fn();
+    await setup({ onCopy, onShare });
+    expect(screen.queryByTestId('answer-copy-q1')).toBeNull();
+    await fireEvent.press(screen.getByTestId('answer-copy-a1'));
+    expect(onCopy).toHaveBeenCalledWith(answer);
+    expect(screen.getByText(fr.answerCopied)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('answer-share-a1'));
+    expect(onShare).toHaveBeenCalledWith(answer);
+  });
 });

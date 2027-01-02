@@ -23,6 +23,7 @@ export default function RootLayout() {
         <Stack.Screen name="loading" />
         <Stack.Screen name="(app)" />
         <Stack.Screen name="reference" />
+        <Stack.Screen name="assistance" />
       </Stack>
     </SafeAreaProvider>
   );

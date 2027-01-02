@@ -66,7 +66,7 @@ describe('service conversations', () => {
     expect(url).toBe('https://api.example.test/api/conversations/c/messages');
     expect(JSON.parse(init.body)).toEqual({ question: 'Q ?' });
     expect(res.assistantMessage.references).toEqual([
-      { id: 'k1', documentName: 'Cours.pdf', location: 'Maths', page: 12, excerpt: 'extrait' },
+      { id: 'k1', documentId: 'd', documentName: 'Cours.pdf', location: 'Maths', page: 12, excerpt: 'extrait' },
     ]);
   });
 
@@ -75,6 +75,6 @@ describe('service conversations', () => {
       citations: null,
       sources: [{ chunkId: 'k', documentId: 'd', documentName: 'A.pdf', spaceId: 's', spaceName: '', pageNumber: 1, content: 'x' }],
     });
-    expect(refs).toEqual([{ id: 'k', documentName: 'A.pdf', location: undefined, page: 1, excerpt: 'x' }]);
+    expect(refs).toEqual([{ id: 'k', documentId: 'd', documentName: 'A.pdf', location: undefined, page: 1, excerpt: 'x' }]);
   });
 });

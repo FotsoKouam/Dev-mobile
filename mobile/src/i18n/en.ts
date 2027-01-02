@@ -1,4 +1,5 @@
 import type { fr } from './fr';
+import { assistanceEn } from './assistance-en';
 import { helpEn } from './help-en';
 
 export const en: typeof fr = {
@@ -118,6 +119,7 @@ export const en: typeof fr = {
   drawerMyConversations: 'My conversations',
   drawerSettings: 'Settings',
   drawerHelp: 'Help',
+  drawerAssistance: 'AR assistance',
   drawerClose: 'Close menu',
 
   tabDocuments: 'Documents',
@@ -154,6 +156,9 @@ export const en: typeof fr = {
   savedAnswerOpen: (title: string) => `Open conversation ${title}`,
   drawerSaved: 'Saved answers',
   drawerSearch: 'Search',
+  answerCopy: 'Copy answer',
+  answerCopied: 'Answer copied',
+  answerShare: 'Share answer',
   answerSave: 'Save answer',
   answerUnsave: 'Remove from saved answers',
   answerReport: 'Report as incorrect',
@@ -211,6 +216,8 @@ export const en: typeof fr = {
   helpTerms: 'Terms of use',
   helpLegal: 'Legal notice',
   help: helpEn,
+
+  assist: assistanceEn,
 
   error401: 'Invalid credentials. Please try again.',
   error403: 'Access denied. Your account is not authorised.',

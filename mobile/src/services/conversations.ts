@@ -60,11 +60,12 @@ export function toReferences(dto: Pick<MessageDto, 'citations' | 'sources'>): Re
   const seen = new Set<string>();
   const refs: Reference[] = [];
 
-  const push = (chunkId: string, documentName: string, spaceName: string, page: number) => {
+  const push = (chunkId: string, documentId: string, documentName: string, spaceName: string, page: number) => {
     if (seen.has(chunkId)) return;
     seen.add(chunkId);
     refs.push({
       id: chunkId,
+      documentId,
       documentName,
       location: spaceName || undefined,
       page,
@@ -75,9 +76,9 @@ export function toReferences(dto: Pick<MessageDto, 'citations' | 'sources'>): Re
   if (citations.length > 0) {
     [...citations]
       .sort((a, b) => a.marker - b.marker)
-      .forEach((c) => push(c.chunkId, c.documentName, c.spaceName, c.pageNumber));
+      .forEach((c) => push(c.chunkId, c.documentId, c.documentName, c.spaceName, c.pageNumber));
   } else {
-    sources.forEach((s) => push(s.chunkId, s.documentName, s.spaceName, s.pageNumber));
+    sources.forEach((s) => push(s.chunkId, s.documentId, s.documentName, s.spaceName, s.pageNumber));
   }
   return refs;
 }

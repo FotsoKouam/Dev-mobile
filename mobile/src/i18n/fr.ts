@@ -1,3 +1,4 @@
+import { assistanceFr } from './assistance-fr';
 import { helpFr } from './help-fr';
 
 export const fr = {
@@ -121,6 +122,7 @@ export const fr = {
   drawerMyConversations: 'Mes conversations',
   drawerSettings: 'Paramètres',
   drawerHelp: 'Aide',
+  drawerAssistance: 'Assistance AR',
   drawerClose: 'Fermer le menu',
 
   tabDocuments: 'Documents',
@@ -157,6 +159,9 @@ export const fr = {
   savedAnswerOpen: (title: string) => `Ouvrir la conversation ${title}`,
   drawerSaved: 'Réponses enregistrées',
   drawerSearch: 'Recherche',
+  answerCopy: 'Copier la réponse',
+  answerCopied: 'Réponse copiée',
+  answerShare: 'Partager la réponse',
   answerSave: 'Enregistrer la réponse',
   answerUnsave: 'Retirer des réponses enregistrées',
   answerReport: 'Signaler comme incorrecte',
@@ -214,6 +219,8 @@ export const fr = {
   helpTerms: "Conditions d'utilisation",
   helpLegal: 'Mentions légales',
   help: helpFr,
+
+  assist: assistanceFr,
 
   error401: 'Identifiants invalides. Veuillez réessayer.',
   error403: "Accès refusé. Votre compte n'est pas autorisé.",

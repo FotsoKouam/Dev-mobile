@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { getSessionUser } from '../services/session';
 
+
 export type Db = SQLite.SQLiteDatabase;
 
 const SCHEMA_V1 = `
@@ -95,7 +96,41 @@ CREATE TABLE IF NOT EXISTS answer_reports (
 CREATE INDEX IF NOT EXISTS idx_answer_reports_status ON answer_reports (status, created_at);
 `;
 
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
+const SCHEMA_V5 = `
+CREATE TABLE IF NOT EXISTS assistance_sheets (
+  code TEXT PRIMARY KEY NOT NULL,
+  payload TEXT NOT NULL,
+  cached_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS interventions (
+  id TEXT PRIMARY KEY NOT NULL,
+  sheet_code TEXT NOT NULL,
+  sheet_name TEXT NOT NULL,
+  step_titles TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_interventions_started ON interventions (started_at);
+CREATE TABLE IF NOT EXISTS intervention_steps (
+  intervention_id TEXT NOT NULL,
+  step_index INTEGER NOT NULL,
+  confirmed_at TEXT NOT NULL,
+  PRIMARY KEY (intervention_id, step_index)
+);
+CREATE TABLE IF NOT EXISTS intervention_photos (
+  id TEXT PRIMARY KEY NOT NULL,
+  intervention_id TEXT NOT NULL,
+  step_index INTEGER NOT NULL,
+  uri TEXT NOT NULL,
+  aspect_ratio REAL NOT NULL,
+  markers TEXT NOT NULL,
+  note TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_intervention_photos ON intervention_photos (intervention_id, step_index);
+`;
+
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5];
 const SCHEMA_VERSION = MIGRATIONS.length;
 
 export function userKeyOf(identity: string): string {
