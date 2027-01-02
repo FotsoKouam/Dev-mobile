@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ViewChild, TemplateRef, AfterViewInit, signal } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, TemplateRef, AfterViewInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +27,9 @@ import {
   PageMeta,
 } from '../../core/api/models/user.model';
 import { School, Program } from '../../core/api/models/school.model';
+import { runForEach } from '../../core/run-for-each';
+import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
+import { SelectionBarComponent } from '../../shared/ui/selection-bar/selection-bar.component';
 import { I18N_FR } from '../../shared/i18n/fr';
 
 @Component({
@@ -45,6 +48,8 @@ import { I18N_FR } from '../../shared/i18n/fr';
     UserFormComponent,
     UserDetailComponent,
     UserStatusDialogComponent,
+    ConfirmDialogComponent,
+    SelectionBarComponent,
   ],
   templateUrl: './users.component.html',
   styleUrl: './users.component.css',
@@ -106,6 +111,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
   readonly isStatusDialogOpen = signal<boolean>(false);
   readonly userForStatusAction = signal<User | null>(null);
   readonly submittingStatus = signal<boolean>(false);
+
+  readonly selection = signal<User[]>([]);
+  readonly confirmingSuspend = signal(false);
+  readonly applyingSelection = signal(false);
+  readonly toSuspend = computed(() =>
+    this.selection().filter((user) => user.status === 'active' && user.id !== this.currentUserId),
+  );
+  readonly toActivate = computed(() => this.selection().filter((user) => user.status === 'suspended'));
 
   // Colonnes DataTable
   columns: ColumnDef<User>[] = [];
@@ -192,12 +205,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
   private initColumns(): void {
     this.columns = [
       { key: 'name', header: this.i18n.users.table.name, template: this.cellNameTpl },
-      { key: 'school', header: this.i18n.users.table.school, width: '180px', template: this.cellSchoolTpl },
-      { key: 'program', header: this.i18n.users.table.program, width: '130px', template: this.cellProgramTpl },
-      { key: 'role', header: this.i18n.users.table.role, width: '140px', template: this.cellRoleTpl },
-      { key: 'status', header: this.i18n.users.table.status, width: '120px', template: this.cellStatusTpl },
-      { key: 'lastLoginAt', header: this.i18n.users.table.lastLogin, width: '150px', template: this.cellLastLoginTpl },
-      { key: 'actions', header: '', width: '100px', align: 'right', template: this.cellActionsTpl },
+      { key: 'school', header: this.i18n.users.table.school, width: '140px', template: this.cellSchoolTpl },
+      { key: 'program', header: this.i18n.users.table.program, width: '110px', template: this.cellProgramTpl },
+      { key: 'role', header: this.i18n.users.table.role, width: '130px', template: this.cellRoleTpl },
+      { key: 'status', header: this.i18n.users.table.status, width: '95px', template: this.cellStatusTpl },
+      { key: 'lastLoginAt', header: this.i18n.users.table.lastLogin, width: '104px', template: this.cellLastLoginTpl },
+      { key: 'actions', header: '', width: '90px', align: 'right', template: this.cellActionsTpl },
     ];
   }
 
@@ -320,7 +333,21 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  applyStatus(status: 'active' | 'suspended'): void {
+    const users = status === 'active' ? this.toActivate() : this.toSuspend();
+    this.applyingSelection.set(true);
+    runForEach(users, (user) => this.usersApi.updateUserStatus(user.id, status)).subscribe((failures) => {
+      this.applyingSelection.set(false);
+      this.confirmingSuspend.set(false);
+      if (failures > 0) this.toast.error(this.i18n.selection.failed(failures));
+      else this.toast.success(this.i18n.selection.done);
+      this.loadUsers();
+      this.loadStats();
+    });
+  }
+
   loadUsers(): void {
+    this.selection.set([]);
     this.loadingUsers.set(true);
     this.errorUsers.set(false);
 

@@ -19,6 +19,8 @@ import { AssignmentResponseDto } from './dto/assignment-response.dto.js';
 import { AssignmentStatsResponseDto } from './dto/assignment-stats-response.dto.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
 import { AssignmentStatus } from './enums/assignment-status.enum.js';
+import { AssignmentEventAction } from './enums/assignment-event-action.enum.js';
+import { AssignmentHistoryService } from './assignment-history.service.js';
 
 @Injectable()
 export class AssignmentsService {
@@ -33,6 +35,7 @@ export class AssignmentsService {
     private readonly schoolsRepository: Repository<School>,
     @InjectRepository(Program)
     private readonly programsRepository: Repository<Program>,
+    private readonly history: AssignmentHistoryService,
   ) {}
 
   async findAll(query: QueryAssignmentDto): Promise<PaginatedResponseDto<AssignmentResponseDto>> {
@@ -112,7 +115,7 @@ export class AssignmentsService {
     return this.toResponseDto(assignment);
   }
 
-  async create(dto: CreateAssignmentDto): Promise<AssignmentResponseDto> {
+  async create(dto: CreateAssignmentDto, actorId?: string): Promise<AssignmentResponseDto> {
     const user = await this.usersRepository.findOne({ where: { id: dto.userId } });
     if (!user) {
       throw new NotFoundException(`User with ID "${dto.userId}" not found`);
@@ -141,7 +144,7 @@ export class AssignmentsService {
 
     try {
       const saved = await this.assignmentsRepository.save(assignment);
-      return this.findOne(saved.id);
+      return await this.recorded(saved.id, AssignmentEventAction.CREATED, actorId);
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'code' in err && (err as { code: string }).code === '23505') {
         throw new ConflictException('An identical assignment already exists for this user');
@@ -150,7 +153,7 @@ export class AssignmentsService {
     }
   }
 
-  async update(id: string, dto: UpdateAssignmentDto): Promise<AssignmentResponseDto> {
+  async update(id: string, dto: UpdateAssignmentDto, actorId?: string): Promise<AssignmentResponseDto> {
     const assignment = await this.assignmentsRepository.findOne({
       where: { id },
       relations: ['role'],
@@ -160,6 +163,7 @@ export class AssignmentsService {
       throw new NotFoundException(`Assignment with ID "${id}" not found`);
     }
 
+    const wasActive = assignment.status === AssignmentStatus.ACTIVE;
     const newSchoolId = dto.schoolId !== undefined ? dto.schoolId : (assignment.schoolId ?? undefined);
     const newProgramId = dto.programId !== undefined ? dto.programId : (assignment.programId ?? undefined);
 
@@ -178,10 +182,23 @@ export class AssignmentsService {
     }
 
     await this.assignmentsRepository.save(assignment);
-    return this.findOne(id);
+    const isActive = assignment.status === AssignmentStatus.ACTIVE;
+    const action =
+      wasActive === isActive
+        ? AssignmentEventAction.UPDATED
+        : isActive
+          ? AssignmentEventAction.REACTIVATED
+          : AssignmentEventAction.DEACTIVATED;
+    return this.recorded(id, action, actorId);
   }
 
-  async deactivate(id: string): Promise<AssignmentResponseDto> {
+  private async recorded(id: string, action: AssignmentEventAction, actorId?: string): Promise<AssignmentResponseDto> {
+    const assignment = await this.findOne(id);
+    await this.history.record(assignment, action, actorId);
+    return assignment;
+  }
+
+  async deactivate(id: string, actorId?: string): Promise<AssignmentResponseDto> {
     const assignment = await this.assignmentsRepository.findOne({ where: { id } });
     if (!assignment) {
       throw new NotFoundException(`Assignment with ID "${id}" not found`);
@@ -189,7 +206,7 @@ export class AssignmentsService {
 
     assignment.status = AssignmentStatus.INACTIVE;
     await this.assignmentsRepository.save(assignment);
-    return this.findOne(id);
+    return this.recorded(id, AssignmentEventAction.DEACTIVATED, actorId);
   }
 
   async validateAssignmentBusinessRules(

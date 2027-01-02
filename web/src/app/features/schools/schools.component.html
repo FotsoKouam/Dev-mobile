@@ -3,14 +3,12 @@
   [pageSubtitle]="i18n.schools.subtitle"
 >
   <div class="schools-page">
-    <!-- 4 Cartes de statistiques -->
     <section class="stats-grid">
       <app-stat-card
         [label]="i18n.schools.stats.schoolsActive"
         [value]="stats()?.schools?.active"
         [subtext]="stats() ? ('sur ' + stats()!.schools.total + ' écoles au total') : ''"
         icon="school"
-        trendText="+80% ce mois"
         [loading]="loadingStats()"
       ></app-stat-card>
 
@@ -19,7 +17,6 @@
         [value]="stats()?.programs?.active"
         [subtext]="stats() ? ('sur ' + stats()!.programs.total + ' filières au total') : ''"
         icon="program"
-        trendText="+80% ce mois"
         [loading]="loadingStats()"
       ></app-stat-card>
 
@@ -28,7 +25,6 @@
         [value]="stats()?.users?.active"
         [subtext]="stats() ? ('sur ' + stats()!.users.total + ' utilisateurs au total') : ''"
         icon="user"
-        trendText="+80% ce mois"
         [loading]="loadingStats()"
       ></app-stat-card>
 
@@ -37,12 +33,10 @@
         [value]="stats()?.institutionalSpaces?.active"
         [subtext]="stats() ? ('sur ' + stats()!.institutionalSpaces.total + ' espaces au total') : ''"
         icon="space"
-        trendText="-70% ce mois"
         [loading]="loadingStats()"
       ></app-stat-card>
     </section>
 
-    <!-- Bandeau d'erreur éventuel -->
     @if (errorSchools()) {
       <app-error-banner
         [message]="i18n.common.errorNetwork"
@@ -50,7 +44,6 @@
       ></app-error-banner>
     }
 
-    <!-- Barre de filtres et action Nouvelle école -->
     <section class="filters-action-bar">
       <div class="filters-left">
         <div class="filter-search-box">
@@ -66,7 +59,6 @@
         </div>
 
         <div class="filter-selects">
-          <!-- Filtre Type -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -82,7 +74,6 @@
             </svg>
           </div>
 
-          <!-- Filtre Statut -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -118,19 +109,24 @@
       </div>
     </section>
 
-    <!-- Tableau des écoles -->
+    <app-selection-bar [count]="selection().length" (cleared)="selection.set([])">
+      <button type="button" class="danger" [disabled]="!toDeactivate().length" (click)="confirmingDeactivate.set(true)">{{ i18n.selection.deactivate }}</button>
+      <button type="button" [disabled]="!toActivate().length || applyingSelection()" (click)="applyStatus('active')">{{ i18n.selection.activate }}</button>
+    </app-selection-bar>
+
     <app-data-table
       [columns]="columns"
       [data]="schools()"
       [meta]="meta()"
       [loading]="loadingSchools()"
       [clickable]="true"
-      [selectable]="true"
+      [selectable]="canManageSchools"
+      [selectedItems]="selection()"
+      (selectionChange)="selection.set($event)"
       [hasEmptyStateContent]="true"
       (rowClick)="openDetail($event)"
       (pageChange)="onPageChange($event)"
     >
-      <!-- Template Personnalisé Colonne Nom -->
       <ng-template #cellName let-school>
         <div class="school-name-cell">
           <div class="building-icon">
@@ -145,17 +141,14 @@
         </div>
       </ng-template>
 
-      <!-- Template Colonne Type -->
       <ng-template #cellType let-school>
         <app-type-badge [type]="school.type"></app-type-badge>
       </ng-template>
 
-      <!-- Template Colonne Statut -->
       <ng-template #cellStatus let-school>
         <app-status-badge [status]="school.status"></app-status-badge>
       </ng-template>
 
-      <!-- Template Colonne Actions -->
       <ng-template #cellActions let-school>
         <div class="row-actions" (click)="$event.stopPropagation()">
           <button
@@ -194,7 +187,6 @@
         </div>
       </ng-template>
 
-      <!-- État Vide -->
       <div emptyState>
         @if (hasActiveFilters) {
           <app-empty-state
@@ -213,7 +205,6 @@
     </app-data-table>
   </div>
 
-  <!-- Panneau latéral de détail -->
   <app-school-detail
     #detailComp
     [isOpen]="isDetailOpen()"
@@ -225,11 +216,11 @@
     (tabChange)="onDetailTabChange($event)"
     (editSchool)="openEditSchool($event)"
     (statusChange)="onSchoolStatusChange($event)"
+    (schoolSaved)="onSchoolSaved($event)"
     (addProgram)="openAddProgram()"
     (editProgram)="openEditProgram($event)"
   ></app-school-detail>
 
-  <!-- Modale Formulaire École -->
   <app-school-form
     #schoolFormComp
     [isOpen]="isSchoolFormOpen()"
@@ -239,7 +230,6 @@
     (formCancel)="closeSchoolForm()"
   ></app-school-form>
 
-  <!-- Modale Formulaire Filière -->
   <app-program-form
     #progFormComp
     [isOpen]="isProgramFormOpen()"
@@ -250,3 +240,14 @@
   ></app-program-form>
 </app-admin-layout>
 
+@if (confirmingDeactivate()) {
+  <app-confirm-dialog
+    [title]="i18n.selection.confirmTitle"
+    [message]="i18n.selection.confirmDeactivateSchools(toDeactivate().length)"
+    [confirmLabel]="i18n.selection.deactivate"
+    [danger]="true"
+    [loading]="applyingSelection()"
+    (confirmed)="applyStatus('inactive')"
+    (cancelled)="confirmingDeactivate.set(false)"
+  ></app-confirm-dialog>
+}

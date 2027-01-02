@@ -42,6 +42,9 @@ export class SpaceResponseDto {
   @ApiProperty({ enum: SpaceStatus, example: SpaceStatus.ACTIVE })
   status: SpaceStatus;
 
+  @ApiPropertyOptional({ example: 4, description: 'Nombre de documents (liste uniquement)' })
+  documentsCount?: number;
+
   @ApiProperty({ type: SpaceSchoolSummaryDto })
   school: SpaceSchoolSummaryDto;
 

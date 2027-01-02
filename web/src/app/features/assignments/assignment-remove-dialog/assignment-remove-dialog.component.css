@@ -1,0 +1,70 @@
+.confirm-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.confirm-message {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary, #111827);
+  margin: 0;
+}
+.assignment-summary-box {
+  background: #F8FAFD;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.summary-line {
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+}
+.summary-label {
+  color: #6B7280;
+  min-width: 80px;
+}
+.summary-value {
+  color: #111827;
+  font-weight: 500;
+}
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+.btn-secondary {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+  color: #374151;
+}
+.btn-secondary:hover {
+  background: #F9FAFB;
+}
+.btn-danger {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #B91C1C;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

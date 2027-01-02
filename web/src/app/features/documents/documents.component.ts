@@ -6,6 +6,7 @@ import {
   ViewChild,
   inject,
   signal,
+  computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -31,6 +32,10 @@ import { SpaceFormComponent } from '../../shared/ui/space-form/space-form.compon
 import { DocumentUploadComponent } from './document-upload/document-upload.component';
 import { DocumentVersionUploadComponent } from './document-version-upload/document-version-upload.component';
 import { DocumentDetailComponent } from './document-detail/document-detail.component';
+import { runForEach } from '../../core/run-for-each';
+import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
+import { SelectionBarComponent } from '../../shared/ui/selection-bar/selection-bar.component';
+import { ToastService } from '../../shared/ui/toast/toast.service';
 import { I18N_FR } from '../../shared/i18n/fr';
 
 @Component({
@@ -48,6 +53,8 @@ import { I18N_FR } from '../../shared/i18n/fr';
     DocumentUploadComponent,
     DocumentVersionUploadComponent,
     DocumentDetailComponent,
+    ConfirmDialogComponent,
+    SelectionBarComponent,
   ],
   templateUrl: './documents.component.html',
   styleUrl: './documents.component.css',
@@ -58,13 +65,12 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
   private readonly sessionService = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   readonly i18n = I18N_FR;
 
   @ViewChild('docNameTpl') docNameTpl!: TemplateRef<any>;
   @ViewChild('docTypeTpl') docTypeTpl!: TemplateRef<any>;
-  @ViewChild('docSchoolTpl') docSchoolTpl!: TemplateRef<any>;
-  @ViewChild('docProgramTpl') docProgramTpl!: TemplateRef<any>;
   @ViewChild('docSpaceTpl') docSpaceTpl!: TemplateRef<any>;
   @ViewChild('docVersionTpl') docVersionTpl!: TemplateRef<any>;
   @ViewChild('docStatusTpl') docStatusTpl!: TemplateRef<any>;
@@ -95,6 +101,7 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
 
   // Recherche avec debounce
   private readonly searchSubject = new Subject<string>();
+  private lastFilterState: string | null = null;
 
   // Données réelles
   readonly schools = signal<School[]>([]);
@@ -119,6 +126,43 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
   readonly selectedDocument = signal<DocumentItem | null>(null);
   readonly documentToReplace = signal<DocumentItem | null>(null);
 
+  readonly selection = signal<DocumentItem[]>([]);
+  readonly toDelete = signal<DocumentItem[]>([]);
+  readonly applyingSelection = signal(false);
+  readonly toReprocess = computed(() => this.selection().filter((document) => document.status === 'error'));
+  readonly namesToDelete = computed(() => this.toDelete().map((document) => document.name));
+
+  get canDeleteDocument(): boolean {
+    return this.sessionService.hasPermission('replace_or_delete_document');
+  }
+
+  deleteDocuments(): void {
+    const documents = this.toDelete();
+    this.applyingSelection.set(true);
+    runForEach(documents, (document) => this.documentsApi.deleteDocument(document.id)).subscribe((failures) => {
+      this.toDelete.set([]);
+      this.isDetailPanelOpen.set(false);
+      this.finishSelection(failures, this.i18n.documentDelete.done(documents.length));
+    });
+  }
+
+  reprocessDocuments(): void {
+    this.applyingSelection.set(true);
+    runForEach(this.toReprocess(), (document) => this.documentsApi.reprocessDocument(document.id)).subscribe(
+      (failures) => this.finishSelection(failures, this.i18n.activityPage.toastReprocess),
+    );
+  }
+
+  private finishSelection(failures: number, success: string): void {
+    this.applyingSelection.set(false);
+    if (failures > 0) this.toast.error(this.i18n.selection.failed(failures));
+    else this.toast.success(success);
+    this.currentPage.set(1);
+    this.updateQueryParams();
+    this.loadDocuments();
+    this.loadStats();
+  }
+
   get canAddDocument(): boolean {
     return this.sessionService.hasPermission('add_document');
   }
@@ -138,51 +182,54 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
       });
 
     this.route.queryParams.subscribe((params) => {
-      let shouldReload = false;
+      const schoolId: string = params['schoolId'] || '';
+      if (schoolId !== this.selectedSchoolId() || (schoolId && !this.spaces().length)) {
+        this.loadPrograms(schoolId);
+        this.loadSpaces(schoolId);
+      }
+      this.selectedSchoolId.set(schoolId);
+      this.selectedProgramId.set(params['programId'] || '');
+      this.selectedSpaceId.set(params['spaceId'] || '');
+      this.selectedFileType.set(params['fileType'] || '');
+      this.selectedStatus.set(params['status'] || '');
+      this.searchQuery.set(params['search'] || '');
+      this.currentPage.set(Math.max(1, parseInt(params['page'], 10) || 1));
 
-      if (params['schoolId'] && params['schoolId'] !== this.selectedSchoolId()) {
-        this.selectedSchoolId.set(params['schoolId']);
-        this.loadPrograms(params['schoolId']);
-        this.loadSpaces(params['schoolId']);
-        shouldReload = true;
-      }
-      if (params['programId'] && params['programId'] !== this.selectedProgramId()) {
-        this.selectedProgramId.set(params['programId']);
-        shouldReload = true;
-      }
-      if (params['spaceId'] && params['spaceId'] !== this.selectedSpaceId()) {
-        this.selectedSpaceId.set(params['spaceId']);
-        shouldReload = true;
-      }
-      if (params['fileType'] && params['fileType'] !== this.selectedFileType()) {
-        this.selectedFileType.set(params['fileType']);
-        shouldReload = true;
-      }
-      if (params['status'] && params['status'] !== this.selectedStatus()) {
-        this.selectedStatus.set(params['status']);
-        shouldReload = true;
-      }
-      if (params['search'] && params['search'] !== this.searchQuery()) {
-        this.searchQuery.set(params['search']);
-        shouldReload = true;
-      }
-      if (params['page']) {
-        const p = parseInt(params['page'], 10);
-        if (!isNaN(p) && p > 0 && p !== this.currentPage()) {
-          this.currentPage.set(p);
-          shouldReload = true;
-        }
-      }
-
-      if (shouldReload) {
+      const filterState = this.filterState();
+      if (filterState !== this.lastFilterState) {
         this.loadDocuments();
         this.loadStats();
       }
     });
 
     this.loadSchools();
-    this.loadStats();
-    this.loadDocuments();
+  }
+
+  get hasActiveFilters(): boolean {
+    return [
+      this.searchQuery(),
+      this.selectedSchoolId(),
+      this.selectedProgramId(),
+      this.selectedSpaceId(),
+      this.selectedFileType(),
+      this.selectedStatus(),
+    ].some((value) => !!value);
+  }
+
+  resetFilters(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+  }
+
+  private filterState(): string {
+    return JSON.stringify([
+      this.searchQuery(),
+      this.selectedSchoolId(),
+      this.selectedProgramId(),
+      this.selectedSpaceId(),
+      this.selectedFileType(),
+      this.selectedStatus(),
+      this.currentPage(),
+    ]);
   }
 
   ngAfterViewInit(): void {
@@ -201,16 +248,6 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
         header: this.i18n.documentsPage.table.type,
         width: '90px',
         template: this.docTypeTpl,
-      },
-      {
-        key: 'school',
-        header: this.i18n.documentsPage.table.school,
-        template: this.docSchoolTpl,
-      },
-      {
-        key: 'program',
-        header: this.i18n.documentsPage.table.program,
-        template: this.docProgramTpl,
       },
       {
         key: 'space',
@@ -271,6 +308,8 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
   }
 
   loadDocuments(): void {
+    this.selection.set([]);
+    this.lastFilterState = this.filterState();
     this.loadingDocuments.set(true);
 
     this.documentsApi
@@ -484,6 +523,14 @@ export class DocumentsComponent implements OnInit, AfterViewInit {
         this.isDetailPanelOpen.set(true);
       },
     });
+  }
+
+  fileTypeLabel(type: DocumentFileType): string {
+    return this.i18n.documentsPage.fileTypes[type];
+  }
+
+  documentScope(document: DocumentItem): string {
+    return [document.school?.name, document.program?.name].filter(Boolean).join(' · ');
   }
 
   formatDate(dateString: string): string {

@@ -35,6 +35,7 @@ describe('ConversationsService', () => {
       create: vi.fn((data) => ({ ...data, id: 'msg-uuid-1', createdAt: new Date() })),
       save: vi.fn((data) => Promise.resolve({ ...data, id: data.id || 'msg-uuid-1', createdAt: data.createdAt || new Date() })),
       count: vi.fn().mockResolvedValue(0),
+      find: vi.fn().mockResolvedValue([]),
       findAndCount: vi.fn(),
     };
 
@@ -245,6 +246,22 @@ describe('ConversationsService', () => {
   });
 
   describe('postMessage', () => {
+    it('transmet les derniers échanges, sans les marqueurs de citation ni les questions sans réponse', async () => {
+      conversationsRepoMock.findOne.mockResolvedValue({ id: 'conv-1', userId: mockStudentUser.id, title: 'TP' });
+      messagesRepoMock.count.mockResolvedValue(3);
+      messagesRepoMock.find.mockResolvedValue([
+        { role: MessageRole.USER, content: 'Restée sans réponse' },
+        { role: MessageRole.ASSISTANT, content: 'Le plus court chemin [1].' },
+        { role: MessageRole.USER, content: 'Que calcule Dijkstra ?' },
+      ]);
+
+      await service.postMessage(mockStudentUser, 'conv-1', { question: 'Et avec quels poids ?' });
+
+      expect(searchServiceMock.searchAndAnswer.mock.calls[0][2]).toEqual([
+        { question: 'Que calcule Dijkstra ?', answer: 'Le plus court chemin.' },
+      ]);
+    });
+
     it('enregistre le message user, appelle SearchService, enregistre assistant, et met à jour updated_at', async () => {
       const mockConv = {
         id: 'conv-1',
@@ -274,6 +291,7 @@ describe('ConversationsService', () => {
       expect(searchServiceMock.searchAndAnswer).toHaveBeenCalledWith(
         { id: mockStudentUser.id, isPlatformAdmin: false },
         { question: 'Quelles sont les consignes pour le TP de graphes ?' },
+        [],
       );
 
       // 3. Message assistant sauvegardé

@@ -1,0 +1,275 @@
+@if (school) {
+  <app-side-panel
+    [isOpen]="isOpen"
+    [title]="school.name"
+    [subtitle]="school.city"
+    (closePanel)="close()"
+  >
+    <div headerIcon class="school-header-icon-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 21h18M3 7v14M21 7v14M6 21V11M18 21V11M12 21V11M3 7l9-4 9 4"></path>
+      </svg>
+    </div>
+    <div headerBadge>
+      <app-status-badge [status]="school.status"></app-status-badge>
+    </div>
+
+    <div class="panel-tabs" role="tablist">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'info'"
+        (click)="selectTab('info')"
+        role="tab"
+      >
+        {{ i18n.schools.detail.tabs.info }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'programs'"
+        (click)="selectTab('programs')"
+        role="tab"
+      >
+        {{ i18n.schools.detail.tabs.programs }}
+        @if (programs().length > 0) {
+          <span class="tab-pill">{{ programsMeta()?.total ?? programs().length }}</span>
+        }
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'users'"
+        (click)="selectTab('users')"
+        role="tab"
+      >
+        {{ i18n.schools.detail.tabs.users }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'spaces'"
+        (click)="selectTab('spaces')"
+        role="tab"
+      >
+        {{ i18n.schools.detail.tabs.spaces }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'settings'"
+        (click)="selectTab('settings')"
+        role="tab"
+      >
+        {{ i18n.schools.detail.tabs.settings }}
+      </button>
+    </div>
+
+    @if (activeTab === 'info') {
+      <div class="tab-pane info-pane">
+        <div class="info-actions-bar">
+          @if (canManageSchools) {
+            <div class="status-toggle-wrapper">
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  [checked]="school.status === 'active'"
+                  (change)="onStatusToggleChange($event)"
+                />
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label">{{ i18n.schools.detail.statusSwitch }}</span>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" (click)="editSchool.emit(school)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>{{ i18n.common.modify }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.type }}</span>
+            <span class="info-value">
+              <app-type-badge [type]="school.type"></app-type-badge>
+            </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.city }}</span>
+            <span class="info-value">{{ school.city }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.address }}</span>
+            <span class="info-value">{{ school.address || i18n.schools.detail.infoLabels.notSpecified }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.phone }}</span>
+            <span class="info-value">{{ school.phone || i18n.schools.detail.infoLabels.notSpecified }}</span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.description }}</span>
+            <span class="info-value text-block">{{ school.description || i18n.schools.detail.infoLabels.notSpecified }}</span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.googleWorkspaceDomain }}</span>
+            <span class="info-value">{{ school.googleWorkspaceDomain || i18n.schools.detail.infoLabels.notSpecified }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.schools.detail.infoLabels.mainLanguage }}</span>
+            <span class="info-value">{{ school.mainLanguage === 'fr' ? i18n.schools.detail.infoLabels.french : school.mainLanguage }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (activeTab === 'programs') {
+      <div class="tab-pane programs-pane">
+        <div class="programs-header">
+          <div class="programs-count-title">
+            {{ i18n.schools.detail.programsTab.title }}
+            <span class="count-badge">({{ programsMeta()?.total ?? programs().length }})</span>
+          </div>
+          @if (canManagePrograms) {
+            <button class="btn btn-primary btn-sm" (click)="addProgram.emit()">
+              {{ i18n.schools.detail.programsTab.addProgramBtn }}
+            </button>
+          }
+        </div>
+
+        @if (loadingPrograms()) {
+          <div class="skeleton-box">Chargement des filières…</div>
+        } @else if (programs().length === 0) {
+          <app-empty-state
+            [title]="i18n.schools.detail.programsTab.emptyPrograms"
+            [actionLabel]="canManagePrograms ? i18n.schools.detail.programsTab.addProgramBtn : undefined"
+            (action)="addProgram.emit()"
+          ></app-empty-state>
+        } @else {
+          <div class="programs-table-wrapper">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>{{ i18n.schools.detail.programsTab.nameCol }}</th>
+                  <th>{{ i18n.schools.detail.programsTab.usersCol }}</th>
+                  <th>{{ i18n.schools.detail.programsTab.spacesCol }}</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (prog of programs(); track prog.id) {
+                  <tr
+                    class="program-row"
+                    [class.selected]="selectedProgram()?.id === prog.id"
+                    (click)="onSelectProgram(prog)"
+                  >
+                    <td class="font-medium">{{ prog.name }}</td>
+                    <td>{{ prog.usersCount }}</td>
+                    <td>{{ prog.spacesCount }}</td>
+                    <td class="actions-col" (click)="$event.stopPropagation()">
+                      <button
+                        class="action-icon-btn"
+                        (click)="onSelectProgram(prog)"
+                        title="Voir"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                      <button
+                        class="action-icon-btn"
+                        (click)="editProgram.emit(prog)"
+                        title="Plus d'actions"
+                      >
+                        <svg viewBox="0 0 20 20" fill="currentColor">
+                          <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (selectedProgram()) {
+          <div class="program-detail-card">
+            <div class="program-detail-header">
+              <div class="program-detail-title-group">
+                <svg class="chevron-box-icon" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-7 7a2 2 0 01-2.828 0l-7-7a2 2 0 012.828-2.828L10 11.172l2.586-2.586z" clip-rule="evenodd" />
+                </svg>
+                <span class="program-detail-title">Détail de la filière</span>
+              </div>
+              <button class="collapse-btn" title="Réduire">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="program-identity-card">
+              <div class="prog-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 21h18M3 7v14M21 7v14M6 21V11M18 21V11M12 21V11M3 7l9-4 9 4"></path>
+                </svg>
+              </div>
+              <div class="prog-info-texts">
+                <div class="prog-name-pill-row">
+                  <span class="prog-name-bold">{{ selectedProgram()!.name }}</span>
+                </div>
+              </div>
+              <div class="prog-users-stat">
+                <div class="prog-users-val">{{ selectedProgram()!.usersCount }} utilisateurs</div>
+                <div class="prog-users-sub">(Personnel et Étudiants)</div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab === 'users') {
+      <app-school-users [schoolId]="school.id"></app-school-users>
+    }
+
+    @if (activeTab === 'spaces') {
+      <app-school-spaces [schoolId]="school.id"></app-school-spaces>
+    }
+
+    @if (activeTab === 'settings') {
+      <app-school-settings
+        [school]="school"
+        [canManage]="canManageSchools"
+        (saved)="schoolSaved.emit($event)"
+        (statusRequested)="requestStatus($event)"
+      ></app-school-settings>
+    }
+  </app-side-panel>
+
+  <app-modal
+    [isOpen]="showDeactivateConfirm()"
+    title="Désactiver l'école"
+    (closeModal)="showDeactivateConfirm.set(false)"
+  >
+    <p class="confirm-text">
+      {{ i18n.schools.detail.deactivateConfirm }}
+    </p>
+
+    <div footer class="confirm-actions">
+      <button class="btn btn-secondary" (click)="showDeactivateConfirm.set(false)">
+        {{ i18n.common.cancel }}
+      </button>
+      <button class="btn btn-danger" (click)="confirmDeactivate()">
+        {{ i18n.schools.detail.deactivateBtn }}
+      </button>
+    </div>
+  </app-modal>
+
+}

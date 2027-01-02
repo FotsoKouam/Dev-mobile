@@ -1,0 +1,58 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEdit ? i18n.schools.programForm.editTitle : i18n.schools.programForm.createTitle"
+  (closeModal)="close()"
+>
+  <form class="program-form" (ngSubmit)="onSubmit()">
+    @if (serverError) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError }}
+      </div>
+    }
+
+    <app-form-field
+      [label]="i18n.schools.programForm.nameLabel"
+      fieldId="program-name"
+      [error]="errors.name"
+    >
+      <input
+        id="program-name"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.name"
+        name="name"
+        required
+        minlength="1"
+        maxlength="150"
+        [class.input-error]="!!errors.name"
+      />
+    </app-form-field>
+
+    <app-form-field
+      [label]="i18n.schools.programForm.descLabel"
+      fieldId="program-desc"
+    >
+      <textarea
+        id="program-desc"
+        class="input-control textarea-control"
+        rows="3"
+        [(ngModel)]="formData.description"
+        name="description"
+      ></textarea>
+    </app-form-field>
+  </form>
+
+  <div footer class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="close()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading"
+      (click)="onSubmit()"
+    >
+      {{ isEdit ? i18n.schools.programForm.submitEdit : i18n.schools.programForm.submitCreate }}
+    </button>
+  </div>
+</app-modal>

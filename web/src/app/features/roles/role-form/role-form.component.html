@@ -1,0 +1,111 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isEdit ? i18n.rolesPage.form.editTitle : i18n.rolesPage.form.createTitle"
+  (closeModal)="close()"
+>
+  <form class="role-form" (ngSubmit)="onSubmit()">
+    @if (serverError) {
+      <div class="form-banner-error" role="alert">
+        {{ serverError }}
+      </div>
+    }
+
+    <app-form-field
+      [label]="i18n.rolesPage.form.nameLabel"
+      fieldId="role-name"
+      [error]="errors.name"
+    >
+      <input
+        id="role-name"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.name"
+        name="name"
+        required
+        minlength="2"
+        maxlength="80"
+        [class.input-error]="!!errors.name"
+      />
+    </app-form-field>
+
+    <app-form-field
+      [label]="i18n.rolesPage.form.codeLabel"
+      fieldId="role-code"
+      [helpText]="i18n.rolesPage.form.codeHelp"
+      [error]="errors.code"
+    >
+      <input
+        id="role-code"
+        type="text"
+        class="input-control"
+        [(ngModel)]="formData.code"
+        name="code"
+        required
+        [disabled]="isEdit"
+        placeholder="ex: pedagogic_lead"
+        [class.input-error]="!!errors.code"
+      />
+    </app-form-field>
+
+    <app-form-field
+      [label]="i18n.rolesPage.form.descLabel"
+      fieldId="role-desc"
+    >
+      <textarea
+        id="role-desc"
+        class="input-control textarea-control"
+        rows="3"
+        [(ngModel)]="formData.description"
+        name="description"
+      ></textarea>
+    </app-form-field>
+
+    <app-form-field
+      [label]="i18n.rolesPage.form.scopeLabel"
+      fieldId="role-scope"
+    >
+      <select
+        id="role-scope"
+        class="input-control select-control"
+        [(ngModel)]="formData.scope"
+        name="scope"
+      >
+        <option value="Son école (toutes ses filières)">{{ i18n.rolesPage.scopes.school }}</option>
+        <option value="Sa filière">{{ i18n.rolesPage.scopes.program }}</option>
+        <option value="Toutes les écoles">{{ i18n.rolesPage.scopes.allSchools }}</option>
+        <option value="Espaces partagés explicitement (application mobile)">{{ i18n.rolesPage.scopes.sharedSpaces }}</option>
+      </select>
+    </app-form-field>
+
+    <div class="permissions-form-group">
+      <label class="form-group-label">{{ i18n.rolesPage.form.permissionsLabel }}</label>
+      <div class="permissions-checklist">
+        @for (perm of permissionsList; track perm.code) {
+          <label class="perm-checkbox-item">
+            <input
+              type="checkbox"
+              class="custom-checkbox"
+              [checked]="perm.checked"
+              (change)="onTogglePermission(perm.code, $event)"
+            />
+            <span class="perm-checkbox-label">{{ perm.label }}</span>
+          </label>
+        }
+      </div>
+    </div>
+  </form>
+
+  <div footer class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="close()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading"
+      (click)="onSubmit()"
+    >
+      {{ isEdit ? i18n.rolesPage.form.submitEdit : i18n.rolesPage.form.submitCreate }}
+    </button>
+  </div>
+</app-modal>

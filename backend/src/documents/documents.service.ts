@@ -28,8 +28,13 @@ import { DocumentResponseDto } from './dto/document-response.dto.js';
 import { DocumentStatsResponseDto } from './dto/document-stats-response.dto.js';
 import { DocumentVersionResponseDto } from './dto/document-version-response.dto.js';
 import { DocumentVerifyResponseDto } from './dto/document-verify-response.dto.js';
+import { DocumentPageDto } from './dto/document-page.dto.js';
+import { Chunk } from './chunk/chunk.entity.js';
+import { joinChunks } from './join-chunks.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
 import { SpaceStatus } from '../spaces/space.enums.js';
+import { AssignmentStatus } from '../assignments/enums/assignment-status.enum.js';
+import { RoleCode } from '../roles/enums/role-code.enum.js';
 import { AuditActionQuery } from '../audit/audit.enums.js';
 
 export interface UserContext {
@@ -387,7 +392,7 @@ export class DocumentsService {
       // Mise à jour de document
       doc.currentVersionId = versionId;
       doc.fileType = detected.fileType;
-      doc.status = DocumentStatus.AVAILABLE;
+      doc.status = DocumentStatus.PENDING;
       doc.errorMessage = null;
 
       await queryRunner.manager.save(doc);
@@ -563,6 +568,62 @@ export class DocumentsService {
     };
   }
 
+  async remove(
+    documentId: string,
+    user: UserContext,
+    ipAddress?: string,
+    userAgent?: string,
+  ): Promise<void> {
+    const doc = await this.findManageable(documentId, user);
+    await this.documentsRepository.update(doc.id, { deletedAt: new Date(), deletedById: user.id });
+    await this.auditLogsRepository.save(
+      this.auditLogsRepository.create({
+        actorUserId: user.id,
+        action: AuditActionQuery.DOCUMENT_DELETE,
+        target: `document:${doc.id}`,
+        ipAddress: ipAddress || null,
+        userAgent: userAgent || null,
+      }),
+    );
+  }
+
+  async reprocess(documentId: string, user: UserContext): Promise<DocumentResponseDto> {
+    const doc = await this.findManageable(documentId, user);
+    if (doc.status !== DocumentStatus.ERROR || !doc.currentVersionId) {
+      throw new ConflictException('Seul un document en erreur peut être relancé');
+    }
+    await this.setStatus(doc.id, DocumentStatus.PENDING);
+    void this.ingestionService.process(doc.currentVersionId).catch((err) => {
+      this.logger.error(`Échec de la relance du document ${doc.id}: ${err?.message}`);
+    });
+    return this.findOne(doc.id);
+  }
+
+  private async findManageable(documentId: string, user: UserContext): Promise<Document> {
+    const doc = await this.documentsRepository.findOne({
+      where: { id: documentId },
+      relations: ['space'],
+    });
+    if (!doc || !(await this.canManage(user, doc.space))) {
+      throw new NotFoundException('Document introuvable');
+    }
+    return doc;
+  }
+
+  private async canManage(user: UserContext, space: Space): Promise<boolean> {
+    if (user.isPlatformAdmin) return true;
+    const assignments = await this.assignmentsRepository.find({
+      where: { userId: user.id, schoolId: space.schoolId, status: AssignmentStatus.ACTIVE },
+      relations: ['role'],
+    });
+    return assignments.some(
+      ({ role, programId }) =>
+        role.code === RoleCode.SCHOOL_ADMIN ||
+        (![RoleCode.STUDENT, RoleCode.GUEST].includes(role.code) &&
+          (!space.scopeProgramId || programId === space.scopeProgramId)),
+    );
+  }
+
   async verify(documentId: string): Promise<DocumentVerifyResponseDto> {
     const doc = await this.documentsRepository
       .createQueryBuilder('document')
@@ -707,6 +768,21 @@ export class DocumentsService {
     }
 
     return this.toResponseDto(doc);
+  }
+
+  async getPages(id: string): Promise<DocumentPageDto[]> {
+    const document = await this.documentsRepository.findOne({ where: { id } });
+    if (!document) throw new NotFoundException('Document introuvable');
+    if (!document.currentVersionId) return [];
+    const chunks = await this.dataSource.getRepository(Chunk).find({
+      where: { documentVersionId: document.currentVersionId },
+      order: { chunkIndex: 'ASC' },
+    });
+    const pages = new Map<number, string>();
+    for (const { pageNumber, content } of chunks) {
+      pages.set(pageNumber, joinChunks(pages.get(pageNumber) ?? '', content));
+    }
+    return [...pages].sort(([a], [b]) => a - b).map(([pageNumber, text]) => ({ pageNumber, text }));
   }
 
   async getStats(schoolId?: string, programId?: string): Promise<DocumentStatsResponseDto> {

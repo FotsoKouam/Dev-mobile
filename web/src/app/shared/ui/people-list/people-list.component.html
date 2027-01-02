@@ -1,0 +1,27 @@
+<ul class="people">
+  @for (person of people(); track person.id) {
+    <li>
+      <button type="button" class="person" (click)="picked.emit(person)">
+        <span class="avatar">{{ initials(person) }}</span>
+        <span class="identity">
+          <strong>{{ person.firstName }} {{ person.lastName }}</strong>
+          <span>{{ person.email }}</span>
+          @if (person.detail) {
+            <span>{{ person.detail }}</span>
+          }
+        </span>
+        <span class="badges">
+          @if (person.roleCode) {
+            <app-role-badge [role]="person.roleCode"></app-role-badge>
+          }
+          @if (person.status && person.status !== 'active') {
+            <app-status-badge [status]="person.status"></app-status-badge>
+          }
+        </span>
+      </button>
+    </li>
+  }
+</ul>
+@if (people().length < total()) {
+  <button type="button" class="more" [disabled]="loadingMore()" (click)="more.emit()">{{ i18n.more(total() - people().length) }}</button>
+}

@@ -1,0 +1,227 @@
+@if (role) {
+  <app-side-panel
+    [isOpen]="isOpen"
+    [title]="roleDisplayName"
+    [subtitle]="role.description || ''"
+    (closePanel)="close()"
+  >
+    <div headerIcon class="role-header-icon-box" [class.system-box]="role.isSystem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    </div>
+    <div headerBadge class="header-badges-row">
+      <span class="type-pill" [class.system]="role.isSystem" [class.custom]="!role.isSystem">
+        {{ role.isSystem ? i18n.rolesPage.detail.systemBadge : i18n.rolesPage.detail.customBadge }}
+      </span>
+      <app-status-badge [status]="role.status"></app-status-badge>
+    </div>
+
+    <div class="panel-tabs" role="tablist">
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'informations'"
+        (click)="selectTab('informations')"
+        role="tab"
+      >
+        {{ i18n.rolesPage.detail.tabs.info }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'permissions'"
+        (click)="selectTab('permissions')"
+        role="tab"
+      >
+        {{ i18n.rolesPage.detail.tabs.permissions }}
+        @if (role.permissions.length > 0) {
+          <span class="tab-pill">{{ role.permissions.length }}</span>
+        }
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'utilisateurs'"
+        (click)="selectTab('utilisateurs')"
+        role="tab"
+      >
+        {{ i18n.rolesPage.detail.tabs.users }}
+        <span class="tab-pill">{{ role.usersCount }}</span>
+      </button>
+    </div>
+
+    @if (currentTab() === 'informations') {
+      <div class="tab-pane info-pane">
+        <div class="pane-section-header">
+          <span class="section-title">{{ i18n.rolesPage.detail.tabs.info }}</span>
+          @if (canManageRoles && !role.isSystem) {
+            <button class="btn-link-action" (click)="editRole.emit(role)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>{{ i18n.rolesPage.detail.infoSection.editBtn }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.code }}</span>
+            <span class="info-value font-mono">{{ role.code }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.type }}</span>
+            <span class="info-value">
+              <span class="type-pill" [class.system]="role.isSystem" [class.custom]="!role.isSystem">
+                {{ role.isSystem ? i18n.rolesPage.detail.systemBadge : i18n.rolesPage.detail.customBadge }}
+              </span>
+            </span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.scope }}</span>
+            <span class="info-value">{{ roleScopeText }}</span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.description }}</span>
+            <span class="info-value text-block">{{ role.description || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.createdAt }}</span>
+            <span class="info-value">{{ formattedCreatedAt }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.rolesPage.detail.infoSection.updatedAt }}</span>
+            <span class="info-value">{{ formattedUpdatedAt }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (currentTab() === 'permissions') {
+      <div class="tab-pane permissions-pane">
+        <div class="pane-section-header">
+          <span class="section-title">{{ i18n.rolesPage.detail.permissionsSection.title }}</span>
+          @if (canManageRoles && !role.isSystem) {
+            <button class="btn-link-action" id="edit-permissions" (click)="editRole.emit(role)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>{{ i18n.rolesPage.detail.permissionsSection.editBtn }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="permissions-table-wrapper">
+          @for (perm of allPermissions; track perm.code) {
+            <div class="permission-row" [class.authorized]="hasPermission(perm.code)">
+              <div class="perm-title-group">
+                <svg class="perm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 14 14"></polyline>
+                </svg>
+                <span class="perm-label">{{ perm.label }}</span>
+              </div>
+              <span class="perm-status-pill" [class.allowed]="hasPermission(perm.code)">
+                {{ hasPermission(perm.code) ? i18n.rolesPage.detail.permissionsSection.authorized : i18n.rolesPage.detail.permissionsSection.notAuthorized }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <div class="scope-box">
+          <span class="scope-box-title">{{ i18n.rolesPage.detail.permissionsSection.scopeTitle }}</span>
+          <p class="scope-box-text">{{ roleScopeText }}</p>
+        </div>
+      </div>
+    }
+
+    @if (currentTab() === 'utilisateurs') {
+      <div class="tab-pane users-pane">
+        <div class="pane-section-header">
+          <span class="section-title">
+            {{ i18n.rolesPage.detail.usersSection.title }}
+            <span class="text-muted text-sm">({{ role.usersCount }})</span>
+          </span>
+          <a
+            class="btn-link-action"
+            [routerLink]="['/users']"
+            [queryParams]="{ role: role.code }"
+          >
+            {{ i18n.rolesPage.detail.usersSection.viewAll }} &rarr;
+          </a>
+        </div>
+
+        @if (loadingUsers()) {
+          <div class="skeleton-box">Chargement des utilisateurs…</div>
+        } @else if (users().length === 0) {
+          <app-empty-state
+            [title]="i18n.rolesPage.detail.usersSection.emptyUsers"
+          ></app-empty-state>
+        } @else {
+          <div class="users-mini-list">
+            @for (u of users(); track u.id) {
+              <div class="user-mini-item">
+                <div class="user-mini-avatar">
+                  {{ getUserInitials(u) }}
+                </div>
+                <div class="user-mini-info">
+                  <span class="user-mini-name">{{ u.lastName }} {{ u.firstName }}</span>
+                  <span class="user-mini-email">{{ u.email }}</span>
+                </div>
+                <app-status-badge [status]="u.status"></app-status-badge>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="panel-bottom-bar">
+      @if (canManageRoles && !role.isSystem) {
+        <button class="btn btn-secondary btn-block" (click)="editRole.emit(role)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>{{ i18n.rolesPage.detail.bottomActions.editRole }}</span>
+        </button>
+
+        <button
+          class="btn btn-outline-danger btn-block"
+          (click)="statusAction.emit(role)"
+        >
+          @if (role.status === 'active') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="10" y1="15" x2="10" y2="9"></line>
+              <line x1="14" y1="15" x2="14" y2="9"></line>
+            </svg>
+            <span>{{ i18n.rolesPage.detail.bottomActions.deactivate }}</span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12l5 5L20 7"></path>
+            </svg>
+            <span>{{ i18n.rolesPage.detail.bottomActions.reactivate }}</span>
+          }
+        </button>
+      } @else if (role.isSystem) {
+        <button
+          class="btn btn-secondary btn-block disabled-btn"
+          disabled
+          [title]="i18n.rolesPage.detail.bottomActions.systemRoleNotDeactivable"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+          </svg>
+          <span>{{ i18n.rolesPage.detail.bottomActions.systemRoleNotDeactivable }}</span>
+        </button>
+      }
+    </div>
+  </app-side-panel>
+}

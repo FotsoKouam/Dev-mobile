@@ -1,0 +1,254 @@
+@if (user) {
+  <app-side-panel
+    [isOpen]="isOpen"
+    [title]="fullName"
+    [subtitle]="user.email"
+    (closePanel)="close()"
+  >
+    <div headerIcon class="user-header-avatar">
+      {{ userInitials }}
+    </div>
+    <div headerBadge>
+      <app-status-badge [status]="user.status"></app-status-badge>
+    </div>
+
+    <div class="panel-tabs" role="tablist">
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'informations'"
+        (click)="selectTab('informations')"
+        role="tab"
+      >
+        {{ i18n.users.detail.tabs.info }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'roles'"
+        (click)="selectTab('roles')"
+        role="tab"
+      >
+        {{ i18n.users.detail.tabs.rolesPermissions }}
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'affectations'"
+        (click)="selectTab('affectations')"
+        role="tab"
+      >
+        {{ i18n.users.detail.tabs.assignments }}
+        @if (assignments().length > 0) {
+          <span class="tab-pill">{{ assignments().length }}</span>
+        }
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="currentTab() === 'historique'"
+        (click)="selectTab('historique')"
+        role="tab"
+      >
+        {{ i18n.users.detail.tabs.history }}
+      </button>
+    </div>
+
+    @if (currentTab() === 'informations') {
+      <div class="tab-pane info-pane">
+        <div class="pane-section-header">
+          <span class="section-title">{{ i18n.users.detail.infoSection.title }}</span>
+          @if (canManageUsers) {
+            <button class="btn-link-action" (click)="editUser.emit(user)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>{{ i18n.users.detail.infoSection.editBtn }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.name }}</span>
+            <span class="info-value font-medium">{{ user.lastName }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.authMethod }}</span>
+            <span class="info-value">
+              {{ user.authMethod === 'google' ? i18n.users.detail.infoSection.googleAccount : i18n.users.detail.infoSection.passwordAccount }}
+            </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.firstName }}</span>
+            <span class="info-value font-medium">{{ user.firstName }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.status }}</span>
+            <span class="info-value">
+              <app-status-badge [status]="user.status"></app-status-badge>
+            </span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.users.detail.infoSection.email }}</span>
+            <span class="info-value">{{ user.email }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.phone }}</span>
+            <span class="info-value">{{ user.phone || i18n.users.detail.infoSection.notSpecified }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">{{ i18n.users.detail.infoSection.lastLogin }}</span>
+            <span class="info-value">{{ formattedLastLogin }}</span>
+          </div>
+
+          <div class="info-item full-width">
+            <span class="info-label">{{ i18n.users.detail.infoSection.createdAt }}</span>
+            <span class="info-value">{{ formattedCreatedAt }}</span>
+          </div>
+        </div>
+
+        <div class="spaces-notice-box">
+          <div class="spaces-notice-header">
+            <span class="spaces-notice-title">{{ i18n.users.detail.infoSection.spacesTitle }}</span>
+          </div>
+          @if (canManageUsers) {
+            <app-accessible-spaces class="spaces" [userId]="user.id"></app-accessible-spaces>
+          }
+        </div>
+      </div>
+    }
+
+    @if (currentTab() === 'roles') {
+      <div class="tab-pane roles-pane">
+        <div class="pane-section-header">
+          <span class="section-title">{{ i18n.users.detail.rolesSection.title }}</span>
+          <button class="btn-link-action" id="edit-role" (click)="openAssignments()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>{{ i18n.users.detail.rolesSection.editBtn }}</span>
+          </button>
+        </div>
+
+        <div class="role-current-row">
+          <span class="info-label">{{ i18n.users.detail.rolesSection.currentRole }}</span>
+          @if (primaryRole) {
+            <app-role-badge [role]="primaryRole"></app-role-badge>
+          } @else {
+            <span class="text-muted">—</span>
+          }
+        </div>
+
+        <div class="permissions-sub-section">
+          <span class="info-label">{{ i18n.users.detail.rolesSection.permissionsTitle }}</span>
+          <div class="permissions-list">
+            @if (rolePermissions.length > 0) {
+              @for (perm of rolePermissions; track perm) {
+                <div class="permission-item">
+                  <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ perm }}</span>
+                </div>
+              }
+            } @else {
+              <p class="text-muted text-sm">{{ i18n.users.detail.rolesSection.noPermissions }}</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (currentTab() === 'affectations') {
+      <div class="tab-pane assignments-pane">
+        <div class="pane-section-header">
+          <span class="section-title">{{ i18n.users.detail.assignmentsSection.title }}</span>
+          <button class="btn-link-action" id="edit-assignments" (click)="openAssignments()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>{{ i18n.users.detail.assignmentsSection.editBtn }}</span>
+          </button>
+        </div>
+
+        @if (assignments().length === 0) {
+          <app-empty-state
+            [title]="i18n.users.detail.assignmentsSection.noAssignments"
+          ></app-empty-state>
+        } @else {
+          <div class="assignments-table-wrapper">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>{{ i18n.users.detail.assignmentsSection.school }}</th>
+                  <th>{{ i18n.users.detail.assignmentsSection.program }}</th>
+                  <th>{{ i18n.users.detail.assignmentsSection.role }}</th>
+                  <th>{{ i18n.users.detail.assignmentsSection.status }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ass of assignments(); track ass.id) {
+                  <tr>
+                    <td class="font-medium">{{ ass.school?.name || 'Toutes les écoles' }}</td>
+                    <td>{{ ass.program?.name || '—' }}</td>
+                    <td>
+                      <app-role-badge [role]="ass.role.code"></app-role-badge>
+                    </td>
+                    <td>
+                      <app-status-badge [status]="ass.status"></app-status-badge>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    @if (currentTab() === 'historique') {
+      <div class="tab-pane">
+        <app-history [userId]="user.id"></app-history>
+      </div>
+    }
+
+    <div class="panel-bottom-bar">
+      @if (canManageUsers) {
+        <button class="btn btn-secondary btn-block" (click)="editUser.emit(user)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>{{ i18n.users.detail.bottomActions.editAccount }}</span>
+        </button>
+
+        @if (!isCurrentConnectedUser) {
+          <button
+            class="btn btn-outline-danger btn-block"
+            (click)="statusAction.emit(user)"
+          >
+            @if (user.status === 'active') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="10" y1="15" x2="10" y2="9"></line>
+                <line x1="14" y1="15" x2="14" y2="9"></line>
+              </svg>
+              <span>{{ i18n.users.detail.bottomActions.suspend }}</span>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12l5 5L20 7"></path>
+              </svg>
+              <span>{{ i18n.users.detail.bottomActions.reactivate }}</span>
+            }
+          </button>
+        }
+      }
+    </div>
+  </app-side-panel>
+}

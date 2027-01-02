@@ -1,0 +1,58 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+  --tone: var(--color-accent);
+}
+
+li.success {
+  --tone: #2f6f48;
+}
+
+li.danger {
+  --tone: #c84638;
+}
+
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: -4px;
+  left: 5px;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+strong {
+  font-size: 14px;
+  color: var(--color-text-dark);
+}
+
+time {
+  font-size: 12px;
+}

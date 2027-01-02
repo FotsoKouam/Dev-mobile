@@ -1,9 +1,10 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Res, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -11,6 +12,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
+import { UserDocumentPagesResponseDto } from './dto/user-document-pages-response.dto.js';
 import { UserDocumentsService } from './user-documents.service.js';
 import { QueryUserDocumentsDto } from './dto/query-user-documents.dto.js';
 import { UserDocumentResponseDto } from './dto/user-document-response.dto.js';
@@ -38,6 +40,19 @@ export class UserDocumentsController {
   @ApiOkResponse({ type: UserDocumentsManifestResponseDto })
   manifest(@CurrentUser() user: AuthenticatedUser): Promise<UserDocumentsManifestResponseDto> {
     return this.userDocumentsService.manifest(user);
+  }
+
+  @Get(':id/pages')
+  @ApiOperation({ summary: 'Texte d un document autorisé, page par page (PDF, images, Word, PowerPoint)' })
+  @ApiQuery({ name: 'page', required: false, description: 'Page citée : renvoie cette page et ses voisines' })
+  @ApiOkResponse({ type: UserDocumentPagesResponseDto })
+  @ApiNotFoundResponse({ description: 'Document introuvable ou non autorisé' })
+  pages(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page?: number,
+  ): Promise<UserDocumentPagesResponseDto> {
+    return this.userDocumentsService.pages(user, id, page);
   }
 
   @Get(':id/download')

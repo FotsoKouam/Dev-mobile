@@ -1,3 +1,9 @@
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AssignmentsApiService } from '../../../core/api/assignments-api.service';
+import { AuditApiService } from '../../../core/api/audit-api.service';
+import { SpacesApiService } from '../../../core/api/spaces-api.service';
+import { SessionService } from '../../../core/session.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserDetailComponent } from './user-detail.component';
 import { User } from '../../../core/api/models/user.model';
@@ -28,9 +34,24 @@ describe('UserDetailComponent', () => {
     updatedAt: '2026-06-05T14:20:00.000Z',
   };
 
+  const getAccessibleSpaces = vi.fn(() =>
+    of([{ id: 'e1', name: 'Cours ISI', scope: 'program', scopeProgram: { id: 'p1', name: 'ISI' }, school: { id: 's1', name: 'ISJ' } }]),
+  );
+  const getHistory = vi.fn(() =>
+    of([{ id: 'h1', action: 'created', roleCode: 'staff', schoolName: 'ISJ', programName: 'ISI', actorName: 'Anne Tchinda', createdAt: '2026-06-05T14:20:00.000Z' }]),
+  );
+  const getAuditLogs = vi.fn(() => of({ data: [{ id: 'l1', action: 'login_success', ipAddress: null, createdAt: '2026-09-10T10:28:00.000Z' }] }));
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserDetailComponent],
+      providers: [
+        provideRouter([]),
+        { provide: SessionService, useValue: { hasPermission: () => true } },
+        { provide: SpacesApiService, useValue: { getAccessibleSpaces } },
+        { provide: AssignmentsApiService, useValue: { getHistory } },
+        { provide: AuditApiService, useValue: { getAuditLogs } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserDetailComponent);
@@ -80,12 +101,22 @@ describe('UserDetailComponent', () => {
     expect(el.textContent).toContain('Personnel');
   });
 
-  it('devrait afficher Bientôt disponible sur l onglet Historique sans appel d API', () => {
+  it('devrait afficher les espaces accessibles', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(getAccessibleSpaces).toHaveBeenCalledWith('u1');
+    expect(fixture.nativeElement.textContent).toContain('Cours ISI');
+  });
+
+  it('devrait mêler connexions et affectations dans l historique, du plus récent au plus ancien', async () => {
     component.selectTab('historique');
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Bientôt disponible');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('par Anne Tchinda');
+    expect(text.indexOf('Connexion réussie')).toBeLessThan(text.indexOf('Affectation créée'));
   });
 });
 

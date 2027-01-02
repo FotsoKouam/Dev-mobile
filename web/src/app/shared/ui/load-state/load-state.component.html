@@ -1,0 +1,8 @@
+@if (failed()) {
+  <div class="state" role="alert">
+    <span>{{ i18n.loadFailed }}</span>
+    <button type="button" (click)="retry.emit()">{{ i18n.retry }}</button>
+  </div>
+} @else {
+  <div class="state" role="status">{{ i18n.loading }}</div>
+}

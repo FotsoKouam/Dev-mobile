@@ -2,12 +2,8 @@
   [pageTitle]="i18n.dashboard.title"
   [pageSubtitle]="i18n.dashboard.subtitle"
   pageIcon="shield"
-  [searchDisabled]="true"
-  [searchDisabledTooltip]="i18n.dashboard.searchTooltip"
-  [searchPlaceholder]="i18n.dashboard.searchPlaceholder"
 >
   <div class="dashboard-container">
-    <!-- 1. Cartes de statistiques du haut -->
     <section class="stats-row" aria-label="Statistiques principales">
       @if (showSchoolsCard()) {
         <app-stat-card
@@ -60,9 +56,7 @@
       }
     </section>
 
-    <!-- 2. Ligne centrale : Alertes récentes (EmptyState) + Activité récente + Raccourcis -->
     <div class="middle-grid">
-      <!-- Alertes récentes : Absent (EmptyState) -->
       <section class="dashboard-card alerts-section" aria-label="Alertes récentes">
         <div class="card-header">
           <div class="card-header-left">
@@ -72,18 +66,25 @@
             </svg>
             <h2 class="card-title">{{ i18n.dashboard.alerts.title }}</h2>
           </div>
-          <button class="view-all-btn disabled" disabled type="button">
-            {{ i18n.dashboard.alerts.viewAll }}
-          </button>
+          @if (showActivity()) {
+            <a routerLink="/reports" class="view-all-link">{{ i18n.dashboard.alerts.viewAll }}</a>
+          }
         </div>
-        <div class="card-body centered">
-          <app-empty-state
-            [title]="i18n.dashboard.alerts.emptyTitle"
-          ></app-empty-state>
-        </div>
+        @if (alerts().length) {
+          <ul class="card-body alerts-list">
+            @for (alert of alerts(); track alert.link) {
+              <li><a [routerLink]="alert.link">{{ alert.text }}</a></li>
+            }
+          </ul>
+        } @else {
+          <div class="card-body centered">
+            <app-empty-state
+              [title]="i18n.dashboard.alerts.emptyTitle"
+            ></app-empty-state>
+          </div>
+        }
       </section>
 
-      <!-- Activité récente -->
       @if (showActivity()) {
         <section class="dashboard-card activity-section" aria-label="Activité récente">
           <div class="card-header">
@@ -134,7 +135,6 @@
         </section>
       }
 
-      <!-- Raccourcis rapides -->
       <section class="dashboard-card shortcuts-section" aria-label="Raccourcis rapides">
         <div class="card-header">
           <div class="card-header-left">
@@ -197,9 +197,7 @@
       </section>
     </div>
 
-    <!-- 3. Ligne basse : Évolution activité (EmptyState) + Répartition des rôles + Aperçu des écoles -->
     <div class="bottom-grid">
-      <!-- Évolution de l'activité (Absent) -->
       <section class="dashboard-card evolution-section" aria-label="Évolution de l'activité">
         <div class="card-header">
           <div class="card-header-left">
@@ -212,14 +210,19 @@
             <h2 class="card-title">{{ i18n.dashboard.activityEvolution.title }}</h2>
           </div>
         </div>
-        <div class="card-body centered">
-          <app-empty-state
-            [title]="i18n.dashboard.activityEvolution.emptyTitle"
-          ></app-empty-state>
-        </div>
+        @if (activitySummary(); as summary) {
+          <div class="card-body">
+            <app-daily-chart [days]="summary.daily"></app-daily-chart>
+          </div>
+        } @else {
+          <div class="card-body centered">
+            <app-empty-state
+              [title]="i18n.dashboard.activityEvolution.emptyTitle"
+            ></app-empty-state>
+          </div>
+        }
       </section>
 
-      <!-- Répartition des rôles (Anneau) -->
       @if (showRoleDistribution()) {
         <section class="dashboard-card roles-section" aria-label="Répartition des rôles">
           <div class="card-header">
@@ -266,7 +269,6 @@
         </section>
       }
 
-      <!-- Aperçu des écoles -->
       @if (showSchoolsOverview()) {
         <section class="dashboard-card schools-overview-section" aria-label="Aperçu des écoles">
           <div class="card-header">

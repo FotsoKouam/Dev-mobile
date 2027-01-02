@@ -15,6 +15,10 @@ import { SchoolsApiService } from '../../core/api/schools-api.service';
 import { UsersApiService } from '../../core/api/users-api.service';
 import { SpacesApiService } from '../../core/api/spaces-api.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
+import { ActivityApiService } from '../../core/api/activity-api.service';
+import { AnswerReportsApiService } from '../../core/api/answer-reports-api.service';
+import { ActivitySummary } from '../../core/api/models/activity.model';
+import { DailyChartComponent } from '../../shared/ui/daily-chart/daily-chart.component';
 import { AuditApiService } from '../../core/api/audit-api.service';
 import { SessionService } from '../../core/session.service';
 import { School, SchoolStats } from '../../core/api/models/school.model';
@@ -41,6 +45,7 @@ interface RoleSlice {
     StatCardComponent,
     EmptyStateComponent,
     StatusBadgeComponent,
+    DailyChartComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
@@ -51,6 +56,8 @@ export class DashboardComponent implements OnInit {
   private readonly spacesApi = inject(SpacesApiService);
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly auditApi = inject(AuditApiService);
+  private readonly activityApi = inject(ActivityApiService);
+  private readonly reportsApi = inject(AnswerReportsApiService);
   private readonly session = inject(SessionService);
 
   readonly i18n = I18N_FR;
@@ -59,7 +66,7 @@ export class DashboardComponent implements OnInit {
   readonly canManageSchools = computed(() => this.session.hasPermission('manage_schools'));
   readonly canManagePrograms = computed(() => this.session.hasPermission('manage_programs'));
   readonly canManageUsers = computed(() => this.session.hasPermission('manage_users'));
-  readonly canCreateSpace = computed(() => this.session.hasPermission('create_institutional_space'));
+  readonly canCreateSpace = computed(() => this.session.hasPermission('manage_spaces'));
   readonly canViewAudit = computed(() => this.session.hasPermission('view_audit_log'));
 
   // Blocks permissions
@@ -96,6 +103,17 @@ export class DashboardComponent implements OnInit {
   readonly recentActivity = signal<AuditLogItem[]>([]);
   readonly loadingActivity = signal<boolean>(false);
   readonly errorActivity = signal<boolean>(false);
+
+  readonly activitySummary = signal<ActivitySummary | null>(null);
+  readonly openReports = signal(0);
+  readonly alerts = computed(() => {
+    const errors = this.activitySummary()?.errors ?? 0;
+    const reports = this.openReports();
+    return [
+      ...(reports > 0 ? [{ link: '/reports', text: this.i18n.dashboard.alerts.reports(reports) }] : []),
+      ...(errors > 0 ? [{ link: '/activity', text: this.i18n.dashboard.alerts.errors(errors) }] : []),
+    ];
+  });
 
   // Block states: Schools overview (top 5)
   readonly topSchools = signal<School[]>([]);
@@ -176,10 +194,22 @@ export class DashboardComponent implements OnInit {
     }
     if (this.showActivity()) {
       this.loadRecentActivity();
+      this.loadAlerts();
     }
     if (this.showSchoolsOverview()) {
       this.loadTopSchools();
     }
+  }
+
+  loadAlerts(): void {
+    this.activityApi.getSummary(7).subscribe({
+      next: (summary) => this.activitySummary.set(summary),
+      error: () => this.activitySummary.set(null),
+    });
+    this.reportsApi.getReports({ status: 'open', limit: 1 }).subscribe({
+      next: (page) => this.openReports.set(page.meta.total),
+      error: () => this.openReports.set(0),
+    });
   }
 
   loadSchoolStats(): void {

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AssignmentsService } from './assignments.service.js';
+import { AssignmentHistoryService } from './assignment-history.service.js';
 import { Assignment } from './assignment.entity.js';
 import { User } from '../users/user.entity.js';
 import { Role } from '../roles/role.entity.js';
@@ -39,6 +40,8 @@ describe('AssignmentsService', () => {
     createQueryBuilder: vi.fn(() => mockQueryBuilder),
   };
 
+  const mockHistory = { record: vi.fn() };
+
   const mockUsersRepository = {
     findOne: vi.fn(),
   };
@@ -61,6 +64,7 @@ describe('AssignmentsService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AssignmentsService,
+        { provide: AssignmentHistoryService, useValue: mockHistory },
         {
           provide: getRepositoryToken(Assignment),
           useValue: mockAssignmentsRepository,

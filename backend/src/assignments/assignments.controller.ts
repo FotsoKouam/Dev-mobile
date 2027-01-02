@@ -27,13 +27,20 @@ import { QueryAssignmentDto } from './dto/query-assignment.dto.js';
 import { AssignmentResponseDto } from './dto/assignment-response.dto.js';
 import { AssignmentStatsResponseDto } from './dto/assignment-stats-response.dto.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
+import { AssignmentHistoryService } from './assignment-history.service.js';
+import { AssignmentEventDto, QueryAssignmentEventsDto } from './dto/assignment-event.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator.js';
 
 @ApiTags('assignments')
 @ApiBearerAuth()
 @Controller('assignments')
 export class AssignmentsController {
-  constructor(private readonly assignmentsService: AssignmentsService) {}
+  constructor(
+    private readonly assignmentsService: AssignmentsService,
+    private readonly historyService: AssignmentHistoryService,
+  ) {}
 
   @Get('stats')
   @RequirePermissions('manage_assignments')
@@ -60,8 +67,19 @@ export class AssignmentsController {
   @ApiResponse({ status: 201, type: AssignmentResponseDto, description: 'Affectation créée' })
   @ApiBadRequestResponse({ description: 'Incohérence rôle / école / filière' })
   @ApiConflictResponse({ description: 'Affectation identique déjà existante' })
-  async create(@Body() dto: CreateAssignmentDto): Promise<AssignmentResponseDto> {
-    return this.assignmentsService.create(dto);
+  async create(
+    @Body() dto: CreateAssignmentDto,
+    @CurrentUser() user?: AuthenticatedUser,
+  ): Promise<AssignmentResponseDto> {
+    return this.assignmentsService.create(dto, user?.id);
+  }
+
+  @Get('history')
+  @RequirePermissions('manage_assignments')
+  @ApiOperation({ summary: 'Historique des changements d une affectation ou d un utilisateur' })
+  @ApiOkResponse({ type: [AssignmentEventDto] })
+  getHistory(@Query() query: QueryAssignmentEventsDto): Promise<AssignmentEventDto[]> {
+    return this.historyService.find(query);
   }
 
   @Get(':id')
@@ -82,8 +100,9 @@ export class AssignmentsController {
   async update(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateAssignmentDto,
+    @CurrentUser() user?: AuthenticatedUser,
   ): Promise<AssignmentResponseDto> {
-    return this.assignmentsService.update(id, dto);
+    return this.assignmentsService.update(id, dto, user?.id);
   }
 
   @Patch(':id/deactivate')
@@ -93,7 +112,8 @@ export class AssignmentsController {
   @ApiNotFoundResponse({ description: 'Affectation introuvable' })
   async deactivate(
     @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user?: AuthenticatedUser,
   ): Promise<AssignmentResponseDto> {
-    return this.assignmentsService.deactivate(id);
+    return this.assignmentsService.deactivate(id, user?.id);
   }
 }

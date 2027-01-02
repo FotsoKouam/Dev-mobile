@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { BaseEntity } from '../common/base.entity.js';
 import { DocumentFileType, DocumentStatus } from './document.enums.js';
@@ -47,6 +47,12 @@ export class Document extends BaseEntity {
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'uploaded_by_id' })
   uploadedBy: Relation<User>;
+
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+  deletedAt?: Date | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  deletedById?: string | null;
 
   @OneToMany(() => DocumentVersion, (v) => v.document)
   versions: Relation<DocumentVersion[]>;

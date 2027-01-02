@@ -160,6 +160,24 @@ describe('SearchService', () => {
       ).rejects.toThrow(ServiceUnavailableException);
     });
 
+    it('sans embeddings, répond avec les passages trouvés par mots', async () => {
+      embeddingClientMock.embedQuery.mockRejectedValue(new Error('429'));
+      queryBuilderMock.getRawMany.mockResolvedValue([{ chunkId: 'c1', content: 'code RX-4417', pageNumber: 1 }]);
+      const results = await service.search({ id: 'student-1' }, { question: 'RX-4417' });
+      expect(results.map((r) => r.chunkId)).toEqual(['c1']);
+      expect(queryBuilderMock.setParameter).toHaveBeenCalledWith('keywords', 'rx | 4417');
+    });
+
+    it('cherche aussi avec la question précédente pour comprendre la suite', async () => {
+      await service.search({ id: 'student-1' }, { question: 'Et avec quels poids ?' }, [
+        { question: 'Que calcule Dijkstra ?', answer: 'Un chemin.' },
+      ]);
+      expect(embeddingClientMock.embedQuery.mock.calls.map(([query]: [string]) => query)).toEqual([
+        'Et avec quels poids ?',
+        'Que calcule Dijkstra ?\nEt avec quels poids ?',
+      ]);
+    });
+
     it('un passage d un espace non accessible n est jamais renvoyé (simulation données en mémoire)', async () => {
       spaceAccessServiceMock.getAccessibleSpaceIds.mockResolvedValue(['sp-isi']);
 

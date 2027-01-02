@@ -1,0 +1,19 @@
+@if (!preview.hasValue()) {
+  <app-load-state [failed]="!!preview.error()" (retry)="preview.reload()"></app-load-state>
+} @else if (fileUrl()) {
+  @if (isImage()) {
+    <img [src]="fileUrl()" [alt]="document().name" />
+  } @else {
+    <iframe [src]="frameUrl()" [title]="document().name"></iframe>
+  }
+} @else if (pages().length) {
+  <p class="note">{{ i18n.textOnly }}</p>
+  @for (page of pages(); track page.pageNumber) {
+    <section>
+      <strong>{{ document().fileType === 'pptx' ? i18n.slide : i18n.page }} {{ page.pageNumber }}</strong>
+      <p>{{ page.text }}</p>
+    </section>
+  }
+} @else {
+  <app-empty-state [title]="i18n.notReady" [description]="i18n.notReadyBody"></app-empty-state>
+}

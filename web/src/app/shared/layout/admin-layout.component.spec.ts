@@ -3,6 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { AdminLayoutComponent } from './admin-layout.component';
+import { of } from 'rxjs';
+import { AuthService } from '../../core/auth.service';
 import { SessionService } from '../../core/session.service';
 import { API_CONFIG } from '../../core/api.config';
 
@@ -49,5 +51,20 @@ describe('AdminLayoutComponent', () => {
     expect(component.canAccessUsers).toBe(true);
     expect(component.canAccessRoles).toBe(false);
   });
-});
 
+  it('ouvre le profil depuis l’en-tête et garde seulement la déconnexion en bas', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('header a[href="/profile"]')?.textContent).toContain('Jean Pierre');
+    expect(el.querySelector('.sidebar-footer')?.textContent?.trim()).toBe('Se déconnecter');
+  });
+
+  it('demande une confirmation avant la déconnexion', () => {
+    const logout = vi.spyOn(TestBed.inject(AuthService), 'logout').mockReturnValue(of(undefined));
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('#logout-btn')!.click();
+    fixture.detectChanges();
+    expect(logout).not.toHaveBeenCalled();
+    el.querySelector<HTMLButtonElement>('#confirm-action')!.click();
+    expect(logout).toHaveBeenCalledOnce();
+  });
+});

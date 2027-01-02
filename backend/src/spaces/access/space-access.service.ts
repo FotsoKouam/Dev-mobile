@@ -6,6 +6,7 @@ import { SpaceScope, SpaceStatus } from '../space.enums.js';
 import { SpaceMember } from '../space-member.entity.js';
 import { Assignment } from '../../assignments/assignment.entity.js';
 import { AssignmentStatus } from '../../assignments/enums/assignment-status.enum.js';
+import { RoleCode } from '../../roles/enums/role-code.enum.js';
 import { User } from '../../users/user.entity.js';
 import { UserStatus } from '../../users/enums/user-status.enum.js';
 
@@ -26,6 +27,45 @@ export class SpaceAccessService {
     @InjectRepository(SpaceMember)
     private readonly spaceMembersRepository: Repository<SpaceMember>,
   ) {}
+
+  async isPlatformAdmin(userId: string): Promise<boolean> {
+    const assignment = await this.assignmentsRepository.findOne({
+      where: { userId, status: AssignmentStatus.ACTIVE, role: { code: RoleCode.PLATFORM_ADMIN } },
+    });
+    return !!assignment;
+  }
+
+  async findUsersWithAccess(spaceId: string, page: number, limit: number): Promise<[User[], number]> {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.assignments', 'userAssignment', 'userAssignment.status = :active')
+      .leftJoinAndSelect('userAssignment.role', 'userRole')
+      .where('user.status IN (:...statuses)', { statuses: [UserStatus.ACTIVE, UserStatus.INVITED] })
+      .andWhere(
+        `(EXISTS (
+            SELECT 1 FROM assignments assignment
+            JOIN roles role ON role.id = assignment.role_id
+            JOIN spaces space ON space.id = :spaceId
+            WHERE assignment.user_id = "user"."id"
+              AND assignment.status = :active
+              AND (
+                role.code = 'platform_admin'
+                OR (space.scope = 'school' AND assignment.school_id = space.school_id)
+                OR (space.scope = 'program' AND assignment.program_id = space.scope_program_id)
+                OR (space.scope = 'role' AND assignment.school_id = space.school_id AND role.code::text = space.scope_role_code)
+              )
+          )
+          OR EXISTS (
+            SELECT 1 FROM space_members member WHERE member.space_id = :spaceId AND member.user_id = "user"."id"
+          ))`,
+        { spaceId, active: AssignmentStatus.ACTIVE },
+      )
+      .orderBy('user.lastName', 'ASC')
+      .addOrderBy('user.firstName', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+  }
 
   /**
    * Calcule la liste des identifiants d'espaces (space_id) auxquels un utilisateur a accès.

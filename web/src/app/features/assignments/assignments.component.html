@@ -3,9 +3,7 @@
   [pageSubtitle]="i18n.assignmentsPage.subtitle"
 >
   <div class="assignments-page">
-    <!-- 4 Cartes de statistiques (sans indicateurs de tendance fictifs) -->
     <section class="stats-grid">
-      <!-- 1. Total des affectations -->
       <app-stat-card
         [label]="i18n.assignmentsPage.stats.total"
         [value]="stats()?.total ?? '—'"
@@ -14,7 +12,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 2. Utilisateurs concernés -->
       <app-stat-card
         [label]="i18n.assignmentsPage.stats.distinctUsers"
         [value]="stats()?.users ?? '—'"
@@ -23,7 +20,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 3. Écoles impliquées -->
       <app-stat-card
         [label]="i18n.assignmentsPage.stats.distinctSchools"
         [value]="stats()?.schools ?? '—'"
@@ -32,7 +28,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 4. Filières gérées -->
       <app-stat-card
         [label]="i18n.assignmentsPage.stats.distinctPrograms"
         [value]="stats()?.programs ?? '—'"
@@ -42,7 +37,6 @@
       ></app-stat-card>
     </section>
 
-    <!-- Bandeau d'erreur éventuel -->
     @if (errorAssignments()) {
       <app-error-banner
         [message]="i18n.common.errorNetwork"
@@ -50,10 +44,8 @@
       ></app-error-banner>
     }
 
-    <!-- Barre de filtres et d'action -->
     <section class="filters-action-bar">
       <div class="filters-left">
-        <!-- Recherche (300ms debounce) -->
         <div class="filter-search-box">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
@@ -68,7 +60,6 @@
           />
         </div>
 
-        <!-- Filtre École -->
         <div class="filter-select-box">
           <select
             [ngModel]="selectedSchoolId()"
@@ -82,7 +73,6 @@
           </select>
         </div>
 
-        <!-- Filtre Filière (active seulement si école choisie) -->
         <div class="filter-select-box">
           <select
             [disabled]="selectedSchoolId() === ''"
@@ -97,7 +87,6 @@
           </select>
         </div>
 
-        <!-- Filtre Rôle -->
         <div class="filter-select-box">
           <select
             [ngModel]="selectedRoleCode()"
@@ -111,7 +100,6 @@
           </select>
         </div>
 
-        <!-- Filtre Statut -->
         <div class="filter-select-box">
           <select
             [ngModel]="selectedStatus()"
@@ -125,7 +113,6 @@
         </div>
       </div>
 
-      <!-- Action Création (si manage_assignments) -->
       @if (canManageAssignments) {
         <div class="actions-right">
           <button class="btn btn-primary" (click)="openCreateModal()">
@@ -139,7 +126,6 @@
       }
     </section>
 
-    <!-- Tableau des affectations -->
     <section class="table-container">
       <app-data-table
         [columns]="columns"
@@ -147,9 +133,9 @@
         [meta]="meta()"
         [loading]="loadingAssignments()"
         (pageChange)="onPageChange($event)"
+        [clickable]="true"
         (rowClick)="openDetail($event)"
       >
-        <!-- Template Utilisateur -->
         <ng-template #cellUser let-assignment>
           <div class="user-cell">
             <div class="user-avatar-badge">
@@ -162,30 +148,24 @@
           </div>
         </ng-template>
 
-        <!-- Template École -->
         <ng-template #cellSchool let-assignment>
           <span class="school-text">{{ getSchoolDisplayName(assignment) }}</span>
         </ng-template>
 
-        <!-- Template Filière -->
         <ng-template #cellProgram let-assignment>
           <span class="program-text">{{ getProgramDisplayName(assignment) }}</span>
         </ng-template>
 
-        <!-- Template Rôle -->
         <ng-template #cellRole let-assignment>
           <app-role-badge [role]="assignment.role.code"></app-role-badge>
         </ng-template>
 
-        <!-- Template Statut -->
         <ng-template #cellStatus let-assignment>
           <app-status-badge [status]="assignment.status"></app-status-badge>
         </ng-template>
 
-        <!-- Template Actions -->
         <ng-template #cellActions let-assignment>
           <div class="actions-cell" (click)="$event.stopPropagation()">
-            <!-- Voir le détail -->
             <button
               class="action-icon-btn"
               [title]="i18n.assignmentsPage.table.actions.viewDetail"
@@ -198,7 +178,6 @@
             </button>
 
             @if (canManageAssignments) {
-              <!-- Modifier -->
               <button
                 class="action-icon-btn"
                 [title]="i18n.assignmentsPage.table.actions.edit"
@@ -210,7 +189,6 @@
                 </svg>
               </button>
 
-              <!-- Retirer (désactivé sur sa propre affectation d'admin) -->
               <button
                 class="action-icon-btn danger"
                 [disabled]="isSelfAdmin(assignment)"
@@ -230,7 +208,6 @@
     </section>
   </div>
 
-  <!-- Panneau latéral de détails -->
   <app-assignment-detail
     [assignment]="detailAssignment()"
     [isOpen]="isDetailOpen()"
@@ -242,7 +219,6 @@
     (removeAssignment)="openRemoveDialog($event)"
   ></app-assignment-detail>
 
-  <!-- Modal Création / Édition -->
   <app-assignment-form
     #assignmentFormCmp
     [isOpen]="isFormOpen()"
@@ -253,7 +229,6 @@
     (formSubmit)="saveAssignmentForm($event)"
   ></app-assignment-form>
 
-  <!-- Dialogue Retrait -->
   <app-assignment-remove-dialog
     [isOpen]="isRemoveDialogOpen()"
     [assignment]="assignmentToRemove()"

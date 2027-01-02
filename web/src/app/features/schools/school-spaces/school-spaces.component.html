@@ -1,0 +1,52 @@
+<div class="toolbar">
+  <span>{{ i18n.count(spaces().length) }}</span>
+  @if (canManage) {
+    <button type="button" class="primary" id="create-space" (click)="openForm(null)">{{ i18n.create }}</button>
+  }
+</div>
+@if (!page.hasValue()) {
+  <app-load-state [failed]="!!page.error()" (retry)="page.reload()"></app-load-state>
+} @else if (!spaces().length) {
+  <app-empty-state [title]="i18n.empty" [description]="i18n.emptyBody"></app-empty-state>
+} @else {
+  <ul>
+    @for (space of spaces(); track space.id) {
+      <li>
+        <div class="head">
+          <span class="icon" [class]="space.scope">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+          </span>
+          <div class="title">
+            <strong>{{ space.name }}</strong>
+            <span>{{ i18n.openTo }} {{ target(space) }}</span>
+          </div>
+          <app-status-badge [status]="space.status"></app-status-badge>
+        </div>
+        @if (space.description) {
+          <p>{{ space.description }}</p>
+        }
+        <div class="actions">
+          <button type="button" (click)="openDocuments(space)">{{ i18n.documents(space.documentsCount ?? 0) }}</button>
+          <button type="button" [attr.aria-expanded]="openedId() === space.id" (click)="toggleAccess(space)">
+            {{ openedId() === space.id ? i18n.hideAccess : i18n.showAccess }}
+          </button>
+          @if (canManage) {
+            <button type="button" (click)="openForm(space)">{{ i18n.edit }}</button>
+          }
+        </div>
+        @if (openedId() === space.id) {
+          <app-space-access class="access" [space]="space"></app-space-access>
+        }
+      </li>
+    }
+  </ul>
+}
+<app-space-form
+  [isOpen]="formOpen()"
+  [spaceToEdit]="editing()"
+  [initialSchoolId]="schoolId()"
+  (formClosed)="formOpen.set(false)"
+  (spaceSaved)="onSaved()"
+></app-space-form>

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Between, Repository, SelectQueryBuilder } from 'typeorm';
 import { Document } from '../documents/document.entity.js';
 import { DocumentStatus } from '../documents/document.enums.js';
 import { StorageService } from '../documents/storage/storage.service.js';
@@ -11,6 +11,9 @@ import type { AuthenticatedUser } from '../auth/decorators/current-user.decorato
 import { QueryUserDocumentsDto } from './dto/query-user-documents.dto.js';
 import { UserDocumentResponseDto } from './dto/user-document-response.dto.js';
 import { UserDocumentsManifestResponseDto } from './dto/user-documents-manifest-response.dto.js';
+import { Chunk } from '../documents/chunk/chunk.entity.js';
+import { UserDocumentPagesResponseDto } from './dto/user-document-pages-response.dto.js';
+import { joinChunks } from '../documents/join-chunks.js';
 
 export interface UserDocumentFile {
   buffer: Buffer;
@@ -25,6 +28,8 @@ export class UserDocumentsService {
     private readonly documentsRepository: Repository<Document>,
     private readonly spaceAccessService: SpaceAccessService,
     private readonly storageService: StorageService,
+    @InjectRepository(Chunk)
+    private readonly chunksRepository: Repository<Chunk>,
   ) {}
 
   async list(
@@ -77,7 +82,30 @@ export class UserDocumentsService {
     };
   }
 
-  async download(user: AuthenticatedUser, documentId: string): Promise<UserDocumentFile> {
+  async pages(user: AuthenticatedUser, documentId: string, page?: number): Promise<UserDocumentPagesResponseDto> {
+    const document = await this.findAccessible(user, documentId);
+    const version = document.currentVersion!;
+    const chunks = await this.chunksRepository.find({
+      where: {
+        documentVersionId: version.id,
+        ...(page === undefined ? {} : { pageNumber: Between(page - 1, page + 1) }),
+      },
+      order: { chunkIndex: 'ASC' },
+    });
+    const pages = new Map<number, string>();
+    for (const { pageNumber, content } of chunks) {
+      pages.set(pageNumber, joinChunks(pages.get(pageNumber) ?? '', content));
+    }
+    return {
+      documentId: document.id,
+      name: document.name,
+      versionId: version.id,
+      versionNumber: version.versionNumber,
+      pages: [...pages].sort(([a], [b]) => a - b).map(([pageNumber, text]) => ({ pageNumber, text })),
+    };
+  }
+
+  private async findAccessible(user: AuthenticatedUser, documentId: string): Promise<Document> {
     const spaceIds = await this.spaceAccessService.getAccessibleSpaceIds({
       id: user.id,
       isPlatformAdmin: false,
@@ -89,6 +117,11 @@ export class UserDocumentsService {
     if (!document) {
       throw new NotFoundException('Document introuvable');
     }
+    return document;
+  }
+
+  async download(user: AuthenticatedUser, documentId: string): Promise<UserDocumentFile> {
+    const document = await this.findAccessible(user, documentId);
     const version = document.currentVersion!;
     return {
       buffer: await this.storageService.readFile(version.storageKey),
@@ -104,6 +137,7 @@ export class UserDocumentsService {
       .innerJoinAndSelect('document.currentVersion', 'version')
       .where('document.spaceId IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :status', { status: DocumentStatus.AVAILABLE })
+      .andWhere('document.deletedAt IS NULL')
       .andWhere('space.status = :spaceStatus', { spaceStatus: SpaceStatus.ACTIVE });
   }
 

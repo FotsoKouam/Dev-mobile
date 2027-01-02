@@ -125,6 +125,59 @@ describe('DocumentsService', () => {
     });
   });
 
+  describe('suppression et relance', () => {
+    const space = { id: 'space-1', schoolId: 'school-1', scopeProgramId: 'program-1' };
+    const assign = (code: string, programId: string | null = null) => {
+      assignmentsRepo.find = vi.fn().mockResolvedValue([{ programId, role: { code } }]);
+    };
+
+    beforeEach(() => {
+      documentsRepo.findOne = vi.fn().mockResolvedValue({
+        id: 'doc-1',
+        status: DocumentStatus.ERROR,
+        currentVersionId: 'ver-1',
+        space,
+      });
+    });
+
+    it('garde le document en base avec la date, l auteur et une trace d audit', async () => {
+      await service.remove('doc-1', { id: 'admin', isPlatformAdmin: true });
+      expect(documentsRepo.update).toHaveBeenCalledWith('doc-1', { deletedAt: expect.any(Date), deletedById: 'admin' });
+      expect(auditLogsRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'document_delete', target: 'document:doc-1', actorUserId: 'admin' }),
+      );
+    });
+
+    it('accepte le personnel de la filière et l administrateur de l école', async () => {
+      assign('staff', 'program-1');
+      await expect(service.remove('doc-1', { id: 'u' })).resolves.toBeUndefined();
+      assign('school_admin');
+      await expect(service.remove('doc-1', { id: 'u' })).resolves.toBeUndefined();
+      expect(assignmentsRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: 'u', schoolId: 'school-1', status: 'active' } }),
+      );
+    });
+
+    it('refuse une autre filière, un étudiant et une autre école', async () => {
+      assign('staff', 'program-2');
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      assign('student', 'program-1');
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      assignmentsRepo.find = vi.fn().mockResolvedValue([]);
+      await expect(service.remove('doc-1', { id: 'u' })).rejects.toThrow(NotFoundException);
+      expect(documentsRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('relance seulement un document en erreur', async () => {
+      const findOne = vi.spyOn(service, 'findOne').mockResolvedValue({ id: 'doc-1' } as any);
+      await service.reprocess('doc-1', { id: 'admin', isPlatformAdmin: true });
+      expect(ingestionService.process).toHaveBeenCalledWith('ver-1');
+      expect(findOne).toHaveBeenCalledWith('doc-1');
+      documentsRepo.findOne.mockResolvedValue({ id: 'doc-1', status: DocumentStatus.AVAILABLE, space });
+      await expect(service.reprocess('doc-1', { id: 'admin', isPlatformAdmin: true })).rejects.toThrow(ConflictException);
+    });
+  });
+
   describe('antivirus', () => {
     it('un fichier infecté est refusé et rien n’est enregistré', async () => {
       const spaceQbMock: any = {

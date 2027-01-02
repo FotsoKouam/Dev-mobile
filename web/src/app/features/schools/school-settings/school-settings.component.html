@@ -1,0 +1,29 @@
+<section>
+  <label for="school-language">{{ i18n.language }}</label>
+  <p>{{ i18n.languageHelp }}</p>
+  <select id="school-language" [disabled]="!canManage()" [value]="language()" (change)="language.set($any($event.target).value)">
+    <option value="fr" [selected]="language() === 'fr'">{{ i18n.languages.fr }}</option>
+    <option value="en" [selected]="language() === 'en'">{{ i18n.languages.en }}</option>
+  </select>
+</section>
+
+<section>
+  <label for="school-domain">{{ i18n.domain }}</label>
+  <p>{{ i18n.domainHelp }}</p>
+  <input id="school-domain" [disabled]="!canManage()" [value]="domain()" (input)="domain.set($any($event.target).value)" placeholder="saintjean.cm" />
+  @if (domainInvalid()) {
+    <span class="error" role="alert">{{ i18n.domainInvalid }}</span>
+  }
+</section>
+
+@if (canManage()) {
+  <button type="button" class="primary" id="save-settings" [disabled]="!changed() || domainInvalid() || saving()" (click)="save()">{{ i18n.save }}</button>
+
+  <section class="zone">
+    <strong>{{ school().status === 'active' ? i18n.deactivateTitle : i18n.activateTitle }}</strong>
+    <p>{{ school().status === 'active' ? i18n.deactivateHelp : i18n.activateHelp }}</p>
+    <button type="button" [class.danger]="school().status === 'active'" (click)="statusRequested.emit(school().status !== 'active')">
+      {{ school().status === 'active' ? i18n.deactivate : i18n.activate }}
+    </button>
+  </section>
+}

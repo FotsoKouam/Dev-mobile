@@ -1,3 +1,6 @@
+import { AuditApiService } from '../../../core/api/audit-api.service';
+import { SpacesApiService } from '../../../core/api/spaces-api.service';
+import { SessionService } from '../../../core/session.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AssignmentDetailComponent } from './assignment-detail.component';
@@ -57,7 +60,12 @@ describe('AssignmentDetailComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [AssignmentDetailComponent],
-      providers: [{ provide: AssignmentsApiService, useValue: apiSpy }],
+      providers: [
+        { provide: AssignmentsApiService, useValue: apiSpy },
+        { provide: SessionService, useValue: { hasPermission: () => true } },
+        { provide: AuditApiService, useValue: {} },
+        { provide: SpacesApiService, useValue: { getAccessibleSpaces: () => of([]) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AssignmentDetailComponent);
@@ -80,10 +88,14 @@ describe('AssignmentDetailComponent', () => {
     expect(component.currentTab()).toBe('assignment');
   });
 
-  it('l onglet historique ne doit pas appeler l API', () => {
-    apiSpy.getUser.mockClear();
+  it('l onglet historique affiche les changements de l affectation', async () => {
+    apiSpy.getHistory = vi.fn(() => of([{ id: 'h1', action: 'deactivated', roleCode: 'staff', schoolName: 'Saint Jean', programName: null, actorName: null, createdAt: '2026-12-01T10:00:00.000Z' }]));
     component.selectTab('history');
-    expect(apiSpy.getUser).not.toHaveBeenCalled();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(apiSpy.getHistory).toHaveBeenCalledWith({ userId: undefined, assignmentId: 'a1' });
+    expect(fixture.nativeElement.textContent).toContain('Affectation retirée');
   });
 
   it('devrait charger les autres affectations sans clic utilisateur', () => {

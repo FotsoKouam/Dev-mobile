@@ -1,0 +1,54 @@
+:host(:empty) {
+  display: none;
+}
+
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 1px solid #c9d7ee;
+  border-radius: 10px;
+  background: #eef3fb;
+  color: var(--color-text-dark);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.actions ::ng-deep button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-text-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions ::ng-deep button.danger {
+  border-color: #f0b6af;
+  color: #c84638;
+}
+
+.actions ::ng-deep button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clear {
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,17 @@
+<div class="empty-state">
+  <div class="empty-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="8" y1="12" x2="16" y2="12" />
+    </svg>
+  </div>
+  <h3 class="empty-title">{{ title }}</h3>
+  @if (description) {
+    <p class="empty-desc">{{ description }}</p>
+  }
+  @if (actionLabel) {
+    <button class="empty-action-btn" (click)="action.emit()">
+      {{ actionLabel }}
+    </button>
+  }
+</div>

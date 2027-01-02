@@ -1,0 +1,320 @@
+.role-header-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #EBF3FC;
+  color: #2F6FED;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.role-header-icon-box.system-box {
+  background: #F0F4FA;
+  color: #1B2A4A;
+}
+.role-header-icon-box svg {
+  width: 22px;
+  height: 22px;
+}
+.header-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.type-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+.type-pill.system {
+  background: #EBF3FC;
+  color: #2E5C9A;
+}
+.type-pill.custom {
+  background: #F3EFF9;
+  color: #8C44CC;
+}
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border, #D9DFEA);
+  margin-bottom: 20px;
+  gap: 16px;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 10px 4px 12px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted, #7A8499);
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s;
+}
+.tab-btn:hover:not(:disabled) {
+  color: var(--color-text-dark, #1B2A4A);
+}
+.tab-btn.active {
+  color: var(--color-text-dark, #1B2A4A);
+  font-weight: 600;
+}
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--color-primary, #1B2A4A);
+}
+.tab-pill {
+  background: #EDF2F9;
+  color: var(--color-primary, #1B2A4A);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+.tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pane-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #EEF2F8;
+  padding-bottom: 10px;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-dark, #1B2A4A);
+}
+.btn-link-action {
+  background: none;
+  border: none;
+  color: var(--color-accent, #4A6FA5);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px;
+  text-decoration: none;
+}
+.btn-link-action svg {
+  width: 14px;
+  height: 14px;
+}
+.disabled-action {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+}
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.info-item.full-width {
+  grid-column: span 2;
+}
+.info-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-muted, #7A8499);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.info-value {
+  font-size: 13.5px;
+  color: var(--color-text-dark, #1B2A4A);
+}
+.font-mono {
+  font-family: monospace;
+  font-weight: 600;
+  color: #2E5C9A;
+}
+.text-block {
+  line-height: 1.4;
+  background: #F8FAFD;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #EEF2F8;
+}
+.permissions-table-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.permission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #F8FAFD;
+  border: 1px solid #EEF2F8;
+}
+.permission-row.authorized {
+  background: #FFFFFF;
+  border-color: #D9DFEA;
+}
+.perm-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.perm-icon {
+  width: 16px;
+  height: 16px;
+  color: #7A8499;
+}
+.permission-row.authorized .perm-icon {
+  color: #3F8F5F;
+}
+.perm-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-dark, #1B2A4A);
+}
+.perm-status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #FDEDEC;
+  color: #E85D4E;
+}
+.perm-status-pill.allowed {
+  background: rgba(63, 143, 95, 0.12);
+  color: #2F6F48;
+}
+.scope-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #F8FAFD;
+  border: 1px solid #EEF2F8;
+  border-radius: 8px;
+}
+.scope-box-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-dark, #1B2A4A);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.scope-box-text {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted, #7A8499);
+}
+.users-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.user-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #F8FAFD;
+  border-radius: 8px;
+  border: 1px solid #EEF2F8;
+}
+.user-mini-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1B2A4A;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.user-mini-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.user-mini-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-dark, #1B2A4A);
+}
+.user-mini-email {
+  font-size: 11.5px;
+  color: var(--color-text-muted, #7A8499);
+}
+.skeleton-box {
+  padding: 24px;
+  text-align: center;
+  color: #7A8499;
+  font-size: 13px;
+}
+.panel-bottom-bar {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border, #D9DFEA);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s;
+}
+.btn-block {
+  width: 100%;
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+.btn-secondary {
+  background: #FFFFFF;
+  border: 1px solid var(--color-border, #D9DFEA);
+  color: var(--color-text-dark, #1B2A4A);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: #F8FAFD;
+}
+.btn-outline-danger {
+  background: #FFFFFF;
+  border: 1px solid #E85D4E;
+  color: #E85D4E;
+}
+.btn-outline-danger:hover {
+  background: #FDEDEC;
+}
+.disabled-btn {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SearchResultItemDto {
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
@@ -44,6 +44,12 @@ export class CitationDto {
 
   @ApiProperty({ example: 1 })
   pageNumber: number;
+
+  @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
+  location?: string;
+
+  @ApiPropertyOptional({ description: 'Extrait cité (500 caractères au plus)' })
+  excerpt?: string;
 }
 
 export class SearchAnswerResponseDto {

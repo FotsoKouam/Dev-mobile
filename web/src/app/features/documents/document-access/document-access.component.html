@@ -1,0 +1,6 @@
+@if (space.hasValue()) {
+  <p>{{ i18n.intro }} <strong>{{ space.value().name }}</strong>.</p>
+  <app-space-access [space]="space.value()"></app-space-access>
+} @else {
+  <app-load-state [failed]="!!space.error()" (retry)="space.reload()"></app-load-state>
+}

@@ -29,6 +29,7 @@ import { QuerySpaceDto } from './dto/query-space.dto.js';
 import { QuerySpaceMembersDto } from './dto/query-space-members.dto.js';
 import { AddSpaceMemberDto } from './dto/add-space-member.dto.js';
 import { SpaceMemberResponseDto, SpaceResponseDto } from './dto/space-response.dto.js';
+import { SpaceAccessUserDto } from './dto/space-access.dto.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
@@ -46,6 +47,26 @@ export class SpacesController {
   @ApiOkResponse({ description: 'Liste paginée des espaces' })
   async findAll(@Query() query: QuerySpaceDto): Promise<PaginatedResponseDto<SpaceResponseDto>> {
     return this.spacesService.findAll(query);
+  }
+
+  @Get('spaces/accessible/:userId')
+  @RequirePermissions('manage_users')
+  @ApiOperation({ summary: 'Lister les espaces auxquels un utilisateur a accès' })
+  @ApiOkResponse({ type: [SpaceResponseDto] })
+  findAccessibleTo(@Param('userId', new ParseUUIDPipe()) userId: string): Promise<SpaceResponseDto[]> {
+    return this.spacesService.findAccessibleTo(userId);
+  }
+
+  @Get('spaces/:id/users')
+  @RequirePermissions('manage_programs')
+  @ApiOperation({ summary: 'Lister les utilisateurs qui ont accès à un espace' })
+  @ApiOkResponse({ description: 'Liste paginée des utilisateurs' })
+  @ApiNotFoundResponse({ description: 'Espace introuvable' })
+  findUsersWithAccess(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query() query: QuerySpaceMembersDto,
+  ): Promise<PaginatedResponseDto<SpaceAccessUserDto>> {
+    return this.spacesService.findUsersWithAccess(id, query);
   }
 
   @Get('spaces/:id')

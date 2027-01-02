@@ -1,0 +1,15 @@
+<span
+  class="status-badge"
+  [class.active]="status === 'active' || status === 'available'"
+  [class.inactive]="status === 'inactive'"
+  [class.suspended]="status === 'suspended'"
+  [class.invited]="status === 'invited'"
+  [class.pending]="status === 'pending'"
+  [class.ocr]="status === 'ocr'"
+  [class.segmentation]="status === 'segmentation'"
+  [class.indexing]="status === 'indexing'"
+  [class.error]="status === 'error'"
+>
+  <span class="dot"></span>
+  {{ label }}
+</span>

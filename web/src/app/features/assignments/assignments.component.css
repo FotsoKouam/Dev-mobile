@@ -4,7 +4,6 @@
   gap: 24px;
 }
 
-/* 4 Cartes de statistiques */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -23,20 +22,17 @@
   }
 }
 
-/* Barre de filtres et actions */
 .filters-action-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
 }
 
 .filters-left {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
   flex: 1;
 }
 
@@ -135,7 +131,6 @@
   background-color: #143A66;
 }
 
-/* Tableau */
 .table-container {
   background-color: var(--color-surface, #FFFFFF);
   border-radius: 12px;
@@ -187,7 +182,6 @@
   color: var(--color-text-primary, #111827);
 }
 
-/* Actions cell */
 .actions-cell {
   display: flex;
   align-items: center;
@@ -226,3 +220,43 @@
   cursor: not-allowed;
 }
 
+.filters-left,
+.filter-selects {
+  min-width: 0;
+  flex: 1;
+}
+
+.filter-search-box {
+  flex: 0 1 220px;
+  min-width: 140px;
+}
+
+.select-wrapper,
+.filter-select-box {
+  flex: 0 1 190px;
+  min-width: 0;
+}
+
+.select-wrapper select,
+.filter-select-box select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.filters-right,
+.actions-right {
+  flex-shrink: 0;
+}
+
+.btn-text-reset {
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .filters-action-bar,
+  .filters-left,
+  .filter-selects {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,25 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="isSuspend ? i18n.users.statusDialog.suspendTitle : i18n.users.statusDialog.reactivateTitle"
+  (closeModal)="cancel()"
+>
+  <p class="confirm-message">
+    {{ isSuspend ? i18n.users.statusDialog.suspendConfirm : i18n.users.statusDialog.reactivateConfirm }}
+  </p>
+
+  <div footer class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">
+      {{ i18n.common.cancel }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [class.btn-danger]="isSuspend"
+      [class.btn-primary]="!isSuspend"
+      [disabled]="loading"
+      (click)="confirm()"
+    >
+      {{ isSuspend ? i18n.users.statusDialog.suspendBtn : i18n.users.statusDialog.reactivateBtn }}
+    </button>
+  </div>
+</app-modal>

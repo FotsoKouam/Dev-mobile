@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { DocumentsComponent } from './documents.component';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { SpacesApiService } from '../../core/api/spaces-api.service';
@@ -18,6 +18,7 @@ describe('DocumentsComponent', () => {
   let spacesApiSpy: any;
   let sessionServiceSpy: any;
   let toastSpy: any;
+  let params$: BehaviorSubject<Record<string, string>>;
 
   const mockStats: DocumentStats = {
     total: 12,
@@ -58,6 +59,7 @@ describe('DocumentsComponent', () => {
   ];
 
   beforeEach(async () => {
+    params$ = new BehaviorSubject<Record<string, string>>({});
     documentsApiSpy = {
       getStats: vi.fn().mockReturnValue(of(mockStats)),
       getDocuments: vi.fn().mockReturnValue(
@@ -115,6 +117,7 @@ describe('DocumentsComponent', () => {
 
     toastSpy = {
       success: vi.fn(),
+      error: vi.fn(),
       toasts: vi.fn().mockReturnValue([]),
     };
 
@@ -132,7 +135,7 @@ describe('DocumentsComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            queryParams: of({}),
+            queryParams: params$,
           },
         },
       ],
@@ -236,5 +239,32 @@ describe('DocumentsComponent', () => {
     expect(documentsApiSpy.getDocument).toHaveBeenCalledWith('doc-1');
     expect(component.isDetailPanelOpen()).toBe(true);
     expect(component.selectedDocument()?.id).toBe('doc-1');
+  });
+
+  describe('filtres et sélection', () => {
+    it('l’adresse de la page fait foi : un filtre absent est remis à zéro', () => {
+      component.onStatusFilterChange('error');
+      component.onFileTypeFilterChange('pdf');
+      params$.next({ status: 'available' });
+      expect(component.selectedStatus()).toBe('available');
+      expect(component.selectedFileType()).toBe('');
+      expect(documentsApiSpy.getDocuments).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: 'available', fileType: undefined }),
+      );
+    });
+
+    it('supprime les documents choisis après confirmation et signale les échecs', () => {
+      documentsApiSpy.deleteDocument = vi
+        .fn()
+        .mockReturnValueOnce(of(undefined))
+        .mockReturnValueOnce(throwError(() => new Error('403')));
+      component.selection.set(mockDocuments);
+      component.toDelete.set(mockDocuments);
+      component.deleteDocuments();
+      expect(documentsApiSpy.deleteDocument).toHaveBeenCalledTimes(2);
+      expect(toastSpy.error).toHaveBeenCalledWith(component.i18n.selection.failed(1));
+      expect(component.toDelete()).toEqual([]);
+      expect(component.selection()).toEqual([]);
+    });
   });
 });

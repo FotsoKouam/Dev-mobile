@@ -7,6 +7,7 @@ export type UserRole =
   | 'platform_admin'
   | 'school_admin'
   | 'staff'
+  | 'admin_staff'
   | 'student'
   | 'guest';
 

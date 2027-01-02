@@ -5,11 +5,13 @@ import { API_CONFIG } from '../api.config';
 import {
   Space,
   SpaceMember,
+  SpaceAccessUser,
   QuerySpacesParams,
   CreateSpaceDto,
   UpdateSpaceDto,
   AddSpaceMemberDto,
 } from './models/space.model';
+import { toHttpParams } from './http-params';
 import { Page, School, Program } from './models/school.model';
 
 @Injectable({
@@ -79,6 +81,14 @@ export class SpacesApiService {
       .set('page', page.toString())
       .set('limit', limit.toString());
     return this.http.get<Page<SpaceMember>>(`${this.baseUrl}/${spaceId}/members`, { params: httpParams });
+  }
+
+  getAccessibleSpaces(userId: string): Observable<Space[]> {
+    return this.http.get<Space[]>(`${this.baseUrl}/accessible/${userId}`);
+  }
+
+  getUsersWithAccess(spaceId: string, page = 1, limit = 20): Observable<Page<SpaceAccessUser>> {
+    return this.http.get<Page<SpaceAccessUser>>(`${this.baseUrl}/${spaceId}/users`, { params: toHttpParams({ page, limit }) });
   }
 
   addMember(spaceId: string, userId: string): Observable<SpaceMember> {

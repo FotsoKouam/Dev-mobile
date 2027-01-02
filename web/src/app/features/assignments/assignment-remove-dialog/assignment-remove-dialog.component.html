@@ -1,0 +1,50 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="i18n.assignmentsPage.removeDialog.title"
+  (closeModal)="cancel()"
+>
+  <div class="confirm-content">
+    <p class="confirm-message">
+      {{ i18n.assignmentsPage.removeDialog.confirm }}
+    </p>
+
+    @if (assignment) {
+      <div class="assignment-summary-box">
+        <div class="summary-line">
+          <span class="summary-label">Utilisateur :</span>
+          <span class="summary-value">{{ assignment.user.firstName }} {{ assignment.user.lastName }}</span>
+        </div>
+        <div class="summary-line">
+          <span class="summary-label">Rôle :</span>
+          <span class="summary-value">{{ roleDisplayName }}</span>
+        </div>
+        @if (assignment.school) {
+          <div class="summary-line">
+            <span class="summary-label">École :</span>
+            <span class="summary-value">{{ assignment.school.name }}</span>
+          </div>
+        }
+        @if (assignment.program) {
+          <div class="summary-line">
+            <span class="summary-label">Filière :</span>
+            <span class="summary-value">{{ assignment.program.name }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div footer class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">
+      {{ i18n.assignmentsPage.removeDialog.cancelBtn }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-danger"
+      [disabled]="loading"
+      (click)="confirm()"
+    >
+      {{ i18n.assignmentsPage.removeDialog.removeBtn }}
+    </button>
+  </div>
+</app-modal>

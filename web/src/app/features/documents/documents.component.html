@@ -1,6 +1,5 @@
 <app-admin-layout [pageTitle]="i18n.documentsPage.title" [pageSubtitle]="i18n.documentsPage.subtitle">
   <div class="documents-page">
-    <!-- 4 Cartes de statistiques branchées sur GET /api/documents/stats -->
     <section class="stats-grid">
       <app-stat-card [label]="i18n.documentsPage.stats.total"
         [value]="errorStats() ? '—' : (stats() ? stats()!.total : (loadingStats() ? 0 : 0))" icon="school"
@@ -19,10 +18,8 @@
         [loading]="loadingStats()"></app-stat-card>
     </section>
 
-    <!-- Barre d'actions et filtres réels -->
     <section class="filter-action-bar">
-      <div class="filters-group">
-        <!-- Recherche nom document (active) -->
+      <div class="filter-top-row">
         <div class="search-field-container">
           <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd"
@@ -32,8 +29,23 @@
           <input type="text" class="search-input" [placeholder]="i18n.documentsPage.filters.searchPlaceholder"
             [ngModel]="searchQuery()" (ngModelChange)="onSearchInput($event)" />
         </div>
+        <div class="actions-group">
+          @if (canAddDocument) {
+          <button type="button" class="btn btn-primary" (click)="openUploadModal()">
+            {{ i18n.documentsPage.actions.addDocument }}
+          </button>
+          }
 
-        <!-- Filtre École (réel) -->
+          @if (canManageSpaces) {
+          <button type="button" class="btn btn-secondary" (click)="openCreateSpaceModal()">
+            {{ i18n.documentsPage.actions.createSpace }}
+          </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-selects-row">
+
         <select class="filter-select" [ngModel]="selectedSchoolId()" (ngModelChange)="onSchoolFilterChange($event)">
           <option value="">{{ i18n.documentsPage.filters.allSchools }}</option>
           @for (school of schools(); track school.id) {
@@ -41,7 +53,6 @@
           }
         </select>
 
-        <!-- Filtre Filière (réel, activé si école sélectionnée) -->
         <select class="filter-select" [ngModel]="selectedProgramId()" (ngModelChange)="onProgramFilterChange($event)"
           [disabled]="!selectedSchoolId() || loadingPrograms()">
           <option value="">{{ i18n.documentsPage.filters.allPrograms }}</option>
@@ -50,7 +61,6 @@
           }
         </select>
 
-        <!-- Filtre Espace (activé dès que l'école est sélectionnée) -->
         <select class="filter-select" [ngModel]="selectedSpaceId()" (ngModelChange)="onSpaceFilterChange($event)"
           [disabled]="!selectedSchoolId() || loadingSpaces()">
           <option value="">{{ i18n.documentsPage.filters.allSpaces }}</option>
@@ -59,15 +69,15 @@
           }
         </select>
 
-        <!-- Filtre Type (actif) -->
         <select class="filter-select" [ngModel]="selectedFileType()" (ngModelChange)="onFileTypeFilterChange($event)">
           <option value="">{{ i18n.documentsPage.filters.allTypes }}</option>
           <option value="pdf">{{ i18n.documentsPage.filters.typePdf }}</option>
           <option value="scanned_pdf">{{ i18n.documentsPage.filters.typeScannedPdf }}</option>
+          <option value="docx">{{ i18n.documentsPage.filters.typeDocx }}</option>
+          <option value="pptx">{{ i18n.documentsPage.filters.typePptx }}</option>
           <option value="image">{{ i18n.documentsPage.filters.typeImage }}</option>
         </select>
 
-        <!-- Filtre Statut (actif) -->
         <select class="filter-select" [ngModel]="selectedStatus()" (ngModelChange)="onStatusFilterChange($event)">
           <option value="">{{ i18n.documentsPage.filters.allStatuses }}</option>
           <option value="pending">{{ i18n.documentsPage.filters.statusPending }}</option>
@@ -77,25 +87,19 @@
           <option value="available">{{ i18n.documentsPage.filters.statusAvailable }}</option>
           <option value="error">{{ i18n.documentsPage.filters.statusError }}</option>
         </select>
-      </div>
-
-      <!-- Actions à droite -->
-      <div class="actions-group">
-        @if (canAddDocument) {
-        <button type="button" class="btn btn-primary" (click)="openUploadModal()">
-          {{ i18n.documentsPage.actions.addDocument }}
-        </button>
-        }
-
-        @if (canManageSpaces) {
-        <button type="button" class="btn btn-secondary" (click)="openCreateSpaceModal()">
-          {{ i18n.documentsPage.actions.createSpace }}
+        @if (hasActiveFilters) {
+        <button type="button" class="btn-text-reset" (click)="resetFilters()">
+          {{ i18n.documentsPage.filters.resetFilters }}
         </button>
         }
       </div>
     </section>
 
-    <!-- Tableau alimenté par GET /api/documents -->
+    <app-selection-bar [count]="selection().length" (cleared)="selection.set([])">
+      <button type="button" class="danger" (click)="toDelete.set(selection())">{{ i18n.selection.delete }}</button>
+      <button type="button" [disabled]="!toReprocess().length || applyingSelection()" (click)="reprocessDocuments()">{{ i18n.selection.reprocess }}</button>
+    </app-selection-bar>
+
     <section class="table-card">
       @if (documents().length === 0 && !loadingDocuments()) {
       <div class="empty-table-container">
@@ -104,14 +108,14 @@
           (action)="openUploadModal()"></app-empty-state>
       </div>
       } @else {
-      <app-data-table [data]="documents()" [columns]="columns" [loading]="loadingDocuments()" [selectable]="true"
+      <app-data-table [data]="documents()" [columns]="columns" [loading]="loadingDocuments()" [selectable]="canDeleteDocument"
+        [selectedItems]="selection()" (selectionChange)="selection.set($event)"
         [clickable]="true" [meta]="paginationMeta" (pageChange)="onPageChange($event)"
         (rowClick)="openDocumentDetail($event)"></app-data-table>
       }
     </section>
   </div>
 
-  <!-- Templates pour les colonnes DataTable -->
   <ng-template #docNameTpl let-item>
     <div class="doc-name-cell">
       <span class="file-icon" [attr.data-type]="item.fileType">
@@ -125,19 +129,14 @@
   </ng-template>
 
   <ng-template #docTypeTpl let-item>
-    <span class="badge-type-pill">{{ item.fileType.toUpperCase() }}</span>
-  </ng-template>
-
-  <ng-template #docSchoolTpl let-item>
-    <span>{{ item.school?.name || '—' }}</span>
-  </ng-template>
-
-  <ng-template #docProgramTpl let-item>
-    <span>{{ item.program?.name || '—' }}</span>
+    <span class="badge-type-pill">{{ fileTypeLabel(item.fileType) }}</span>
   </ng-template>
 
   <ng-template #docSpaceTpl let-item>
-    <span>{{ item.space.name }}</span>
+    <div class="space-cell">
+      <span>{{ item.space.name }}</span>
+      <small>{{ documentScope(item) }}</small>
+    </div>
   </ng-template>
 
   <ng-template #docVersionTpl let-item>
@@ -166,25 +165,22 @@
     </button>
   </ng-template>
 
-  <!-- Modal Création d'un espace institutionnel -->
   <app-space-form [isOpen]="isCreateSpaceModalOpen()" [initialSchoolId]="selectedSchoolId()"
     [initialProgramId]="selectedProgramId()" (formClosed)="isCreateSpaceModalOpen.set(false)"
     (spaceSaved)="onSpaceCreated($event)"></app-space-form>
 
-  <!-- Modal Upload Document -->
   <app-document-upload [isOpen]="isUploadModalOpen()" [initialSpaceId]="selectedSpaceId()" [preloadedSpaces]="spaces()"
     (modalClosed)="isUploadModalOpen.set(false)" (documentUploaded)="onDocumentUploaded($event)"></app-document-upload>
 
-  <!-- Panneau latéral de détail d'un document -->
   <app-document-detail
     [isOpen]="isDetailPanelOpen()"
     [document]="selectedDocument()"
     (panelClosed)="isDetailPanelOpen.set(false)"
     (replaceVersionRequested)="openReplaceVersionModal($event)"
+    (deleteRequested)="toDelete.set([$event])"
     (documentRefreshed)="onDocumentRefreshed($event)"
   ></app-document-detail>
 
-  <!-- Modal Remplacer par une nouvelle version -->
   <app-document-version-upload
     [isOpen]="isVersionUploadModalOpen()"
     [document]="documentToReplace()"
@@ -192,3 +188,15 @@
     (versionUploaded)="onVersionUploaded($event)"
   ></app-document-version-upload>
 </app-admin-layout>
+
+@if (toDelete().length) {
+  <app-confirm-dialog
+    [title]="i18n.documentDelete.title"
+    [message]="i18n.documentDelete.message(namesToDelete())"
+    [confirmLabel]="i18n.common.delete"
+    [danger]="true"
+    [loading]="applyingSelection()"
+    (confirmed)="deleteDocuments()"
+    (cancelled)="toDelete.set([])"
+  ></app-confirm-dialog>
+}

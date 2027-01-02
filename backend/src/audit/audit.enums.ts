@@ -3,6 +3,7 @@ export enum AuditActionQuery {
   LOGIN_FAILURE = 'login_failure',
   LOGOUT = 'logout',
   DOCUMENT_DOWNLOAD = 'document_download',
+  DOCUMENT_DELETE = 'document_delete',
 }
 
 export enum AuditResult {

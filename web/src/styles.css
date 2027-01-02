@@ -1,4 +1,3 @@
-/* Global theme CSS variables and resets */
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap');
 
 :root {
@@ -29,4 +28,19 @@ body {
   color: var(--color-text-dark);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+@media print {
+  body:has(#qr-label) :is(app-admin-layout, .modal-backdrop, .modal-header, .modal-footer) {
+    display: none !important;
+  }
+
+  body:has(#qr-label) .modal-window {
+    position: static !important;
+    width: auto !important;
+    max-height: none !important;
+    transform: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
 }

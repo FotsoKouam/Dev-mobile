@@ -18,6 +18,8 @@ export interface MessageCitation {
   documentName: string;
   spaceName: string;
   pageNumber: number;
+  location?: string;
+  excerpt?: string;
 }
 
 export interface MessageSource {

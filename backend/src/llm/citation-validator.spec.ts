@@ -41,6 +41,8 @@ describe('CitationValidator', () => {
       documentName: 'Cours_Graphes.pdf',
       spaceName: 'Filière ISI',
       pageNumber: 3,
+      location: 'Filière ISI',
+      excerpt: mockPassages[0].content,
     });
   });
 
