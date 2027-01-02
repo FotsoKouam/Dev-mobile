@@ -63,6 +63,16 @@ export class UserDocumentsService {
     };
   }
 
+  async findAvailableIds(userId: string, documentIds: string[]): Promise<Set<string>> {
+    if (documentIds.length === 0) return new Set();
+    const spaceIds = await this.spaceAccessService.getAccessibleSpaceIds({ id: userId, isPlatformAdmin: false });
+    if (spaceIds.length === 0) return new Set();
+    const documents = await this.baseQuery(spaceIds)
+      .andWhere('document.id IN (:...documentIds)', { documentIds })
+      .getMany();
+    return new Set(documents.map(({ id }) => id));
+  }
+
   async manifest(user: AuthenticatedUser): Promise<UserDocumentsManifestResponseDto> {
     const spaceIds = await this.spaceAccessService.getAccessibleSpaceIds({
       id: user.id,

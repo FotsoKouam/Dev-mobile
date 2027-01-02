@@ -12,6 +12,7 @@ describe('ConversationsService', () => {
   let assignmentsRepoMock: any;
   let searchServiceMock: any;
   let foldersRepoMock: any;
+  let userDocumentsMock: any;
 
   const mockStudentUser = {
     id: 'student-uuid-1',
@@ -81,12 +82,15 @@ describe('ConversationsService', () => {
       findOne: vi.fn().mockResolvedValue(null),
     };
 
+    userDocumentsMock = { findAvailableIds: vi.fn().mockResolvedValue(new Set(['doc-ok'])) };
+
     service = new ConversationsService(
       conversationsRepoMock,
       messagesRepoMock,
       assignmentsRepoMock,
       searchServiceMock,
       foldersRepoMock,
+      userDocumentsMock,
     );
   });
 
@@ -321,6 +325,8 @@ describe('ConversationsService', () => {
             distance: 0.12,
           },
         ],
+        model: null,
+        generation: null,
       });
 
       // 4. Titre automatique appliqué car premier message et titre par défaut

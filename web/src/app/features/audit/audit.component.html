@@ -88,6 +88,7 @@
               <option value="login_success">{{ i18n.auditPage.filters.loginSuccess }}</option>
               <option value="login_failure">{{ i18n.auditPage.filters.loginFailure }}</option>
               <option value="logout">{{ i18n.auditPage.filters.logout }}</option>
+              <option value="administration">{{ i18n.auditPage.filters.administration }}</option>
             </select>
           </div>
 
@@ -143,6 +144,15 @@
           <div class="filter-error-msg" role="alert">
             {{ dateError() }}
           </div>
+        }
+      </section>
+
+      <section class="integrity-bar" aria-live="polite">
+        <button type="button" class="reset-btn" [disabled]="checkingIntegrity()" (click)="checkIntegrity()">
+          {{ checkingIntegrity() ? i18n.auditPage.integrity.checking : i18n.auditPage.integrity.check }}
+        </button>
+        @if (integrityMessage()) {
+          <span class="integrity-message" [class.broken]="integrityBroken()">{{ integrityMessage() }}</span>
         }
       </section>
 

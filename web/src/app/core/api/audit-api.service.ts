@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { API_CONFIG } from '../api.config';
 import { Page } from './models/school.model';
 import {
+  AuditIntegrity,
   AuditLogItem,
   AuditStats,
   QueryAuditLogsParams,
@@ -64,6 +65,10 @@ export class AuditApiService {
     }
 
     return this.http.get<Page<AuditLogItem>>(this.baseUrl, { params });
+  }
+
+  checkIntegrity(): Observable<AuditIntegrity> {
+    return this.http.get<AuditIntegrity>(`${this.baseUrl}/integrity`);
   }
 
   getAuditLog(id: string): Observable<AuditLogItem> {

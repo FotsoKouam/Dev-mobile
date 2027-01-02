@@ -1,3 +1,4 @@
+import { AuditIntegrityResponseDto } from './dto/audit-integrity-response.dto.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -18,6 +19,12 @@ import { AuditActionQuery, AuditResult } from './audit.enums.js';
 
 const MAX_PERIOD_DAYS = 366;
 const DEFAULT_PERIOD_DAYS = 30;
+
+const CONNECTION_ACTIONS = new Set<string>([
+  AuditActionQuery.LOGIN_SUCCESS,
+  AuditActionQuery.LOGIN_FAILURE,
+  AuditActionQuery.LOGOUT,
+]);
 
 @Injectable()
 export class AuditService {
@@ -71,6 +78,14 @@ export class AuditService {
     return { from, to };
   }
 
+  async checkIntegrity(): Promise<AuditIntegrityResponseDto> {
+    const [row] = await this.auditLogsRepository.query<{ total: string; broken_sequence: string | null }[]>(
+      'SELECT * FROM verify_audit_logs()',
+    );
+    const brokenAt = row.broken_sequence === null ? null : Number(row.broken_sequence);
+    return { intact: brokenAt === null, total: Number(row.total), brokenAt };
+  }
+
   /**
    * Retourne la liste paginée des journaux d'audit
    */
@@ -101,7 +116,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
@@ -120,6 +135,10 @@ export class AuditService {
         qb.andWhere("auditLog.action = 'login_success'");
       } else if (query.action === AuditActionQuery.LOGOUT) {
         qb.andWhere("auditLog.action = 'logout'");
+      } else if (query.action === AuditActionQuery.ADMINISTRATION) {
+        qb.andWhere("auditLog.action NOT IN ('login_success', 'login_failed', 'login_failure', 'logout')");
+      } else {
+        qb.andWhere('auditLog.action = :action', { action: query.action });
       }
     }
 
@@ -202,7 +221,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
@@ -249,7 +268,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
@@ -330,7 +349,7 @@ export class AuditService {
       createdAt: log.createdAt instanceof Date ? log.createdAt.toISOString() : new Date(log.createdAt).toISOString(),
       action: normalizedAction,
       result,
-      target: null, // Pas de colonne channel en base, renvoie null comme convenu
+      target: CONNECTION_ACTIONS.has(normalizedAction) ? null : (log.target ?? null),
       user: log.actorUser
         ? {
             id: log.actorUser.id,

@@ -54,6 +54,13 @@
             </div>
           }
 
+          @if (auditLog.target) {
+            <div class="info-row">
+              <span class="info-label">{{ i18n.auditPage.detail.target }}</span>
+              <span class="info-value">{{ auditLog.target }}</span>
+            </div>
+          }
+
           <div class="info-row">
             <span class="info-label">{{ i18n.auditPage.detail.ipAddress }}</span>
             <span class="info-value monospace-text">{{ auditLog.ipAddress || '—' }}</span>

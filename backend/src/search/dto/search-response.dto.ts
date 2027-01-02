@@ -19,6 +19,9 @@ export class SearchResultItemDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
   @ApiProperty({ example: 'Contenu extrait du passage...' })
   content: string;
 
@@ -45,6 +48,9 @@ export class CitationDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
   @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
   location?: string;
 
@@ -52,7 +58,21 @@ export class CitationDto {
   excerpt?: string;
 }
 
+export class AnswerGenerationDto {
+  @ApiPropertyOptional({ description: 'Modèle de langage utilisé' })
+  model?: string;
+
+  @ApiPropertyOptional()
+  temperature?: number;
+
+  @ApiProperty({ description: 'Nombre d échanges précédents transmis au modèle' })
+  historyTurns: number;
+}
+
 export class SearchAnswerResponseDto {
+  @ApiPropertyOptional({ type: AnswerGenerationDto })
+  generation?: AnswerGenerationDto;
+
   @ApiProperty({
     example: 'Le TP de graphes porte sur l algorithme de Dijkstra [1].',
     description: 'Réponse rédigée et sourcée par le modèle ou phrase de repli fixe',

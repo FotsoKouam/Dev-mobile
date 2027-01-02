@@ -5,11 +5,14 @@ import { useSessionExpired } from '../../hooks/use-session-expired';
 import { currentDb } from '../../offline/db';
 import { DocumentDownloadError } from '../../offline/document-files';
 import { downloadedBytes, getCachedDocument, listCachedDocuments } from '../../offline/documents-cache';
+import { loadDocumentPages } from '../../offline/document-pages';
 import { openDocumentFile, type OpenResult } from '../../offline/open-document';
 import { downloadDocument, removeDownload, syncDocumentList } from '../../offline/documents-sync';
 import { getStrings } from '../../i18n';
 import { isUnauthorized, messageForError } from '../../services/error-messages';
 import type { CachedDocument } from '../../types/documents';
+
+const TEXT_FILES = ['txt', 'md'];
 
 export interface UseDocumentsResult {
   documents: CachedDocument[];
@@ -22,7 +25,7 @@ export interface UseDocumentsResult {
   setSearch: (text: string) => void;
   download: (doc: CachedDocument) => Promise<void>;
   remove: (doc: CachedDocument) => Promise<void>;
-  open: (doc: CachedDocument) => Promise<OpenResult | { kind: 'unavailable' } | undefined>;
+  open: (doc: CachedDocument) => Promise<OpenResult | { kind: 'unavailable' } | { kind: 'reader' } | undefined>;
 }
 
 export function useDocuments(): UseDocumentsResult {
@@ -119,9 +122,13 @@ export function useDocuments(): UseDocumentsResult {
         await download(doc);
         const ctx = await currentDb();
         const fresh = ctx ? await getCachedDocument(ctx.db, doc.id) : null;
-        if (!fresh?.downloaded || !fresh.localPath) return undefined;
-        target = fresh;
+        if (fresh) target = fresh;
       }
+      if (!TEXT_FILES.includes(target.fileType.toLowerCase()) && (await loadDocumentPages(target)).length > 0) {
+        setMessage(null);
+        return { kind: 'reader' as const };
+      }
+      if (!target.downloaded || !target.localPath) return undefined;
       setMessage(null);
       try {
         return await openDocumentFile(target);

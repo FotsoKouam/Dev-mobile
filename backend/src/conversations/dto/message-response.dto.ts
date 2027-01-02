@@ -20,6 +20,12 @@ export class MessageCitationDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
+  @ApiPropertyOptional({ description: 'Faux si le document a été retiré ou n est plus accessible' })
+  available?: boolean;
+
   @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
   location?: string;
 
@@ -46,6 +52,9 @@ export class MessageSourceDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
   @ApiProperty({ example: 'Contenu extrait du passage limité à 500 caractères...' })
   content: string;
 
@@ -71,6 +80,9 @@ export class MessageResponseDto {
 
   @ApiPropertyOptional({ type: [MessageSourceDto], nullable: true })
   sources?: MessageSourceDto[] | null;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Modèle de langage utilisé' })
+  model?: string | null;
 
   @ApiProperty({ example: '2026-11-30T03:00:00.000Z' })
   createdAt: Date;

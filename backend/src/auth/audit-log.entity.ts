@@ -33,6 +33,15 @@ export class AuditLog {
   @Column({ type: 'text', nullable: true })
   userAgent?: string | null;
 
+  @Column({ type: 'bigint', insert: false, update: false })
+  sequence: string;
+
+  @Column({ type: 'varchar', length: 64, insert: false, update: false })
+  previousHash: string;
+
+  @Column({ type: 'varchar', length: 64, insert: false, update: false })
+  hash: string;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

@@ -5,6 +5,8 @@ export interface LlmPrompt {
 
 export interface LlmResult {
   text: string;
+  model?: string;
+  temperature?: number;
 }
 
 export interface LlmProvider {

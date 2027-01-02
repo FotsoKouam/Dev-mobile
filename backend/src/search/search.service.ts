@@ -65,13 +65,23 @@ export class SearchService {
     this.logger.log(
       `Génération utilisateur ${user.id} terminée en ${Date.now() - startTime}ms (${validated.citations.length} citation(s), ${sources.length} source(s))`,
     );
-    return { answer: validated.answer, citations: validated.citations, sources };
+    return {
+      answer: validated.answer,
+      citations: validated.citations,
+      sources: validated.citations.length > 0 ? sources : [],
+      generation: { model: llmResult.model, temperature: llmResult.temperature, historyTurns: history.length },
+    };
+  }
+
+  async searchPassages(user: SearchUserContext, dto: SearchQueryDto): Promise<SearchResultItemDto[]> {
+    return this.search(user, dto, [], true);
   }
 
   async search(
     user: SearchUserContext,
     dto: SearchQueryDto,
     history: ConversationTurn[] = [],
+    onlyWithSearchedWords = false,
   ): Promise<SearchResultItemDto[]> {
     const startTime = Date.now();
     await this.assertNotAdmin(user);
@@ -92,13 +102,17 @@ export class SearchService {
     if (previous) queries.push(`${previous.question}\n${dto.question}`.slice(0, MAX_QUERY_LENGTH));
 
     const rankings = await Promise.all(queries.map((query) => this.hybridSearch(user.id, spaceIds, query)));
-    if (rankings.every((ranking) => !ranking.semantic && ranking.keyword.length === 0)) {
+    if (!onlyWithSearchedWords && rankings.every((ranking) => !ranking.semantic && ranking.keyword.length === 0)) {
       throw new ServiceUnavailableException('La recherche est temporairement indisponible.');
     }
 
     const limit = dto.limit ? Math.min(Math.max(dto.limit, 1), 20) : 5;
+    const withSearchedWords = new Set(rankings.flatMap(({ keyword }) => keyword.map(({ chunkId }) => chunkId)));
+    const candidates = rankings.flatMap(({ semantic, keyword }) => [semantic ?? [], keyword]);
     const results = fuseAndRerank(
-      rankings.flatMap(({ semantic, keyword }) => [semantic ?? [], keyword]),
+      onlyWithSearchedWords
+        ? candidates.map((ranking) => ranking.filter(({ chunkId }) => withSearchedWords.has(chunkId)))
+        : candidates,
       queries.at(-1)!,
       limit,
     );
@@ -170,6 +184,7 @@ export class SearchService {
       .addSelect('space.id', 'spaceId')
       .addSelect('space.name', 'spaceName')
       .addSelect('chunk.pageNumber', 'pageNumber')
+      .addSelect('documentVersion.versionNumber', 'versionNumber')
       .addSelect('chunk.content', 'content')
       .where('space.id IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :docStatus', { docStatus: DocumentStatus.AVAILABLE })
@@ -186,6 +201,7 @@ export class SearchService {
       spaceId: row.spaceId,
       spaceName: row.spaceName,
       pageNumber: Number(row.pageNumber),
+      versionNumber: row.versionNumber === undefined ? undefined : Number(row.versionNumber),
       content: row.content,
       distance: Number.isNaN(distance) ? 1 : distance,
     };

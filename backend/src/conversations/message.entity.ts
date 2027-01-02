@@ -18,6 +18,7 @@ export interface MessageCitation {
   documentName: string;
   spaceName: string;
   pageNumber: number;
+  versionNumber?: number;
   location?: string;
   excerpt?: string;
 }
@@ -29,8 +30,14 @@ export interface MessageSource {
   spaceId: string;
   spaceName: string;
   pageNumber: number;
+  versionNumber?: number;
   content: string;
   distance: number;
+}
+
+export interface MessageGeneration {
+  temperature?: number;
+  historyTurns: number;
 }
 
 @Entity('messages')
@@ -59,6 +66,12 @@ export class Message {
 
   @Column({ type: 'jsonb', nullable: true })
   sources: MessageSource[] | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  model?: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  generation?: MessageGeneration | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

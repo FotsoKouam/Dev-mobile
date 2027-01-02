@@ -8,6 +8,7 @@ export const routes = {
   chatConversation: (id: string) => `/chat/${id}` as Href,
   conversations: '/conversations' as Href,
   documents: '/documents' as Href,
+  document: (id: string) => `/document?id=${encodeURIComponent(id)}` as Href,
   search: '/search' as Href,
   saved: '/chat/saved' as Href,
   reference: (r: { name: string; location?: string; page?: number; excerpt?: string }) =>
@@ -24,6 +25,8 @@ export const routes = {
   helpGuide: '/profile/help-guide' as Href,
   helpFaq: '/profile/help-faq' as Href,
   helpContact: '/profile/help-contact' as Href,
+  terms: '/terms' as Href,
+  legal: '/legal' as Href,
   helpTerms: '/profile/help-terms' as Href,
   helpLegal: '/profile/help-legal' as Href,
 };

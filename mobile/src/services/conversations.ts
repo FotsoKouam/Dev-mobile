@@ -88,7 +88,7 @@ export function toChatMessage(dto: MessageDto): ChatMessage {
     role: dto.role,
     content: dto.content,
     createdAt: dto.createdAt,
-    references: dto.role === 'assistant' ? toReferences(dto) : [],
+    references: dto.role === 'assistant' && dto.citations?.length ? toReferences(dto) : [],
     status: 'sent',
   };
 }

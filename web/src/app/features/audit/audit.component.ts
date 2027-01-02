@@ -97,7 +97,10 @@ export class AuditComponent implements OnInit, AfterViewInit {
   readonly loadingAuditLogs = signal<boolean>(false);
   readonly error403 = signal<boolean>(false);
 
-  // Panneau de détail
+  readonly checkingIntegrity = signal<boolean>(false);
+  readonly integrityBroken = signal<boolean>(false);
+  readonly integrityMessage = signal<string>('');
+
   readonly isDetailPanelOpen = signal<boolean>(false);
   readonly selectedAuditLog = signal<AuditLogItem | null>(null);
 
@@ -419,6 +422,23 @@ export class AuditComponent implements OnInit, AfterViewInit {
     });
   }
 
+  checkIntegrity(): void {
+    const texts = this.i18n.auditPage.integrity;
+    this.checkingIntegrity.set(true);
+    this.auditApi.checkIntegrity().subscribe({
+      next: ({ intact, total, brokenAt }) => {
+        this.integrityBroken.set(!intact);
+        this.integrityMessage.set(intact ? texts.intact(total) : texts.broken(brokenAt ?? 1));
+        this.checkingIntegrity.set(false);
+      },
+      error: () => {
+        this.integrityBroken.set(true);
+        this.integrityMessage.set(texts.failed);
+        this.checkingIntegrity.set(false);
+      },
+    });
+  }
+
   closeDetail(): void {
     this.isDetailPanelOpen.set(false);
     this.selectedAuditLog.set(null);
@@ -432,16 +452,7 @@ export class AuditComponent implements OnInit, AfterViewInit {
   }
 
   formatActionLabel(action: string): string {
-    switch (action) {
-      case 'login_success':
-        return this.i18n.auditPage.filters.loginSuccess;
-      case 'login_failure':
-        return this.i18n.auditPage.filters.loginFailure;
-      case 'logout':
-        return this.i18n.auditPage.filters.logout;
-      default:
-        return action;
-    }
+    return this.i18n.auditPage.actionLabels[action] ?? action;
   }
 
   formatRole(roleCode?: string | null): string {

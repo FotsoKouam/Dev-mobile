@@ -9,6 +9,7 @@ export interface CitationItem {
   documentName: string;
   spaceName: string;
   pageNumber: number;
+  versionNumber?: number;
   location: string;
   excerpt: string;
 }
@@ -87,6 +88,7 @@ export function validateCitations(
       documentName: p.documentName,
       spaceName: p.spaceName,
       pageNumber: p.pageNumber,
+      versionNumber: p.versionNumber,
       location: passageLocation(p.content, p.spaceName),
       excerpt: p.content.slice(0, EXCERPT_MAX_LENGTH),
     };

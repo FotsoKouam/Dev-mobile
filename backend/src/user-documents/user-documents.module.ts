@@ -12,5 +12,6 @@ import { UserDocumentsService } from './user-documents.service.js';
   imports: [TypeOrmModule.forFeature([Document, DocumentVersion, Chunk]), DocumentsModule, SpacesModule],
   controllers: [UserDocumentsController],
   providers: [UserDocumentsService],
+  exports: [UserDocumentsService],
 })
 export class UserDocumentsModule {}
