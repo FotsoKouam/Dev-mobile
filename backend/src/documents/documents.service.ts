@@ -526,7 +526,7 @@ export class DocumentsService {
 
     let fileBuffer: Buffer;
     try {
-      fileBuffer = this.storageService.readFile(version.storageKey);
+      fileBuffer = await this.storageService.readFile(version.storageKey);
     } catch (err: any) {
       this.logger.error(`Fichier absent sur le stockage pour le document ${doc.id}: ${err?.message}`);
       await this.documentsRepository.update(doc.id, {
@@ -584,7 +584,7 @@ export class DocumentsService {
 
     let fileBuffer: Buffer;
     try {
-      fileBuffer = this.storageService.readFile(version.storageKey);
+      fileBuffer = await this.storageService.readFile(version.storageKey);
     } catch {
       await this.documentsRepository.update(doc.id, {
         status: DocumentStatus.ERROR,
