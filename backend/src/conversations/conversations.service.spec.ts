@@ -321,6 +321,8 @@ describe('ConversationsService', () => {
             distance: 0.12,
           },
         ],
+        model: null,
+        generation: null,
       });
 
       // 4. Titre automatique appliqué car premier message et titre par défaut

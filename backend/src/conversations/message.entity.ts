@@ -35,6 +35,11 @@ export interface MessageSource {
   distance: number;
 }
 
+export interface MessageGeneration {
+  temperature?: number;
+  historyTurns: number;
+}
+
 @Entity('messages')
 @Index('IDX_messages_conversation_id_created_at', ['conversationId', 'createdAt'])
 export class Message {
@@ -61,6 +66,12 @@ export class Message {
 
   @Column({ type: 'jsonb', nullable: true })
   sources: MessageSource[] | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  model?: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  generation?: MessageGeneration | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

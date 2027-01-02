@@ -2,6 +2,8 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config';
 import { LlmPrompt, LlmProvider, LlmResult } from './llm.interface.js';
 
+const TEMPERATURE = 0.1;
+
 @Injectable()
 export class GeminiLlmProvider implements LlmProvider {
   private readonly logger = new Logger(GeminiLlmProvider.name);
@@ -40,7 +42,7 @@ export class GeminiLlmProvider implements LlmProvider {
         },
       ],
       generationConfig: {
-        temperature: 0.1,
+        temperature: TEMPERATURE,
       },
     };
 
@@ -96,7 +98,7 @@ export class GeminiLlmProvider implements LlmProvider {
           throw new ServiceUnavailableException('La génération de réponse est temporairement indisponible.');
         }
 
-        return { text: generatedText };
+        return { text: generatedText, model: this.model, temperature: TEMPERATURE };
       } catch (err: any) {
         lastError = err;
         const isAbort = err?.name === 'AbortError';

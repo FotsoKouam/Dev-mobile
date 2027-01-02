@@ -58,7 +58,21 @@ export class CitationDto {
   excerpt?: string;
 }
 
+export class AnswerGenerationDto {
+  @ApiPropertyOptional({ description: 'Modèle de langage utilisé' })
+  model?: string;
+
+  @ApiPropertyOptional()
+  temperature?: number;
+
+  @ApiProperty({ description: 'Nombre d échanges précédents transmis au modèle' })
+  historyTurns: number;
+}
+
 export class SearchAnswerResponseDto {
+  @ApiPropertyOptional({ type: AnswerGenerationDto })
+  generation?: AnswerGenerationDto;
+
   @ApiProperty({
     example: 'Le TP de graphes porte sur l algorithme de Dijkstra [1].',
     description: 'Réponse rédigée et sourcée par le modèle ou phrase de repli fixe',

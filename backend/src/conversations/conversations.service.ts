@@ -303,6 +303,10 @@ export class ConversationsService {
       content: ragResult.answer,
       citations: ragResult.citations || [],
       sources: formattedSources,
+      model: ragResult.generation?.model ?? null,
+      generation: ragResult.generation
+        ? { temperature: ragResult.generation.temperature, historyTurns: ragResult.generation.historyTurns }
+        : null,
     });
     const savedAssistantMessage = await this.messagesRepository.save(
       assistantMessageEntity,
@@ -379,6 +383,7 @@ export class ConversationsService {
       content: entity.content,
       citations: entity.citations,
       sources: entity.sources,
+      model: entity.model ?? null,
       createdAt: entity.createdAt,
     };
   }

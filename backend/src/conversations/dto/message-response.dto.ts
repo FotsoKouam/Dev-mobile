@@ -75,6 +75,9 @@ export class MessageResponseDto {
   @ApiPropertyOptional({ type: [MessageSourceDto], nullable: true })
   sources?: MessageSourceDto[] | null;
 
+  @ApiPropertyOptional({ nullable: true, description: 'Modèle de langage utilisé' })
+  model?: string | null;
+
   @ApiProperty({ example: '2026-11-30T03:00:00.000Z' })
   createdAt: Date;
 }

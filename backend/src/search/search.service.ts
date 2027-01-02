@@ -65,7 +65,12 @@ export class SearchService {
     this.logger.log(
       `Génération utilisateur ${user.id} terminée en ${Date.now() - startTime}ms (${validated.citations.length} citation(s), ${sources.length} source(s))`,
     );
-    return { answer: validated.answer, citations: validated.citations, sources };
+    return {
+      answer: validated.answer,
+      citations: validated.citations,
+      sources,
+      generation: { model: llmResult.model, temperature: llmResult.temperature, historyTurns: history.length },
+    };
   }
 
   async search(
