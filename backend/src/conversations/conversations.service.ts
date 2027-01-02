@@ -11,6 +11,7 @@ import { Message } from './message.entity.js';
 import { Folder } from '../folders/folder.entity.js';
 import { ConversationStatus, MessageRole } from './conversation.enums.js';
 import { SearchService } from '../search/search.service.js';
+import { ConversationTurn } from '../llm/prompt-builder.js';
 import { Assignment } from '../assignments/assignment.entity.js';
 import { AssignmentStatus } from '../assignments/enums/assignment-status.enum.js';
 import { RoleCode } from '../roles/enums/role-code.enum.js';
@@ -33,7 +34,8 @@ export interface ConversationsUserContext {
 }
 
 const DEFAULT_CONVERSATION_TITLE = 'Nouvelle conversation';
-const HISTORY_SIZE = 3;
+const HISTORY_TURNS = 3;
+const HISTORY_ANSWER_LENGTH = 600;
 
 @Injectable()
 export class ConversationsService {
@@ -257,14 +259,7 @@ export class ConversationsService {
       where: { conversationId: conversation.id },
     });
 
-    // Questions précédentes (avant d'enregistrer la nouvelle). Les anciennes réponses ne sont pas
-    // réinjectées : les droits d'accès ou les documents ont pu changer depuis.
-    const previousMessages = await this.messagesRepository.find({
-      where: { conversationId: conversation.id, role: MessageRole.USER },
-      order: { createdAt: 'DESC' },
-      take: HISTORY_SIZE,
-    });
-    const previousQuestions = previousMessages.map((m) => m.content).reverse();
+    const history = existingMessagesCount > 0 ? await this.recentTurns(conversation.id) : [];
 
     // 3. Enregistrement du message utilisateur
     const userMessageEntity = this.messagesRepository.create({
@@ -282,7 +277,7 @@ export class ConversationsService {
     const ragResult = await this.searchService.searchAndAnswer(
       { id: user.id, isPlatformAdmin: false },
       { question },
-      previousQuestions,
+      history,
     );
 
     // 5. Tronquer les extraits de sources à 500 caractères maximum et omettre tout embedding
@@ -329,6 +324,28 @@ export class ConversationsService {
       userMessage: this.mapMessageToDto(savedUserMessage),
       assistantMessage: this.mapMessageToDto(savedAssistantMessage),
     };
+  }
+
+  private async recentTurns(conversationId: string): Promise<ConversationTurn[]> {
+    const messages = await this.messagesRepository.find({
+      where: { conversationId },
+      order: { createdAt: 'DESC' },
+      take: HISTORY_TURNS * 2 + 2,
+    });
+    const turns: ConversationTurn[] = [];
+    let question: string | null = null;
+    for (const message of messages.reverse()) {
+      if (message.role === MessageRole.USER) {
+        question = message.content;
+      } else if (question) {
+        turns.push({
+          question,
+          answer: message.content.replace(/\s*\[\d+\]/g, '').slice(0, HISTORY_ANSWER_LENGTH),
+        });
+        question = null;
+      }
+    }
+    return turns.slice(-HISTORY_TURNS);
   }
 
   /** Le dossier doit appartenir à l'utilisateur ; sinon 404 (on ne révèle pas son existence). */

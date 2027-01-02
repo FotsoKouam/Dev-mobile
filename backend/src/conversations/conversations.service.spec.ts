@@ -246,6 +246,22 @@ describe('ConversationsService', () => {
   });
 
   describe('postMessage', () => {
+    it('transmet les derniers échanges, sans les marqueurs de citation ni les questions sans réponse', async () => {
+      conversationsRepoMock.findOne.mockResolvedValue({ id: 'conv-1', userId: mockStudentUser.id, title: 'TP' });
+      messagesRepoMock.count.mockResolvedValue(3);
+      messagesRepoMock.find.mockResolvedValue([
+        { role: MessageRole.USER, content: 'Restée sans réponse' },
+        { role: MessageRole.ASSISTANT, content: 'Le plus court chemin [1].' },
+        { role: MessageRole.USER, content: 'Que calcule Dijkstra ?' },
+      ]);
+
+      await service.postMessage(mockStudentUser, 'conv-1', { question: 'Et avec quels poids ?' });
+
+      expect(searchServiceMock.searchAndAnswer.mock.calls[0][2]).toEqual([
+        { question: 'Que calcule Dijkstra ?', answer: 'Le plus court chemin.' },
+      ]);
+    });
+
     it('enregistre le message user, appelle SearchService, enregistre assistant, et met à jour updated_at', async () => {
       const mockConv = {
         id: 'conv-1',
