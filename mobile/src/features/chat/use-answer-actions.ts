@@ -1,22 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Share } from 'react-native';
 import { useIsOnline } from '../../hooks/use-network-status';
 import { cancelReport, listReportedMessageIds, listSavedAnswerIds, queueReport, toggleSavedAnswer, type ReportReason } from '../../offline/answers';
 import { currentDb } from '../../offline/db';
 import { flushReports } from '../../offline/reports-sync';
 import { cancelAnswerReport } from '../../services/reports';
+import type { ChatMessage } from '../../types/chat';
 
 export interface UseAnswerActionsResult {
   savedIds: ReadonlySet<string>;
   reportedIds: ReadonlySet<string>;
+  copiedId: string | null;
   toggleSave: (messageId: string) => Promise<void>;
   report: (messageId: string, reason: ReportReason) => Promise<void>;
   unreport: (messageId: string) => Promise<void>;
+  copyAnswer: (message: ChatMessage) => Promise<void>;
+  shareAnswer: (message: ChatMessage) => Promise<void>;
 }
 
 export function useAnswerActions(): UseAnswerActionsResult {
   const online = useIsOnline();
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
   const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(new Set());
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -30,6 +38,7 @@ export function useAnswerActions(): UseAnswerActionsResult {
     })();
     return () => {
       active = false;
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -78,5 +87,26 @@ export function useAnswerActions(): UseAnswerActionsResult {
     }
   }, []);
 
-  return { savedIds, reportedIds, toggleSave, report, unreport };
+  const copyAnswer = useCallback(async (message: ChatMessage) => {
+    const text = message.content.trim();
+    if (!text) return;
+    await Clipboard.setStringAsync(text);
+    setCopiedId(message.id);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedId(null);
+    }, 2000);
+  }, []);
+
+  const shareAnswer = useCallback(async (message: ChatMessage) => {
+    const text = message.content.trim();
+    if (!text) return;
+    try {
+      await Share.share({ message: text });
+    } catch {
+      return;
+    }
+  }, []);
+
+  return { savedIds, reportedIds, copiedId, toggleSave, report, unreport, copyAnswer, shareAnswer };
 }

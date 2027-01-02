@@ -38,9 +38,12 @@ export interface ChatViewProps {
   onRetry?: (messageId: string) => void;
   savedIds?: ReadonlySet<string>;
   reportedIds?: ReadonlySet<string>;
+  copiedId?: string | null;
   onToggleSave?: (messageId: string) => void;
   onReport?: (messageId: string, reason: ReportReason) => void;
   onCancelReport?: (messageId: string) => void;
+  onCopy?: (message: ChatMessage) => void;
+  onShare?: (message: ChatMessage) => void;
   onOpenReference?: (reference: Reference) => void;
   onAddToFolder?: () => void;
   statusNotice?: string | null;
@@ -60,12 +63,15 @@ export function ChatView({
   onRetry,
   savedIds,
   reportedIds,
+  copiedId,
   onToggleSave,
   onOpenReference,
   onAddToFolder,
   statusNotice,
   onReport,
   onCancelReport,
+  onCopy,
+  onShare,
   onMenuPress,
   onAvatarPress,
 }: ChatViewProps) {
@@ -127,7 +133,17 @@ export function ChatView({
                 onRetry={onRetry ? (msg) => onRetry(msg.id) : undefined}
                 saved={savedIds?.has(m.id)}
                 reported={reportedIds?.has(m.id)}
+                copied={copiedId === m.id}
                 onToggleSave={onToggleSave ? (msg) => onToggleSave(msg.id) : undefined}
+                onCopy={
+                  onCopy
+                    ? (msg) => {
+                        onCopy(msg);
+                        setNotice(t.answerCopied);
+                      }
+                    : undefined
+                }
+                onShare={onShare}
                 onReport={
                   onReport
                     ? (msg) => {

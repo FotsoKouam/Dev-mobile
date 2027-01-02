@@ -19,7 +19,15 @@ export function SearchScreen() {
       errorMessage={s.errorMessage}
       onBack={() => router.navigate(routes.chat)}
       onOpenPassage={(p) =>
-        router.push(routes.reference({ name: p.documentName, location: p.spaceName, page: p.page ?? undefined, excerpt: p.content }))
+        router.push(
+          routes.reference({
+            name: p.documentName,
+            location: p.spaceName,
+            page: p.page ?? undefined,
+            excerpt: p.content,
+            documentId: p.documentId,
+          }),
+        )
       }
     />
   );

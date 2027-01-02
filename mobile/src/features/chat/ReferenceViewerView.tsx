@@ -51,36 +51,67 @@ export function parseDocument(text: string): DocPage[] {
 export function splitAroundExcerpt(paragraph: string, excerpt: string): [string, string, string] | null {
   const i = paragraph.indexOf(excerpt);
   if (i >= 0) return [paragraph.slice(0, i), excerpt, paragraph.slice(i + excerpt.length)];
-  return normalize(paragraph).includes(normalize(excerpt)) ? ['', paragraph, ''] : null;
+  const source = normalize(paragraph);
+  const passage = normalize(excerpt);
+  const j = passage ? source.indexOf(passage) : -1;
+  return j >= 0 ? [source.slice(0, j), passage, source.slice(j + passage.length)] : null;
 }
 
-export function ReferenceViewerView({ documentName, location, page, excerpt, text, onBack }: ReferenceViewerViewProps) {
+export function ReferenceViewerView({
+  documentName,
+  location,
+  page,
+  excerpt,
+  text,
+  onBack,
+}: ReferenceViewerViewProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
   const meta = [location, page != null ? t.referencePage(page) : undefined].filter(Boolean).join(' · ');
   const pages = useMemo(() => (text ? parseDocument(text) : []), [text]);
 
+  const targetPageIndex = useMemo(() => {
+    if (page != null) {
+      const exactIdx = pages.findIndex((p) => p.page === page);
+      if (exactIdx >= 0) return exactIdx;
+    }
+    if (excerpt) {
+      const excerptIdx = pages.findIndex((p) => p.paragraphs.some((para) => splitAroundExcerpt(para, excerpt)));
+      if (excerptIdx >= 0) return excerptIdx;
+    }
+    return -1;
+  }, [pages, page, excerpt]);
+
   const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
   const pageY = useRef<number | null>(null);
   const paragraphY = useRef<number | null>(null);
-  const scrollToHighlight = useCallback(() => {
-    if (pageY.current === null || paragraphY.current === null) return;
-    scrollRef.current?.scrollTo({ y: Math.max(0, pageY.current + paragraphY.current - 24), animated: true });
+  const hasScrolledToHighlight = useRef(false);
+
+  const scrollToTarget = useCallback(() => {
+    if (pageY.current === null) return;
+    if (paragraphY.current !== null) {
+      hasScrolledToHighlight.current = true;
+      scrollRef.current?.scrollTo({ y: Math.max(0, pageY.current + paragraphY.current - 24), animated: true });
+    } else if (!hasScrolledToHighlight.current) {
+      scrollRef.current?.scrollTo({ y: Math.max(0, pageY.current - 16), animated: true });
+    }
   }, []);
-  const onHighlightPageLayout = useCallback(
+
+  const onTargetPageLayout = useCallback(
     (e: LayoutChangeEvent) => {
       pageY.current = e.nativeEvent.layout.y;
-      scrollToHighlight();
+      scrollToTarget();
     },
-    [scrollToHighlight],
+    [scrollToTarget],
   );
+
   const onHighlightLayout = useCallback(
     (e: LayoutChangeEvent) => {
       paragraphY.current = e.nativeEvent.layout.y;
-      scrollToHighlight();
+      scrollToTarget();
     },
-    [scrollToHighlight],
+    [scrollToTarget],
   );
 
   let highlightPlaced = false;
@@ -99,12 +130,21 @@ export function ReferenceViewerView({ documentName, location, page, excerpt, tex
 
         {pages.length > 0 ? (
           pages.map((p, pi) => {
-            const hasHighlight = !!excerpt && p.paragraphs.some((para) => splitAroundExcerpt(para, excerpt));
+            const isTargetPage = pi === targetPageIndex;
+            const allowHighlightHere =
+              Boolean(excerpt) && !highlightPlaced && (targetPageIndex === -1 || isTargetPage);
+
             return (
-              <View key={pi} style={styles.page} onLayout={hasHighlight && !highlightPlaced ? onHighlightPageLayout : undefined}>
-                {p.page !== null ? <Text style={styles.pageTitle}>{t.referencePage(p.page)}</Text> : null}
+              <View
+                key={pi}
+                style={styles.page}
+                onLayout={isTargetPage ? onTargetPageLayout : undefined}
+                testID={isTargetPage ? 'reference-target-page' : undefined}>
+                {p.page !== null ? (
+                  <Text style={styles.pageTitle}>{t.referencePage(p.page)}</Text>
+                ) : null}
                 {p.paragraphs.map((para, i) => {
-                  const parts = excerpt && !highlightPlaced ? splitAroundExcerpt(para, excerpt) : null;
+                  const parts = allowHighlightHere && !highlightPlaced ? splitAroundExcerpt(para, excerpt!) : null;
                   if (!parts) {
                     return (
                       <Text key={i} style={p.page === null ? styles.docTitle : styles.paragraph}>
@@ -129,7 +169,10 @@ export function ReferenceViewerView({ documentName, location, page, excerpt, tex
             );
           })
         ) : excerpt ? (
-          <Text style={[styles.paragraph, styles.highlight, styles.block]} testID="reference-highlight" accessibilityLabel={t.referenceCitedPassage}>
+          <Text
+            style={[styles.paragraph, styles.highlight, styles.block]}
+            testID="reference-highlight"
+            accessibilityLabel={t.referenceCitedPassage}>
             {excerpt}
           </Text>
         ) : (

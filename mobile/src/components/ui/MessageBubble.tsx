@@ -16,14 +16,30 @@ interface Props {
   onRetry?: (message: ChatMessage) => void;
   saved?: boolean;
   reported?: boolean;
+  copied?: boolean;
   onToggleSave?: (message: ChatMessage) => void;
   onReport?: (message: ChatMessage) => void;
+  onCopy?: (message: ChatMessage) => void;
+  onShare?: (message: ChatMessage) => void;
 }
 
-export function MessageBubble({ message, onOpenReferences, onOpenReference, onRetry, saved, reported, onToggleSave, onReport }: Props) {
+export function MessageBubble({
+  message,
+  onOpenReferences,
+  onOpenReference,
+  onRetry,
+  saved,
+  reported,
+  copied,
+  onToggleSave,
+  onReport,
+  onCopy,
+  onShare,
+}: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useT();
+
   if (message.role === 'user') {
     const failed = message.status === 'failed';
     const waiting = message.status === 'pending' || failed;
@@ -54,6 +70,9 @@ export function MessageBubble({ message, onOpenReferences, onOpenReference, onRe
       </View>
     );
   }
+
+  const hasActions = Boolean(onCopy || onShare || onToggleSave || onReport);
+
   return (
     <View style={styles.assistantCard}>
       <View style={styles.assistantRow}>
@@ -65,8 +84,35 @@ export function MessageBubble({ message, onOpenReferences, onOpenReference, onRe
         onOpen={() => onOpenReferences(message)}
         onOpenReference={onOpenReference}
       />
-      {message.status === 'sent' && (onToggleSave || onReport) ? (
+      {message.status === 'sent' && hasActions ? (
         <View style={styles.actions}>
+          {onCopy ? (
+            <Pressable
+              onPress={() => onCopy(message)}
+              accessibilityRole="button"
+              accessibilityLabel={copied ? t.answerCopied : t.answerCopy}
+              accessibilityState={{ selected: !!copied }}
+              style={styles.action}
+              testID={`answer-copy-${message.id}`}
+            >
+              <Ionicons
+                name={copied ? 'checkmark' : 'copy-outline'}
+                size={20}
+                color={copied ? colors.brand : colors.textMuted}
+              />
+            </Pressable>
+          ) : null}
+          {onShare ? (
+            <Pressable
+              onPress={() => onShare(message)}
+              accessibilityRole="button"
+              accessibilityLabel={t.answerShare}
+              style={styles.action}
+              testID={`answer-share-${message.id}`}
+            >
+              <Ionicons name="share-outline" size={20} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
           {onToggleSave ? (
             <Pressable
               onPress={() => onToggleSave(message)}

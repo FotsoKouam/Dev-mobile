@@ -54,12 +54,21 @@ export function ChatScreen({ conversationId, folderId }: { conversationId?: stri
         onRetry={chat.retry}
         savedIds={answers.savedIds}
         reportedIds={answers.reportedIds}
+        copiedId={answers.copiedId}
         onToggleSave={(id) => void answers.toggleSave(id)}
         onReport={(id, reason) => void answers.report(id, reason)}
         onCancelReport={(id) => void answers.unreport(id)}
+        onCopy={(message) => void answers.copyAnswer(message)}
+        onShare={(message) => void answers.shareAnswer(message)}
         onOpenReference={(ref) =>
           router.push(
-            routes.reference({ name: ref.documentName, location: ref.location, page: ref.page, excerpt: ref.excerpt }),
+            routes.reference({
+              name: ref.documentName,
+              location: ref.location,
+              page: ref.page,
+              excerpt: ref.excerpt,
+              documentId: ref.documentId,
+            }),
           )
         }
         onAddToFolder={
