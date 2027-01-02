@@ -1,11 +1,16 @@
 import * as Sharing from 'expo-sharing';
 import { openDocumentFile } from '../../offline/open-document';
 
+const mockPreview = jest.fn();
+
 jest.mock('expo-file-system', () => ({
   File: class {
     uri: string;
     constructor(uri: string) {
       this.uri = uri;
+    }
+    preview(options: unknown) {
+      return mockPreview(this.uri, options);
     }
     async text() {
       return `contenu de ${this.uri}`;
@@ -14,9 +19,16 @@ jest.mock('expo-file-system', () => ({
 }));
 
 describe('openDocumentFile', () => {
-  it('confie le fichier local à l’application de lecture, avec son type', async () => {
+  it('ouvre le fichier dans le lecteur du téléphone, sans le partager', async () => {
     const result = await openDocumentFile({ localPath: 'file:///a.pdf', fileType: 'pdf' });
     expect(result).toEqual({ kind: 'external' });
+    expect(mockPreview).toHaveBeenCalledWith('file:///a.pdf', { mimeType: 'application/pdf' });
+    expect(Sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('sans lecteur installé, propose les autres applications', async () => {
+    mockPreview.mockRejectedValueOnce(new Error('aucun lecteur'));
+    await openDocumentFile({ localPath: 'file:///a.pdf', fileType: 'pdf' });
     expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///a.pdf', { mimeType: 'application/pdf' });
   });
 
@@ -31,6 +43,7 @@ describe('openDocumentFile', () => {
   });
 
   it('échoue s’il n’y a aucune application pour l’ouvrir', async () => {
+    mockPreview.mockRejectedValueOnce(new Error('aucun lecteur'));
     (Sharing.isAvailableAsync as jest.Mock).mockResolvedValueOnce(false);
     await expect(openDocumentFile({ localPath: 'file:///a.pdf', fileType: 'pdf' })).rejects.toThrow('no-viewer');
   });

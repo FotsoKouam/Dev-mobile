@@ -14,11 +14,22 @@ const TEXT_TYPES = ['txt', 'md'];
 
 export type OpenResult = { kind: 'external' } | { kind: 'text'; text: string };
 
+async function openInViewer(file: File, mimeType: string): Promise<boolean> {
+  try {
+    await file.preview({ mimeType });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function openDocumentFile(doc: Pick<CachedDocument, 'localPath' | 'fileType'>): Promise<OpenResult> {
   if (!doc.localPath) throw new Error('not-downloaded');
   const type = doc.fileType.toLowerCase();
   if (TEXT_TYPES.includes(type)) return { kind: 'text', text: await new File(doc.localPath).text() };
+  const mimeType = MIME[type] ?? 'application/octet-stream';
+  if (await openInViewer(new File(doc.localPath), mimeType)) return { kind: 'external' };
   if (!(await Sharing.isAvailableAsync())) throw new Error('no-viewer');
-  await Sharing.shareAsync(doc.localPath, { mimeType: MIME[type] ?? 'application/octet-stream' });
+  await Sharing.shareAsync(doc.localPath, { mimeType });
   return { kind: 'external' };
 }
