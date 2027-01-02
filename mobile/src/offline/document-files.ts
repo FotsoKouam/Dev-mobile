@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { deleteDocumentPages, forgetOpenedDocument } from './document-pages';
 import { documentDownloadRequest } from '../services/documents';
 import type { UserDocument } from '../types/documents';
 
@@ -51,6 +52,7 @@ export async function downloadDocumentFile(
 }
 
 export function deleteDocumentFile(localPath: string): void {
+  deleteDocumentPages(localPath);
   try {
     const file = new File(localPath);
     if (file.exists) file.delete();
@@ -59,6 +61,7 @@ export function deleteDocumentFile(localPath: string): void {
 }
 
 export function deleteAllDocumentFiles(userKey: string): void {
+  forgetOpenedDocument();
   try {
     const dir = documentsDirectory(userKey);
     if (dir.exists) dir.delete();

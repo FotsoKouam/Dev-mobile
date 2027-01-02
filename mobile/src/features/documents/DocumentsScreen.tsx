@@ -17,6 +17,7 @@ export function DocumentsScreen() {
     async (doc: CachedDocument) => {
       const result = await open(doc);
       if (result?.kind === 'unavailable') setUnavailable(true);
+      else if (result?.kind === 'reader') router.push(routes.document(doc.id));
       else if (result?.kind === 'text') router.push(routes.reference({ name: doc.name }));
     },
     [open, router],

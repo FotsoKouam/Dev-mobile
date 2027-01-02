@@ -8,6 +8,7 @@ export const routes = {
   chatConversation: (id: string) => `/chat/${id}` as Href,
   conversations: '/conversations' as Href,
   documents: '/documents' as Href,
+  document: (id: string) => `/document?id=${encodeURIComponent(id)}` as Href,
   search: '/search' as Href,
   saved: '/chat/saved' as Href,
   reference: (r: { name: string; location?: string; page?: number; excerpt?: string }) =>
