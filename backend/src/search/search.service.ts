@@ -73,10 +73,15 @@ export class SearchService {
     };
   }
 
+  async searchPassages(user: SearchUserContext, dto: SearchQueryDto): Promise<SearchResultItemDto[]> {
+    return this.search(user, dto, [], true);
+  }
+
   async search(
     user: SearchUserContext,
     dto: SearchQueryDto,
     history: ConversationTurn[] = [],
+    onlyWithSearchedWords = false,
   ): Promise<SearchResultItemDto[]> {
     const startTime = Date.now();
     await this.assertNotAdmin(user);
@@ -97,13 +102,17 @@ export class SearchService {
     if (previous) queries.push(`${previous.question}\n${dto.question}`.slice(0, MAX_QUERY_LENGTH));
 
     const rankings = await Promise.all(queries.map((query) => this.hybridSearch(user.id, spaceIds, query)));
-    if (rankings.every((ranking) => !ranking.semantic && ranking.keyword.length === 0)) {
+    if (!onlyWithSearchedWords && rankings.every((ranking) => !ranking.semantic && ranking.keyword.length === 0)) {
       throw new ServiceUnavailableException('La recherche est temporairement indisponible.');
     }
 
     const limit = dto.limit ? Math.min(Math.max(dto.limit, 1), 20) : 5;
+    const withSearchedWords = new Set(rankings.flatMap(({ keyword }) => keyword.map(({ chunkId }) => chunkId)));
+    const candidates = rankings.flatMap(({ semantic, keyword }) => [semantic ?? [], keyword]);
     const results = fuseAndRerank(
-      rankings.flatMap(({ semantic, keyword }) => [semantic ?? [], keyword]),
+      onlyWithSearchedWords
+        ? candidates.map((ranking) => ranking.filter(({ chunkId }) => withSearchedWords.has(chunkId)))
+        : candidates,
       queries.at(-1)!,
       limit,
     );

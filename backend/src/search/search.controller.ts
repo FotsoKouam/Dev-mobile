@@ -75,7 +75,7 @@ export class SearchController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SearchQueryDto,
   ): Promise<SearchResultItemDto[]> {
-    return this.searchService.search(
+    return this.searchService.searchPassages(
       {
         id: user.id,
         isPlatformAdmin: user.isPlatformAdmin,

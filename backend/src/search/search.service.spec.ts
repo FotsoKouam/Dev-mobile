@@ -178,6 +178,19 @@ describe('SearchService', () => {
       ]);
     });
 
+    it('la page de recherche ne garde que les passages qui contiennent un mot cherché', async () => {
+      const row = (chunkId: string, distance?: string) => ({ chunkId, documentName: 'Cours.pdf', pageNumber: 1, content: chunkId, distance });
+      const question = { question: 'dijkstra' };
+      queryBuilderMock.getRawMany
+        .mockResolvedValueOnce([row('avec-le-mot')])
+        .mockResolvedValueOnce([row('proche', '0.1'), row('avec-le-mot', '0.3')]);
+      const found = await service.searchPassages({ id: 'student-1' }, question);
+      expect(found.map(({ chunkId }) => chunkId)).toEqual(['avec-le-mot']);
+
+      queryBuilderMock.getRawMany.mockResolvedValueOnce([]).mockResolvedValueOnce([row('proche', '0.1')]);
+      expect(await service.searchPassages({ id: 'student-1' }, { question: 'xyzabc' })).toEqual([]);
+    });
+
     it('un passage d un espace non accessible n est jamais renvoyé (simulation données en mémoire)', async () => {
       spaceAccessServiceMock.getAccessibleSpaceIds.mockResolvedValue(['sp-isi']);
 

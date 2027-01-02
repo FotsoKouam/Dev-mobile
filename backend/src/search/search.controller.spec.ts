@@ -9,7 +9,7 @@ describe('SearchController', () => {
 
   beforeEach(() => {
     searchServiceMock = {
-      search: vi.fn().mockResolvedValue([
+      searchPassages: vi.fn().mockResolvedValue([
         {
           chunkId: 'chunk-1',
           documentId: 'doc-1',
@@ -123,13 +123,13 @@ describe('SearchController', () => {
     ).rejects.toThrow(ForbiddenException);
   });
 
-  it('searchPassages appelle SearchService.search sans générer de réponse', async () => {
+  it('searchPassages appelle SearchService.searchPassages sans générer de réponse', async () => {
     const mockUser = { id: 'student-1', isPlatformAdmin: false } as AuthenticatedUser;
     const dto = { question: 'consignes du TP', limit: 3 };
 
     const passages = await controller.searchPassages(mockUser, dto);
 
-    expect(searchServiceMock.search).toHaveBeenCalledWith({ id: 'student-1', isPlatformAdmin: false }, dto);
+    expect(searchServiceMock.searchPassages).toHaveBeenCalledWith({ id: 'student-1', isPlatformAdmin: false }, dto);
     expect(searchServiceMock.searchAndAnswer).not.toHaveBeenCalled();
     expect(passages[0].documentName).toBe('Cours_Graphes.pdf');
   });
