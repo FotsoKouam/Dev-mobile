@@ -22,6 +22,7 @@ import { ConversationsModule } from './conversations/conversations.module.js';
 import { FoldersModule } from './folders/folders.module.js';
 import { AnswerReportsModule } from './answer-reports/answer-reports.module.js';
 import { ActivityModule } from './activity/activity.module.js';
+import { AssistanceSheetsModule } from './assistance-sheets/assistance-sheets.module.js';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { ActivityModule } from './activity/activity.module.js';
     FoldersModule,
     AnswerReportsModule,
     ActivityModule,
+    AssistanceSheetsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_INTERCEPTOR, useClass: RequestTimingInterceptor }],
