@@ -1,3 +1,4 @@
+import { AuditIntegrityResponseDto } from './dto/audit-integrity-response.dto.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -69,6 +70,14 @@ export class AuditService {
     }
 
     return { from, to };
+  }
+
+  async checkIntegrity(): Promise<AuditIntegrityResponseDto> {
+    const [row] = await this.auditLogsRepository.query<{ total: string; broken_sequence: string | null }[]>(
+      'SELECT * FROM verify_audit_logs()',
+    );
+    const brokenAt = row.broken_sequence === null ? null : Number(row.broken_sequence);
+    return { intact: brokenAt === null, total: Number(row.total), brokenAt };
   }
 
   /**

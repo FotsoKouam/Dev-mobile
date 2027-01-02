@@ -15,6 +15,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { AuditIntegrityResponseDto } from './dto/audit-integrity-response.dto.js';
 import { AuditService } from './audit.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { PermissionsGuard } from '../auth/permissions.guard.js';
@@ -44,6 +45,14 @@ export class AuditController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<AuditStatsResponseDto> {
     return this.auditService.getStats(query, user);
+  }
+
+  @Get('integrity')
+  @RequirePermissions('view_audit_log')
+  @ApiOperation({ summary: 'Vérifier que le journal d audit n a pas été modifié' })
+  @ApiOkResponse({ type: AuditIntegrityResponseDto })
+  checkIntegrity(): Promise<AuditIntegrityResponseDto> {
+    return this.auditService.checkIntegrity();
   }
 
   @Get()

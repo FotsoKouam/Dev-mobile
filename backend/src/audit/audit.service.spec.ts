@@ -305,4 +305,12 @@ describe('AuditService', () => {
       );
     });
   });
+
+  it('annonce un journal intact ou la position de la première modification', async () => {
+    const query = vi.fn().mockResolvedValueOnce([{ total: '12', broken_sequence: null }]);
+    const audit = new AuditService({ query } as any, {} as any);
+    expect(await audit.checkIntegrity()).toEqual({ intact: true, total: 12, brokenAt: null });
+    query.mockResolvedValueOnce([{ total: '12', broken_sequence: '4' }]);
+    expect(await audit.checkIntegrity()).toEqual({ intact: false, total: 12, brokenAt: 4 });
+  });
 });
