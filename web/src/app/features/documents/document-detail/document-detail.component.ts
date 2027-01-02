@@ -16,6 +16,8 @@ import {
   DocumentItem,
   DocumentVersionItem,
 } from '../../../core/api/models/document.model';
+import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
+import { DocumentAccessComponent } from '../document-access/document-access.component';
 import { I18N_FR } from '../../../shared/i18n/fr';
 
 export type DocumentDetailTab = 'preview' | 'info' | 'access' | 'versions';
@@ -28,6 +30,8 @@ export type DocumentDetailTab = 'preview' | 'info' | 'access' | 'versions';
     SidePanelComponent,
     StatusBadgeComponent,
     EmptyStateComponent,
+    DocumentPreviewComponent,
+    DocumentAccessComponent,
   ],
   templateUrl: './document-detail.component.html',
   styleUrl: './document-detail.component.css',
@@ -37,8 +41,8 @@ export class DocumentDetailComponent {
   @Input() document: DocumentItem | null = null;
   @Output() panelClosed = new EventEmitter<void>();
   @Output() replaceVersionRequested = new EventEmitter<DocumentItem>();
+  @Output() deleteRequested = new EventEmitter<DocumentItem>();
   @Output() documentRefreshed = new EventEmitter<DocumentItem>();
-  @Output() documentDeleted = new EventEmitter<DocumentItem>();
 
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sessionService = inject(SessionService);
@@ -62,32 +66,6 @@ export class DocumentDetailComponent {
 
   get canAddDocument(): boolean {
     return this.sessionService.hasPermission('add_document');
-  }
-
-  readonly confirmingDelete = signal<boolean>(false);
-  readonly isDeleting = signal<boolean>(false);
-
-  get canDelete(): boolean {
-    return this.sessionService.hasPermission('replace_or_delete_document');
-  }
-
-  onConfirmDelete(): void {
-    const doc = this.document;
-    if (!doc) return;
-
-    this.actionError.set(null);
-    this.isDeleting.set(true);
-    this.documentsApi.deleteDocument(doc.id).subscribe({
-      next: () => {
-        this.isDeleting.set(false);
-        this.confirmingDelete.set(false);
-        this.documentDeleted.emit(doc);
-      },
-      error: () => {
-        this.isDeleting.set(false);
-        this.actionError.set(this.i18n.documentsPage.detail.errors.deleteFailed);
-      },
-    });
   }
 
   onSelectTab(tab: DocumentDetailTab): void {
@@ -138,6 +116,26 @@ export class DocumentDetailComponent {
         } else {
           this.actionError.set(this.i18n.documentsPage.detail.errors.downloadFailed);
         }
+      },
+    });
+  }
+
+  get canDelete(): boolean {
+    return this.sessionService.hasPermission('replace_or_delete_document');
+  }
+
+  onOpenInNewTab(): void {
+    if (!this.document) return;
+    const tab = window.open('', '_blank');
+    this.documentsApi.downloadDocument(this.document.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (tab) tab.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        tab?.close();
+        this.actionError.set(this.i18n.documentsPage.detail.errors.downloadFailed);
       },
     });
   }
@@ -227,7 +225,6 @@ export class DocumentDetailComponent {
   }
 
   onClose(): void {
-    this.confirmingDelete.set(false);
     this.actionError.set(null);
     this.panelClosed.emit();
   }

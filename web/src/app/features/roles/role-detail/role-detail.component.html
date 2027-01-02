@@ -5,7 +5,6 @@
     [subtitle]="role.description || ''"
     (closePanel)="close()"
   >
-    <!-- Header custom icon & badge -->
     <div headerIcon class="role-header-icon-box" [class.system-box]="role.isSystem">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -18,7 +17,6 @@
       <app-status-badge [status]="role.status"></app-status-badge>
     </div>
 
-    <!-- Onglets -->
     <div class="panel-tabs" role="tablist">
       <button
         class="tab-btn"
@@ -50,7 +48,6 @@
       </button>
     </div>
 
-    <!-- 1. Onglet Informations -->
     @if (currentTab() === 'informations') {
       <div class="tab-pane info-pane">
         <div class="pane-section-header">
@@ -104,18 +101,19 @@
       </div>
     }
 
-    <!-- 2. Onglet Permissions -->
     @if (currentTab() === 'permissions') {
       <div class="tab-pane permissions-pane">
         <div class="pane-section-header">
           <span class="section-title">{{ i18n.rolesPage.detail.permissionsSection.title }}</span>
-          <button class="btn-link-action disabled-action" disabled title="Bientôt disponible">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>
-            <span>{{ i18n.rolesPage.detail.permissionsSection.editBtn }}</span>
-          </button>
+          @if (canManageRoles && !role.isSystem) {
+            <button class="btn-link-action" id="edit-permissions" (click)="editRole.emit(role)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>{{ i18n.rolesPage.detail.permissionsSection.editBtn }}</span>
+            </button>
+          }
         </div>
 
         <div class="permissions-table-wrapper">
@@ -135,7 +133,6 @@
           }
         </div>
 
-        <!-- Périmètre d'accès -->
         <div class="scope-box">
           <span class="scope-box-title">{{ i18n.rolesPage.detail.permissionsSection.scopeTitle }}</span>
           <p class="scope-box-text">{{ roleScopeText }}</p>
@@ -143,7 +140,6 @@
       </div>
     }
 
-    <!-- 3. Onglet Utilisateurs -->
     @if (currentTab() === 'utilisateurs') {
       <div class="tab-pane users-pane">
         <div class="pane-section-header">
@@ -185,7 +181,6 @@
       </div>
     }
 
-    <!-- Boutons en bas du panneau -->
     <div class="panel-bottom-bar">
       @if (canManageRoles && !role.isSystem) {
         <button class="btn btn-secondary btn-block" (click)="editRole.emit(role)">
@@ -215,7 +210,6 @@
           }
         </button>
       } @else if (role.isSystem) {
-        <!-- Rôle système : bouton désactivé avec info-bulle -->
         <button
           class="btn btn-secondary btn-block disabled-btn"
           disabled

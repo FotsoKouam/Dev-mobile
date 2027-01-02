@@ -10,7 +10,6 @@
       </div>
     }
 
-    <!-- 1. Utilisateur * -->
     <app-form-field
       [label]="i18n.assignmentsPage.form.userLabel"
       fieldId="assign-user"
@@ -59,7 +58,6 @@
       }
     </app-form-field>
 
-    <!-- 2. Rôle * -->
     <app-form-field
       [label]="i18n.assignmentsPage.form.roleLabel"
       fieldId="assign-role"
@@ -90,7 +88,6 @@
       }
     </app-form-field>
 
-    <!-- 3. École (selon rôle) -->
     @if (selectedRoleCode !== 'platform_admin') {
       <app-form-field
         [label]="i18n.assignmentsPage.form.schoolLabel"
@@ -112,7 +109,6 @@
       </app-form-field>
     }
 
-    <!-- 4. Filière (selon rôle) -->
     @if (selectedRoleCode === 'staff' || selectedRoleCode === 'student') {
       <app-form-field
         [label]="i18n.assignmentsPage.form.programLabel + ' *'"
@@ -143,7 +139,6 @@
       </div>
     }
 
-    <!-- Footer Actions -->
     <div footer class="form-actions">
       <button type="button" class="btn btn-secondary" (click)="close()">
         {{ i18n.common.cancel }}

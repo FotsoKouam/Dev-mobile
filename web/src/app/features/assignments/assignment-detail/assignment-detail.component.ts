@@ -12,7 +12,8 @@ import { CommonModule } from '@angular/common';
 import { SidePanelComponent } from '../../../shared/ui/side-panel/side-panel.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { RoleBadgeComponent } from '../../../shared/ui/role-badge/role-badge.component';
-import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { AccessibleSpacesComponent } from '../../../shared/ui/accessible-spaces/accessible-spaces.component';
+import { HistoryComponent } from '../../../shared/ui/history/history.component';
 import { Assignment } from '../../../core/api/models/assignment.model';
 import { UserAssignmentItem } from '../../../core/api/models/user.model';
 import { AssignmentsApiService } from '../../../core/api/assignments-api.service';
@@ -28,7 +29,8 @@ export type AssignmentDetailTab = 'assignment' | 'history';
     SidePanelComponent,
     StatusBadgeComponent,
     RoleBadgeComponent,
-    EmptyStateComponent,
+    AccessibleSpacesComponent,
+    HistoryComponent,
   ],
   templateUrl: './assignment-detail.component.html',
   styleUrl: './assignment-detail.component.css',

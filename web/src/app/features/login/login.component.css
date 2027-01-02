@@ -4,9 +4,6 @@
   min-height: 100vh;
 }
 
-/* =========================================================================
-   PAGE : fond #F0F4FA + formes décoratives (arcs partiels dans les coins)
-   ========================================================================= */
 .login-page {
   position: relative;
   display: flex;
@@ -18,7 +15,6 @@
   overflow: hidden;
 }
 
-/* Arcs décoratifs de la page — imite la maquette (coins haut-gauche et bas-droit) */
 .bg-shape {
   position: absolute;
   border-radius: 50%;
@@ -26,7 +22,6 @@
   z-index: 0;
 }
 
-/* Coin haut-gauche : grand arc concentrique #1 */
 .bg-shape-tl {
   width: 600px;
   height: 600px;
@@ -36,7 +31,6 @@
   background: transparent;
 }
 
-/* Coin bas-droit : grand arc concentrique */
 .bg-shape-br {
   width: 550px;
   height: 550px;
@@ -46,7 +40,6 @@
   background: transparent;
 }
 
-/* Coin bas-gauche : petit accent */
 .bg-shape-bl {
   width: 300px;
   height: 300px;
@@ -56,9 +49,6 @@
   background: transparent;
 }
 
-/* =========================================================================
-   CARTE CENTRALE : 1100 × 600, arrondi 20, ombre marquée
-   ========================================================================= */
 .login-card {
   position: relative;
   z-index: 1;
@@ -75,9 +65,6 @@
   overflow: hidden;
 }
 
-/* =========================================================================
-   COLONNE GAUCHE
-   ========================================================================= */
 .left-col {
   display: flex;
   flex-direction: column;
@@ -88,7 +75,6 @@
   z-index: 2;
 }
 
-/* Bord courbe blanc qui "mord" dans la colonne droite — comme la maquette */
 .left-col::after {
   content: '';
   position: absolute;
@@ -101,7 +87,6 @@
   z-index: 5;
 }
 
-/* ---- Logo (56 px, Manrope 700) ---- */
 .portal-header {
   margin-bottom: 0;
 }
@@ -142,7 +127,6 @@
   text-transform: uppercase;
 }
 
-/* ---- Onglets (alignés à gauche, 22 px / 20 px) ---- */
 .tabs-nav {
   display: flex;
   align-items: flex-end;
@@ -192,7 +176,6 @@
   display: inline-block;
 }
 
-/* ---- Tooltips ---- */
 .tooltip {
   position: absolute;
   top: -36px;
@@ -234,7 +217,6 @@
   border-color: transparent transparent #1B2A4A transparent;
 }
 
-/* ---- Formulaire (champs 56 px, gap 24 px) ---- */
 .login-form {
   flex: 1;
   display: flex;
@@ -318,7 +300,6 @@ input::placeholder {
   padding-left: 18px;
 }
 
-/* ---- Ligne d'actions ---- */
 .actions-row {
   display: flex;
   align-items: center;
@@ -372,7 +353,6 @@ input::placeholder {
   cursor: not-allowed;
 }
 
-/* ---- Séparateur "ou" ---- */
 .separator-row {
   display: flex;
   align-items: center;
@@ -395,7 +375,6 @@ input::placeholder {
   text-transform: lowercase;
 }
 
-/* ---- Conteneur Google Login ---- */
 .google-login-container {
   display: flex;
   flex-direction: column;
@@ -467,7 +446,6 @@ input::placeholder {
   animation: fadeIn 0.2s ease;
 }
 
-/* ---- Pied de colonne ---- */
 .col-footer {
   padding-top: 16px;
 }
@@ -479,28 +457,18 @@ input::placeholder {
   letter-spacing: 0.2px;
 }
 
-/* =========================================================================
-   COLONNE DROITE : larges arcs concentriques (CSS) + illustration
-   ========================================================================= */
 .right-col {
   position: relative;
   overflow: hidden;
-  /* couleur de fond = la plus claire (#4A6FA5) visible entre le bord de carte et l'arc externe */
   background-color: #4A6FA5;
 }
 
-/*
-  Arcs concentriques : trois très grands cercles centrés loin à droite.
-  Comme ils sont immenses, la partie visible forme de larges bandes courbées
-  et non des cercles serrés.
-*/
 .arc {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
 }
 
-/* Arc externe : #4A6FA5 – c'est le fond, cet arc crée le bord gauche visible */
 .arc-outer {
   width: 900px;
   height: 900px;
@@ -510,7 +478,6 @@ input::placeholder {
   background-color: #4A6FA5;
 }
 
-/* Arc intermédiaire : #2E3F6B */
 .arc-mid {
   width: 750px;
   height: 750px;
@@ -520,7 +487,6 @@ input::placeholder {
   background-color: #2E3F6B;
 }
 
-/* Arc interne (le plus foncé) : #1B2A4A */
 .arc-inner {
   width: 600px;
   height: 600px;
@@ -530,20 +496,17 @@ input::placeholder {
   background-color: #1B2A4A;
 }
 
-/* Illustration isométrique centrée dans les arcs */
 .isometric-illustration {
   position: absolute;
   z-index: 2;
   width: 82%;
   max-width: 370px;
-  /* Positionné au centre des arcs, légèrement vers la gauche et le haut */
   top: 46%;
   left: 46%;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 18px 30px rgba(8, 16, 35, 0.40));
 }
 
-/* Badge « Système académique connecté » */
 .system-badge {
   position: absolute;
   bottom: 48px;
@@ -576,7 +539,6 @@ input::placeholder {
   white-space: nowrap;
 }
 
-/* Copyright */
 .copyright-text {
   position: absolute;
   bottom: 18px;
@@ -587,9 +549,6 @@ input::placeholder {
   z-index: 3;
 }
 
-/* =========================================================================
-   ACCESSIBILITÉ
-   ========================================================================= */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -602,9 +561,6 @@ input::placeholder {
   border: 0;
 }
 
-/* =========================================================================
-   ANIMATIONS
-   ========================================================================= */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -616,9 +572,6 @@ input::placeholder {
   }
 }
 
-/* =========================================================================
-   RESPONSIVE
-   ========================================================================= */
 @media (max-width: 880px) {
   .login-card {
     grid-template-columns: 1fr;
@@ -649,4 +602,15 @@ input::placeholder {
   .tab-btn.inactive {
     font-size: 17px;
   }
+}
+
+.institutional-note {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.separator-row[hidden] {
+  display: none;
 }

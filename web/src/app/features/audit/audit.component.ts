@@ -85,6 +85,7 @@ export class AuditComponent implements OnInit, AfterViewInit {
 
   // Recherche avec debounce 300 ms
   private readonly searchSubject = new Subject<string>();
+  private lastFilterState: string | null = null;
 
   // Données
   readonly auditLogs = signal<AuditLogItem[]>([]);
@@ -137,47 +138,32 @@ export class AuditComponent implements OnInit, AfterViewInit {
       });
 
     this.route.queryParams.subscribe((params) => {
-      let shouldReload = false;
+      this.fromDate.set(params['from'] || this.getDefaultFrom());
+      this.toDate.set(params['to'] || this.getDefaultTo());
+      this.selectedAction.set(params['action'] || '');
+      this.selectedResult.set(params['result'] || '');
+      this.searchQuery.set(params['search'] || '');
+      this.currentPage.set(Math.max(1, parseInt(params['page'], 10) || 1));
 
-      if (params['from'] && params['from'] !== this.fromDate()) {
-        this.fromDate.set(params['from']);
-        shouldReload = true;
-      }
-      if (params['to'] && params['to'] !== this.toDate()) {
-        this.toDate.set(params['to']);
-        shouldReload = true;
-      }
-      if (params['action'] && params['action'] !== this.selectedAction()) {
-        this.selectedAction.set(params['action']);
-        shouldReload = true;
-      }
-      if (params['result'] && params['result'] !== this.selectedResult()) {
-        this.selectedResult.set(params['result']);
-        shouldReload = true;
-      }
-      if (params['search'] && params['search'] !== this.searchQuery()) {
-        this.searchQuery.set(params['search']);
-        shouldReload = true;
-      }
-      if (params['page']) {
-        const p = parseInt(params['page'], 10);
-        if (!isNaN(p) && p > 0 && p !== this.currentPage()) {
-          this.currentPage.set(p);
-          shouldReload = true;
-        }
-      }
-
-      // Si un paramètre event=<id> est présent dans l'URL, ouvrir le panneau
       if (params['event']) {
         this.openEventFromId(params['event']);
       }
 
-      if (shouldReload) {
+      if (this.filterState() !== this.lastFilterState) {
         this.validateAndLoad();
       }
     });
+  }
 
-    this.validateAndLoad();
+  private filterState(): string {
+    return JSON.stringify([
+      this.fromDate(),
+      this.toDate(),
+      this.selectedAction(),
+      this.selectedResult(),
+      this.searchQuery(),
+      this.currentPage(),
+    ]);
   }
 
   ngAfterViewInit(): void {
@@ -298,6 +284,7 @@ export class AuditComponent implements OnInit, AfterViewInit {
   }
 
   loadAuditLogs(): void {
+    this.lastFilterState = this.filterState();
     this.loadingAuditLogs.set(true);
 
     const from = this.fromDate() ? `${this.fromDate()}T00:00:00Z` : undefined;

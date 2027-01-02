@@ -1,0 +1,43 @@
+<app-admin-layout [pageTitle]="i18n.title" [pageSubtitle]="i18n.subtitle" pageIcon="shield">
+  @if (error()) {
+    <app-error-banner [message]="common.errorNetwork" (retry)="load()"></app-error-banner>
+  }
+
+  @if (profile(); as user) {
+    <div class="grid">
+      <section class="card">
+        <h2>{{ i18n.information }}</h2>
+        <dl>
+          <dt>{{ i18n.name }}</dt>
+          <dd>{{ user.firstName }} {{ user.lastName }}</dd>
+          <dt>{{ i18n.email }}</dt>
+          <dd>{{ user.email }}</dd>
+          <dt>{{ i18n.phone }}</dt>
+          <dd>{{ user.phone || i18n.notProvided }}</dd>
+          <dt>{{ i18n.authMethod }}</dt>
+          <dd>{{ user.authMethod === 'google' ? i18n.google : i18n.password }}</dd>
+          <dt>{{ i18n.lastLogin }}</dt>
+          <dd>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd/MM/yyyy HH:mm') : i18n.notProvided }}</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>{{ i18n.roles }}</h2>
+        <ul class="roles">
+          @for (assignment of user.assignments; track assignment.id) {
+            <li>
+              <strong>{{ assignment.role.name }}</strong>
+              <span>{{ assignment.school?.name || i18n.allSchools }}{{ assignment.program ? ' · ' + assignment.program.name : '' }}</span>
+            </li>
+          }
+        </ul>
+        <h2>{{ i18n.permissions }}</h2>
+        <ul class="permissions">
+          @for (permission of user.permissions; track permission) {
+            <li>{{ permissionLabels[permission] || permission }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</app-admin-layout>

@@ -57,10 +57,6 @@
   padding: 2px 6px;
   border-radius: 10px;
 }
-.disabled-tab {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 .info-pane {
   display: flex;
   flex-direction: column;
@@ -282,16 +278,6 @@ input:checked + .slider:before {
   font-weight: 700;
   color: var(--color-text-dark, #1B2A4A);
 }
-.spaces-pill {
-  font-size: 11px;
-  color: #2F6FED;
-  background: #EBF3FC;
-  padding: 2px 8px;
-  border-radius: 12px;
-  display: inline-block;
-  width: fit-content;
-  font-weight: 500;
-}
 .prog-users-stat {
   text-align: right;
 }
@@ -303,79 +289,6 @@ input:checked + .slider:before {
 .prog-users-sub {
   font-size: 11px;
   color: var(--color-text-muted, #7A8499);
-}
-.spaces-sub-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 4px;
-}
-.spaces-sub-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-dark, #1B2A4A);
-}
-.spaces-mini-table {
-  border: 1px solid #EEF2F8;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.spaces-table-header {
-  background: #F8FAFD;
-  padding: 8px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--color-text-muted, #7A8499);
-  display: grid;
-  grid-template-columns: 2fr 1.4fr 1.2fr 0.8fr;
-  align-items: center;
-  border-bottom: 1px solid #EEF2F8;
-}
-.spaces-table-row {
-  padding: 10px 12px;
-  font-size: 12.5px;
-  display: grid;
-  grid-template-columns: 2fr 1.4fr 1.2fr 0.8fr;
-  align-items: center;
-  border-bottom: 1px solid #F4F6F9;
-}
-.spaces-table-row:last-child {
-  border-bottom: none;
-}
-.space-row-name {
-  font-weight: 500;
-  color: var(--color-text-dark, #1B2A4A);
-}
-.space-row-docs {
-  color: var(--color-text-muted, #7A8499);
-}
-.space-row-status {
-  font-size: 11px;
-  color: #9AA5B8;
-  background: #F0F4FA;
-  padding: 2px 6px;
-  border-radius: 4px;
-  width: fit-content;
-}
-.space-row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-}
-.btn-block-create {
-  width: 100%;
-  height: 40px;
-  justify-content: center;
-  background: var(--color-primary, #1B2A4A);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 8px;
-  margin-top: 8px;
-}
-.plus-icon {
-  width: 16px;
-  height: 16px;
 }
 .confirm-text {
   font-size: 14px;

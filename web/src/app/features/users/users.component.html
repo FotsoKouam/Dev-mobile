@@ -3,9 +3,7 @@
   [pageSubtitle]="i18n.users.subtitle"
 >
   <div class="users-page">
-    <!-- 5 Cartes de statistiques (sans indicateurs de tendance) -->
     <section class="stats-grid">
-      <!-- 1. Utilisateurs actifs -->
       <app-stat-card
         [label]="i18n.users.stats.usersActive"
         [value]="stats()?.users?.active"
@@ -14,7 +12,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 2. Administrateurs -->
       <app-stat-card
         [label]="i18n.users.stats.adminsActive"
         [value]="(stats()?.byRole?.platform_admin || 0) + (stats()?.byRole?.school_admin || 0)"
@@ -22,7 +19,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 3. Personnel -->
       <app-stat-card
         [label]="i18n.users.stats.staffActive"
         [value]="stats()?.byRole?.staff"
@@ -30,7 +26,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 4. Étudiants -->
       <app-stat-card
         [label]="i18n.users.stats.studentsActive"
         [value]="stats()?.byRole?.student"
@@ -38,7 +33,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 5. Parents / invités -->
       <app-stat-card
         [label]="i18n.users.stats.guestsActive"
         [value]="stats()?.byRole?.guest"
@@ -47,7 +41,6 @@
       ></app-stat-card>
     </section>
 
-    <!-- Bandeau d'erreur éventuel -->
     @if (errorUsers()) {
       <app-error-banner
         [message]="i18n.common.errorNetwork"
@@ -55,10 +48,8 @@
       ></app-error-banner>
     }
 
-    <!-- Barre de filtres et action Inviter -->
     <section class="filters-action-bar">
       <div class="filters-left">
-        <!-- Recherche par nom / email -->
         <div class="filter-search-box">
           <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
@@ -72,7 +63,6 @@
         </div>
 
         <div class="filter-selects">
-          <!-- Filtre Rôle -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -83,6 +73,7 @@
               <option value="platform_admin">{{ i18n.roles.platform_admin }}</option>
               <option value="school_admin">{{ i18n.roles.school_admin }}</option>
               <option value="staff">{{ i18n.roles.staff }}</option>
+              <option value="admin_staff">{{ i18n.roles.admin_staff }}</option>
               <option value="student">{{ i18n.roles.student }}</option>
               <option value="guest">{{ i18n.roles.guest }}</option>
             </select>
@@ -91,7 +82,6 @@
             </svg>
           </div>
 
-          <!-- Filtre École -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -108,7 +98,6 @@
             </svg>
           </div>
 
-          <!-- Filtre Filière (active seulement si école choisie) -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -126,7 +115,6 @@
             </svg>
           </div>
 
-          <!-- Filtre Statut -->
           <div class="select-wrapper">
             <select
               class="filter-select"
@@ -164,19 +152,24 @@
       </div>
     </section>
 
-    <!-- Tableau des utilisateurs -->
+    <app-selection-bar [count]="selection().length" (cleared)="selection.set([])">
+      <button type="button" class="danger" [disabled]="!toSuspend().length" (click)="confirmingSuspend.set(true)">{{ i18n.selection.suspend }}</button>
+      <button type="button" [disabled]="!toActivate().length || applyingSelection()" (click)="applyStatus('active')">{{ i18n.selection.activate }}</button>
+    </app-selection-bar>
+
     <app-data-table
       [columns]="columns"
       [data]="users()"
       [meta]="meta()"
       [loading]="loadingUsers()"
       [clickable]="true"
-      [selectable]="true"
+      [selectable]="canManageUsers"
+      [selectedItems]="selection()"
+      (selectionChange)="selection.set($event)"
       [hasEmptyStateContent]="true"
       (rowClick)="openDetail($event)"
       (pageChange)="onPageChange($event)"
     >
-      <!-- Colonne Nom (avec tri cliquable) -->
       <ng-template #cellName let-user>
         <div class="user-name-cell">
           <div class="user-avatar-circle">
@@ -189,17 +182,14 @@
         </div>
       </ng-template>
 
-      <!-- Colonne École -->
       <ng-template #cellSchool let-user>
         <span class="school-col-text">{{ getUserSchoolName(user) }}</span>
       </ng-template>
 
-      <!-- Colonne Filière -->
       <ng-template #cellProgram let-user>
         <span class="program-col-text">{{ getUserProgramName(user) }}</span>
       </ng-template>
 
-      <!-- Colonne Rôle -->
       <ng-template #cellRole let-user>
         @if (getUserPrimaryRole(user); as role) {
           <app-role-badge [role]="role"></app-role-badge>
@@ -208,20 +198,16 @@
         }
       </ng-template>
 
-      <!-- Colonne Statut -->
       <ng-template #cellStatus let-user>
         <app-status-badge [status]="user.status"></app-status-badge>
       </ng-template>
 
-      <!-- Colonne Dernière connexion -->
       <ng-template #cellLastLogin let-user>
         <span class="last-login-text">{{ formatLastLogin(user.lastLoginAt) }}</span>
       </ng-template>
 
-      <!-- Colonne Actions -->
       <ng-template #cellActions let-user>
         <div class="row-actions" (click)="$event.stopPropagation()">
-          <!-- Œil : Détail -->
           <button
             class="action-btn"
             (click)="openDetail(user)"
@@ -233,7 +219,6 @@
             </svg>
           </button>
 
-          <!-- Crayon : Modifier (si manage_users) -->
           @if (canManageUsers) {
             <button
               class="action-btn"
@@ -247,7 +232,6 @@
             </button>
           }
 
-          <!-- Menu '...' : Suspendre ou Réactiver (si manage_users et pas soi-même) -->
           @if (canManageUsers) {
             <button
               class="action-btn"
@@ -264,7 +248,6 @@
         </div>
       </ng-template>
 
-      <!-- État Vide -->
       <div emptyState>
         @if (hasActiveFilters) {
           <app-empty-state
@@ -283,7 +266,6 @@
     </app-data-table>
   </div>
 
-  <!-- Panneau latéral de détail -->
   <app-user-detail
     [isOpen]="isDetailOpen()"
     [user]="detailUser()"
@@ -296,7 +278,6 @@
     (statusAction)="openStatusDialog($event)"
   ></app-user-detail>
 
-  <!-- Modale Formulaire Utilisateur -->
   <app-user-form
     #userFormComp
     [isOpen]="isUserFormOpen()"
@@ -307,7 +288,6 @@
     (formCancel)="closeUserForm()"
   ></app-user-form>
 
-  <!-- Modale Changement de statut -->
   <app-user-status-dialog
     [isOpen]="isStatusDialogOpen()"
     [user]="userForStatusAction()"
@@ -317,3 +297,14 @@
   ></app-user-status-dialog>
 </app-admin-layout>
 
+@if (confirmingSuspend()) {
+  <app-confirm-dialog
+    [title]="i18n.selection.confirmTitle"
+    [message]="i18n.selection.confirmSuspendUsers(toSuspend().length)"
+    [confirmLabel]="i18n.selection.suspend"
+    [danger]="true"
+    [loading]="applyingSelection()"
+    (confirmed)="applyStatus('suspended')"
+    (cancelled)="confirmingSuspend.set(false)"
+  ></app-confirm-dialog>
+}

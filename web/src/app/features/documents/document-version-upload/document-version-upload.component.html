@@ -4,14 +4,12 @@
   (closeModal)="onCancel()"
 >
   <div class="version-form">
-    <!-- Erreur serveur (400, 403, 409, 413) -->
     @if (serverError()) {
       <div class="form-banner-error" role="alert">
         {{ serverError() }}
       </div>
     }
 
-    <!-- Champ Fichier -->
     <app-form-field
       [label]="i18n.documentsPage.versionUploadModal.fileLabel"
       [helpText]="i18n.documentsPage.versionUploadModal.fileHelp"
@@ -70,7 +68,6 @@
       </div>
     </app-form-field>
 
-    <!-- Actions -->
     <div class="modal-actions">
       <button
         type="button"

@@ -106,11 +106,13 @@ export class AssignmentsComponent implements OnInit, AfterViewInit {
     { code: 'platform_admin', label: I18N_FR.roles.platform_admin },
     { code: 'school_admin', label: I18N_FR.roles.school_admin },
     { code: 'staff', label: I18N_FR.roles.staff },
+    { code: 'admin_staff', label: I18N_FR.roles.admin_staff },
     { code: 'student', label: I18N_FR.roles.student },
     { code: 'guest', label: I18N_FR.roles.guest },
   ];
 
   private searchSubject = new Subject<string>();
+  private lastFilterState: string | null = null;
 
   // Panneau latéral
   readonly detailAssignment = signal<Assignment | null>(null);
@@ -151,36 +153,16 @@ export class AssignmentsComponent implements OnInit, AfterViewInit {
       });
 
     this.route.queryParams.subscribe((params) => {
-      let shouldReload = false;
-
-      if (params['search'] && params['search'] !== this.searchTerm()) {
-        this.searchTerm.set(params['search']);
-        shouldReload = true;
+      const schoolId: string = params['schoolId'] || '';
+      if (schoolId !== this.selectedSchoolId() || (schoolId && !this.programsList().length)) {
+        this.loadProgramsForSchool(schoolId);
       }
-      if (params['schoolId'] && params['schoolId'] !== this.selectedSchoolId()) {
-        this.selectedSchoolId.set(params['schoolId']);
-        this.loadProgramsForSchool(params['schoolId']);
-        shouldReload = true;
-      }
-      if (params['programId'] && params['programId'] !== this.selectedProgramId()) {
-        this.selectedProgramId.set(params['programId']);
-        shouldReload = true;
-      }
-      if (params['roleCode'] && params['roleCode'] !== this.selectedRoleCode()) {
-        this.selectedRoleCode.set(params['roleCode'] as RoleCode);
-        shouldReload = true;
-      }
-      if (params['status'] && params['status'] !== this.selectedStatus()) {
-        this.selectedStatus.set(params['status'] as AssignmentStatus);
-        shouldReload = true;
-      }
-      if (params['page']) {
-        const pageNum = parseInt(params['page'], 10);
-        if (!isNaN(pageNum) && pageNum !== this.currentPage()) {
-          this.currentPage.set(pageNum);
-          shouldReload = true;
-        }
-      }
+      this.searchTerm.set(params['search'] || '');
+      this.selectedSchoolId.set(schoolId);
+      this.selectedProgramId.set(params['programId'] || '');
+      this.selectedRoleCode.set((params['roleCode'] as RoleCode) || '');
+      this.selectedStatus.set((params['status'] as AssignmentStatus) || '');
+      this.currentPage.set(Math.max(1, parseInt(params['page'], 10) || 1));
 
       if (params['tab']) {
         this.activeDetailTab.set(params['tab'] as AssignmentDetailTab);
@@ -192,13 +174,25 @@ export class AssignmentsComponent implements OnInit, AfterViewInit {
         this.isDetailOpen.set(false);
       }
 
-      if (shouldReload || this.assignments().length === 0) {
+      const filterState = this.filterState();
+      if (filterState !== this.lastFilterState) {
         this.loadAssignments();
       }
     });
 
     this.loadSchools();
     this.loadStats();
+  }
+
+  private filterState(): string {
+    return JSON.stringify([
+      this.searchTerm(),
+      this.selectedSchoolId(),
+      this.selectedProgramId(),
+      this.selectedRoleCode(),
+      this.selectedStatus(),
+      this.currentPage(),
+    ]);
   }
 
   ngAfterViewInit(): void {
@@ -281,6 +275,7 @@ export class AssignmentsComponent implements OnInit, AfterViewInit {
   }
 
   loadAssignments(): void {
+    this.lastFilterState = this.filterState();
     this.loadingAssignments.set(true);
     this.errorAssignments.set(false);
 
@@ -522,12 +517,12 @@ export class AssignmentsComponent implements OnInit, AfterViewInit {
   private updateQueryParams(): void {
     const queryParams: Record<string, any> = {};
 
-    if (this.searchTerm()) queryParams['search'] = this.searchTerm();
-    if (this.selectedSchoolId()) queryParams['schoolId'] = this.selectedSchoolId();
-    if (this.selectedProgramId()) queryParams['programId'] = this.selectedProgramId();
-    if (this.selectedRoleCode()) queryParams['roleCode'] = this.selectedRoleCode();
-    if (this.selectedStatus()) queryParams['status'] = this.selectedStatus();
-    if (this.currentPage() > 1) queryParams['page'] = this.currentPage();
+    queryParams['search'] = this.searchTerm() || null;
+    queryParams['schoolId'] = this.selectedSchoolId() || null;
+    queryParams['programId'] = this.selectedProgramId() || null;
+    queryParams['roleCode'] = this.selectedRoleCode() || null;
+    queryParams['status'] = this.selectedStatus() || null;
+    queryParams['page'] = this.currentPage() > 1 ? this.currentPage() : null;
 
     if (this.isDetailOpen() && this.detailAssignment()) {
       queryParams['assignment'] = this.detailAssignment()!.id;

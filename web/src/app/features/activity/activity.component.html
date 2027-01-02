@@ -1,0 +1,76 @@
+<app-admin-layout [pageTitle]="i18n.title" [pageSubtitle]="i18n.subtitle" pageIcon="clock">
+  <div class="page">
+    @if (error()) {
+      <app-error-banner [message]="common.errorNetwork" (retry)="reload()"></app-error-banner>
+    }
+
+    <section class="stats">
+      <app-stat-card icon="user" [label]="i18n.stats.questions" [value]="summary()?.questions" [subtext]="i18n.stats.activeUsers(summary()?.activeUsers ?? 0)" [loading]="!summary() && !error()"></app-stat-card>
+      <app-stat-card icon="document" [label]="i18n.stats.unanswered" [value]="summary()?.unanswered" [subtext]="i18n.stats.answers(summary()?.answers ?? 0)" [loading]="!summary() && !error()"></app-stat-card>
+      <app-stat-card icon="program" [label]="i18n.stats.processing" [value]="summary()?.processing" [loading]="!summary() && !error()"></app-stat-card>
+      <app-stat-card icon="document" [label]="i18n.stats.errors" [value]="summary()?.errors" [loading]="!summary() && !error()"></app-stat-card>
+    </section>
+
+    <section class="card">
+      <header class="card-header">
+        <h2>{{ i18n.chartTitle }}</h2>
+        <select class="control" id="activity-days" [ngModel]="days()" (ngModelChange)="onDaysChange($event)" [attr.aria-label]="i18n.period">
+          @for (period of periods; track period) {
+            <option [ngValue]="period">{{ i18n.lastDays(period) }}</option>
+          }
+        </select>
+      </header>
+      <app-daily-chart [days]="summary()?.daily ?? []"></app-daily-chart>
+    </section>
+
+    <section class="toolbar">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.active]="tab() === 'conversations'" [attr.aria-selected]="tab() === 'conversations'" (click)="selectTab('conversations')">{{ i18n.tabs.conversations }}</button>
+        <button type="button" role="tab" id="tab-processing" [class.active]="tab() === 'processing'" [attr.aria-selected]="tab() === 'processing'" (click)="selectTab('processing')">{{ i18n.tabs.processing }}</button>
+      </div>
+      @if (tab() === 'conversations') {
+        <input type="search" class="control search" [placeholder]="i18n.searchPlaceholder" [attr.aria-label]="i18n.searchPlaceholder" (input)="onSearch($any($event.target).value)" />
+      } @else {
+        <select class="control" id="processing-status" [ngModel]="status()" (ngModelChange)="onStatusChange($event)" [attr.aria-label]="i18n.table.step">
+          <option value="">{{ i18n.allSteps }}</option>
+          @for (step of statuses; track step) {
+            <option [value]="step">{{ i18n.steps[step] }}</option>
+          }
+        </select>
+      }
+    </section>
+
+    @if (tab() === 'conversations') {
+      <app-data-table [columns]="conversationColumns" [data]="conversations()" [meta]="meta()" [loading]="loading()" [hasEmptyStateContent]="true" (pageChange)="loadTable($event)">
+        <app-empty-state emptyState [title]="i18n.emptyConversations"></app-empty-state>
+      </app-data-table>
+      <p class="privacy">{{ i18n.privacy }}</p>
+    } @else {
+      <app-data-table [columns]="processingColumns" [data]="processing()" [meta]="meta()" [loading]="loading()" [hasEmptyStateContent]="true" (pageChange)="loadTable($event)">
+        <app-empty-state emptyState [title]="i18n.emptyProcessing"></app-empty-state>
+      </app-data-table>
+    }
+
+    <ng-template #userTpl let-row>
+      <div class="two-lines">
+        <strong>{{ row.user.name }}</strong>
+        <span>{{ row.user.email }}</span>
+      </div>
+    </ng-template>
+    <ng-template #dateTpl let-row>{{ row.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</ng-template>
+    <ng-template #documentTpl let-row>
+      <div class="two-lines">
+        <strong>{{ row.name }}</strong>
+        @if (row.errorMessage) {
+          <span class="error-text">{{ row.errorMessage }}</span>
+        }
+      </div>
+    </ng-template>
+    <ng-template #statusTpl let-row><app-status-badge [status]="row.status"></app-status-badge></ng-template>
+    <ng-template #actionsTpl let-row>
+      @if (row.status === 'error' && canReprocess) {
+        <button type="button" class="link" (click)="reprocess(row)">{{ i18n.reprocess }}</button>
+      }
+    </ng-template>
+  </div>
+</app-admin-layout>

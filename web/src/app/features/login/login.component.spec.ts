@@ -169,9 +169,11 @@ describe('LoginComponent', () => {
     expect(component.password).toBe('');
   });
 
-  it('devrait afficher une infobulle "Disponible prochainement" sur le clic d onglet institutionnel ou mot de passe oublié', () => {
+  it('devrait afficher l accès institutionnel et aider quand le mot de passe est oublié', () => {
     component.onTabClick('institutional');
-    expect(component.institutionalTooltip()).toBe(true);
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe('institutional');
+    expect(fixture.nativeElement.querySelector('#identifier-input')).toBeNull();
 
     const event = new MouseEvent('click');
     const preventSpy = vi.spyOn(event, 'preventDefault');

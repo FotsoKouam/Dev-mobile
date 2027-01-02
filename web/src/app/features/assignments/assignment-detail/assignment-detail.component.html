@@ -5,17 +5,14 @@
     [subtitle]="assignment.user.email"
     (closePanel)="close()"
   >
-    <!-- Header custom icon -->
     <div headerIcon class="user-avatar-circle">
       <span>{{ userInitials }}</span>
     </div>
 
-    <!-- Header badge -->
     <div headerBadge class="header-badges-row">
       <app-status-badge [status]="assignment.status"></app-status-badge>
     </div>
 
-    <!-- Onglets -->
     <div class="tabs-nav-bar">
       <button
         type="button"
@@ -35,10 +32,8 @@
       </button>
     </div>
 
-    <!-- Contenu des onglets -->
     <div class="tab-body">
       @if (currentTab() === 'assignment') {
-        <!-- 1. Affectation principale -->
         <section class="detail-section">
           <h3 class="section-title">
             {{ i18n.assignmentsPage.detail.mainSection.title }}
@@ -85,17 +80,13 @@
           </div>
         </section>
 
-        <!-- 2. Espaces accessibles -->
         <section class="detail-section">
           <h3 class="section-title">
             {{ i18n.assignmentsPage.detail.spacesSection.title }}
           </h3>
-          <p class="coming-soon-notice">
-            {{ i18n.assignmentsPage.detail.spacesSection.comingSoon }}
-          </p>
+          <app-accessible-spaces [userId]="assignment.user.id"></app-accessible-spaces>
         </section>
 
-        <!-- 3. Autres affectations -->
         <section class="detail-section">
           <h3 class="section-title">
             {{ i18n.assignmentsPage.detail.otherAssignmentsSection.title }}
@@ -126,7 +117,6 @@
           }
         </section>
 
-        <!-- Mention d'information -->
         <div class="info-callout">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"></circle>
@@ -136,17 +126,12 @@
           <span>{{ i18n.assignmentsPage.detail.notice }}</span>
         </div>
       } @else if (currentTab() === 'history') {
-        <!-- Onglet Historique (hors périmètre / audit) -->
         <div class="history-tab-content">
-          <app-empty-state
-            [title]="i18n.common.comingSoon"
-            [description]="i18n.assignmentsPage.detail.historySoon"
-          ></app-empty-state>
+          <app-history [assignmentId]="assignment.id"></app-history>
         </div>
       }
     </div>
 
-    <!-- Footer Actions -->
     @if (canManageAssignments) {
       <div footer class="detail-bottom-actions">
         <button

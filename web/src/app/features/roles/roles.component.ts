@@ -84,6 +84,7 @@ export class RolesComponent implements OnInit, AfterViewInit {
   readonly pageSize = signal<number>(10);
 
   private searchSubject = new Subject<string>();
+  private lastFilterState: string | null = null;
 
   // Panneau latéral
   readonly detailRole = signal<Role | null>(null);
@@ -119,27 +120,10 @@ export class RolesComponent implements OnInit, AfterViewInit {
       });
 
     this.route.queryParams.subscribe((params) => {
-      let shouldReload = false;
-
-      if (params['search'] && params['search'] !== this.searchTerm()) {
-        this.searchTerm.set(params['search']);
-        shouldReload = true;
-      }
-      if (params['type'] && params['type'] !== this.selectedType()) {
-        this.selectedType.set(params['type'] as RoleType);
-        shouldReload = true;
-      }
-      if (params['status'] && params['status'] !== this.selectedStatus()) {
-        this.selectedStatus.set(params['status'] as RoleStatus);
-        shouldReload = true;
-      }
-      if (params['page']) {
-        const pageNum = parseInt(params['page'], 10);
-        if (!isNaN(pageNum) && pageNum !== this.currentPage()) {
-          this.currentPage.set(pageNum);
-          shouldReload = true;
-        }
-      }
+      this.searchTerm.set(params['search'] || '');
+      this.selectedType.set((params['type'] as RoleType) || '');
+      this.selectedStatus.set((params['status'] as RoleStatus) || '');
+      this.currentPage.set(Math.max(1, parseInt(params['page'], 10) || 1));
 
       if (params['tab']) {
         this.activeDetailTab.set(params['tab'] as RoleDetailTab);
@@ -151,7 +135,14 @@ export class RolesComponent implements OnInit, AfterViewInit {
         this.isDetailOpen.set(false);
       }
 
-      if (shouldReload || this.roles().length === 0) {
+      const filterState = JSON.stringify([
+        this.searchTerm(),
+        this.selectedType(),
+        this.selectedStatus(),
+        this.currentPage(),
+      ]);
+      if (filterState !== this.lastFilterState) {
+        this.lastFilterState = filterState;
         this.loadRoles();
       }
     });
@@ -522,10 +513,10 @@ export class RolesComponent implements OnInit, AfterViewInit {
   private updateQueryParams(): void {
     const queryParams: Record<string, any> = {};
 
-    if (this.searchTerm()) queryParams['search'] = this.searchTerm();
-    if (this.selectedType()) queryParams['type'] = this.selectedType();
-    if (this.selectedStatus()) queryParams['status'] = this.selectedStatus();
-    if (this.currentPage() > 1) queryParams['page'] = this.currentPage();
+    queryParams['search'] = this.searchTerm() || null;
+    queryParams['type'] = this.selectedType() || null;
+    queryParams['status'] = this.selectedStatus() || null;
+    queryParams['page'] = this.currentPage() > 1 ? this.currentPage() : null;
 
     if (this.isDetailOpen() && this.detailRole()) {
       queryParams['role'] = this.detailRole()!.id;

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ViewChild, TemplateRef, AfterViewInit, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, TemplateRef, AfterViewInit, signal,
+  computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,6 +29,9 @@ import {
   SchoolType,
   EntityStatus,
 } from '../../core/api/models/school.model';
+import { runForEach } from '../../core/run-for-each';
+import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
+import { SelectionBarComponent } from '../../shared/ui/selection-bar/selection-bar.component';
 import { I18N_FR } from '../../shared/i18n/fr';
 
 @Component({
@@ -46,6 +50,8 @@ import { I18N_FR } from '../../shared/i18n/fr';
     SchoolFormComponent,
     SchoolDetailComponent,
     ProgramFormComponent,
+    ConfirmDialogComponent,
+    SelectionBarComponent,
   ],
   templateUrl: './schools.component.html',
   styleUrl: './schools.component.css',
@@ -95,6 +101,12 @@ export class SchoolsComponent implements OnInit, AfterViewInit {
   readonly isProgramFormOpen = signal<boolean>(false);
   readonly programToEdit = signal<Program | null>(null);
   readonly submittingProgram = signal<boolean>(false);
+
+  readonly selection = signal<School[]>([]);
+  readonly confirmingDeactivate = signal(false);
+  readonly applyingSelection = signal(false);
+  readonly toDeactivate = computed(() => this.selection().filter((school) => school.status === 'active'));
+  readonly toActivate = computed(() => this.selection().filter((school) => school.status === 'inactive'));
 
   // Colonnes DataTable
   columns: ColumnDef<School>[] = [];
@@ -239,7 +251,21 @@ export class SchoolsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  applyStatus(status: EntityStatus): void {
+    const schools = status === 'active' ? this.toActivate() : this.toDeactivate();
+    this.applyingSelection.set(true);
+    runForEach(schools, (school) => this.api.updateSchool(school.id, { status })).subscribe((failures) => {
+      this.applyingSelection.set(false);
+      this.confirmingDeactivate.set(false);
+      if (failures > 0) this.toast.error(this.i18n.selection.failed(failures));
+      else this.toast.success(this.i18n.selection.done);
+      this.loadSchools();
+      this.loadStats();
+    });
+  }
+
   loadSchools(): void {
+    this.selection.set([]);
     this.loadingSchools.set(true);
     this.errorSchools.set(false);
 
@@ -360,6 +386,11 @@ export class SchoolsComponent implements OnInit, AfterViewInit {
         }
       },
     });
+  }
+
+  onSchoolSaved(school: School): void {
+    this.detailSchool.set(school);
+    this.loadSchools();
   }
 
   // --- Modal Filière ---

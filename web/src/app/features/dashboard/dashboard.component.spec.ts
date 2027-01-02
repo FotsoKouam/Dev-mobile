@@ -9,6 +9,8 @@ import { SchoolsApiService } from '../../core/api/schools-api.service';
 import { UsersApiService } from '../../core/api/users-api.service';
 import { SpacesApiService } from '../../core/api/spaces-api.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
+import { ActivityApiService } from '../../core/api/activity-api.service';
+import { AnswerReportsApiService } from '../../core/api/answer-reports-api.service';
 import { AuditApiService } from '../../core/api/audit-api.service';
 import { SessionService } from '../../core/session.service';
 import { API_CONFIG } from '../../core/api.config';
@@ -189,6 +191,14 @@ describe('DashboardComponent', () => {
         { provide: SpacesApiService, useValue: spacesApiSpy },
         { provide: DocumentsApiService, useValue: documentsApiSpy },
         { provide: AuditApiService, useValue: auditApiSpy },
+        {
+          provide: ActivityApiService,
+          useValue: { getSummary: () => of({ errors: 1, daily: [{ date: '2027-01-01', questions: 3 }] }) },
+        },
+        {
+          provide: AnswerReportsApiService,
+          useValue: { getReports: () => of({ data: [], meta: { page: 1, limit: 1, total: 2 } }) },
+        },
         { provide: SessionService, useValue: sessionServiceSpy },
       ],
     }).compileComponents();
@@ -232,12 +242,12 @@ describe('DashboardComponent', () => {
     expect(compiled.textContent).toContain('Université de Douala');
   });
 
-  it('les blocs alertes et graphique affichent leur EmptyState respectif sans appel API', () => {
+  it('affiche les alertes et le graphique d’activité', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const emptyStates = compiled.querySelectorAll('app-empty-state');
-    expect(emptyStates.length).toBe(2);
-    expect(compiled.textContent).toContain('Les alertes seront disponibles dans une prochaine version.');
-    expect(compiled.textContent).toContain('Le graphique d’activité sera disponible dans une prochaine version.');
+    expect(compiled.querySelector('a[href="/reports"].view-all-link')).toBeTruthy();
+    expect(compiled.querySelector('.alerts-list')?.textContent).toContain('2 réponse(s) signalée(s)');
+    expect(compiled.querySelector('.alerts-list')?.textContent).toContain('1 document(s) en erreur');
+    expect(compiled.querySelectorAll('app-daily-chart .bar')).toHaveLength(1);
   });
 
   it('un échec sur un bloc n’empêche pas les autres de s’afficher et affiche « — » uniquement dans ce bloc', async () => {

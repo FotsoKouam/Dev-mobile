@@ -10,7 +10,6 @@
       </div>
     }
 
-    <!-- 1. Nom du rôle * -->
     <app-form-field
       [label]="i18n.rolesPage.form.nameLabel"
       fieldId="role-name"
@@ -29,7 +28,6 @@
       />
     </app-form-field>
 
-    <!-- 2. Code * (création seulement) -->
     <app-form-field
       [label]="i18n.rolesPage.form.codeLabel"
       fieldId="role-code"
@@ -49,7 +47,6 @@
       />
     </app-form-field>
 
-    <!-- 3. Description (3 lignes) -->
     <app-form-field
       [label]="i18n.rolesPage.form.descLabel"
       fieldId="role-desc"
@@ -63,7 +60,6 @@
       ></textarea>
     </app-form-field>
 
-    <!-- 4. Périmètre * -->
     <app-form-field
       [label]="i18n.rolesPage.form.scopeLabel"
       fieldId="role-scope"
@@ -81,7 +77,6 @@
       </select>
     </app-form-field>
 
-    <!-- 5. Permissions (Cases à cocher) -->
     <div class="permissions-form-group">
       <label class="form-group-label">{{ i18n.rolesPage.form.permissionsLabel }}</label>
       <div class="permissions-checklist">

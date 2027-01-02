@@ -3,9 +3,7 @@
   [pageSubtitle]="i18n.rolesPage.subtitle"
 >
   <div class="roles-page">
-    <!-- 4 Cartes de statistiques (sans indicateurs de tendance fictifs) -->
     <section class="stats-grid">
-      <!-- 1. Total des rôles -->
       <app-stat-card
         [label]="i18n.rolesPage.stats.totalRoles"
         [value]="stats()?.total ?? stats()?.totalRoles ?? '—'"
@@ -14,7 +12,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 2. Rôles système -->
       <app-stat-card
         [label]="i18n.rolesPage.stats.systemRoles"
         [value]="stats()?.system ?? stats()?.systemRoles ?? '—'"
@@ -23,7 +20,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 3. Permissions définies -->
       <app-stat-card
         [label]="i18n.rolesPage.stats.definedPermissions"
         [value]="stats()?.permissionsCount ?? stats()?.definedPermissions ?? 10"
@@ -32,7 +28,6 @@
         [loading]="loadingStats()"
       ></app-stat-card>
 
-      <!-- 4. Utilisateurs attribués -->
       <app-stat-card
         [label]="i18n.rolesPage.stats.assignedUsers"
         [value]="stats()?.assignedUsers ?? '—'"
@@ -42,7 +37,6 @@
       ></app-stat-card>
     </section>
 
-    <!-- Bandeau d'erreur éventuel -->
     @if (errorRoles()) {
       <app-error-banner
         [message]="i18n.common.errorNetwork"
@@ -50,10 +44,8 @@
       ></app-error-banner>
     }
 
-    <!-- Barre de filtres et d'action -->
     <section class="filters-action-bar">
       <div class="filters-left">
-        <!-- Recherche -->
         <div class="filter-search-box">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
@@ -68,7 +60,6 @@
           />
         </div>
 
-        <!-- Filtre Type -->
         <div class="filter-select-box">
           <select
             [ngModel]="selectedType()"
@@ -81,7 +72,6 @@
           </select>
         </div>
 
-        <!-- Filtre Statut -->
         <div class="filter-select-box">
           <select
             [ngModel]="selectedStatus()"
@@ -95,7 +85,6 @@
         </div>
       </div>
 
-      <!-- Action Création (si manage_roles) -->
       @if (canManageRoles) {
         <div class="actions-right">
           <button class="btn btn-primary" (click)="openCreateModal()">
@@ -109,7 +98,6 @@
       }
     </section>
 
-    <!-- Tableau des rôles -->
     <section class="table-container">
       <app-data-table
         [columns]="columns"
@@ -117,9 +105,9 @@
         [meta]="meta()"
         [loading]="loadingRoles()"
         (pageChange)="onPageChange($event)"
+        [clickable]="true"
         (rowClick)="openDetail($event)"
       >
-        <!-- Template Nom du rôle -->
         <ng-template #cellName let-role>
           <div class="role-cell-name">
             <div class="role-avatar-icon" [class.system]="role.isSystem">
@@ -136,37 +124,30 @@
           </div>
         </ng-template>
 
-        <!-- Template Type -->
         <ng-template #cellType let-role>
           <span class="type-pill" [class.system]="role.isSystem" [class.custom]="!role.isSystem">
             {{ role.isSystem ? i18n.rolesPage.detail.systemBadge : i18n.rolesPage.detail.customBadge }}
           </span>
         </ng-template>
 
-        <!-- Template Utilisateurs -->
         <ng-template #cellUsers let-role>
           <span class="users-count-val">{{ role.usersCount ?? 0 }}</span>
         </ng-template>
 
-        <!-- Template Permissions principales -->
         <ng-template #cellPermissions let-role>
           <span class="permissions-summary-text">{{ getMainPermissionsSummary(role) }}</span>
         </ng-template>
 
-        <!-- Template Périmètre -->
         <ng-template #cellScope let-role>
           <span class="scope-text">{{ getScopeDescription(role) }}</span>
         </ng-template>
 
-        <!-- Template Statut -->
         <ng-template #cellStatus let-role>
           <app-status-badge [status]="role.status"></app-status-badge>
         </ng-template>
 
-        <!-- Template Actions -->
         <ng-template #cellActions let-role>
           <div class="actions-cell" (click)="$event.stopPropagation()">
-            <!-- Voir le détail -->
             <button
               class="action-icon-btn"
               [title]="i18n.rolesPage.table.actions.viewDetail"
@@ -179,7 +160,6 @@
             </button>
 
             @if (canManageRoles && !role.isSystem) {
-              <!-- Modifier -->
               <button
                 class="action-icon-btn"
                 [title]="i18n.rolesPage.table.actions.edit"
@@ -191,7 +171,6 @@
                 </svg>
               </button>
 
-              <!-- Désactiver / Activer -->
               <button
                 class="action-icon-btn"
                 [title]="role.status === 'active' ? i18n.rolesPage.table.actions.deactivate : i18n.rolesPage.table.actions.reactivate"
@@ -209,7 +188,6 @@
     </section>
   </div>
 
-  <!-- Panneau latéral de détails -->
   <app-role-detail
     [role]="detailRole()"
     [isOpen]="isDetailOpen()"
@@ -220,7 +198,6 @@
     (statusAction)="openStatusDialog($event)"
   ></app-role-detail>
 
-  <!-- Modal Création / Édition -->
   <app-role-form
     #roleFormCmp
     [isOpen]="isFormOpen()"
@@ -230,7 +207,6 @@
     (formSubmit)="saveRoleForm($event)"
   ></app-role-form>
 
-  <!-- Dialogue Statut (Désactiver / Réactiver) -->
   <app-role-status-dialog
     [isOpen]="isStatusDialogOpen()"
     [role]="statusDialogRole()"

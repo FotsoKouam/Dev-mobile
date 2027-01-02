@@ -59,7 +59,7 @@ export class RoleDetailComponent implements OnChanges {
     { code: 'manage_users', label: I18N_FR.permissions.manage_users },
     { code: 'manage_roles', label: I18N_FR.permissions.manage_roles },
     { code: 'manage_assignments', label: I18N_FR.permissions.manage_assignments },
-    { code: 'create_institutional_space', label: I18N_FR.permissions.create_institutional_space },
+    { code: 'manage_spaces', label: I18N_FR.permissions.manage_spaces },
     { code: 'add_document', label: I18N_FR.permissions.add_document },
     { code: 'replace_or_delete_document', label: I18N_FR.permissions.replace_or_delete_document },
     { code: 'view_audit_log', label: I18N_FR.permissions.view_audit_log },

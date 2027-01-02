@@ -5,13 +5,17 @@ import {
   EventEmitter,
   OnChanges,
   SimpleChanges,
+  inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { SidePanelComponent } from '../../../shared/ui/side-panel/side-panel.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { RoleBadgeComponent } from '../../../shared/ui/role-badge/role-badge.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { AccessibleSpacesComponent } from '../../../shared/ui/accessible-spaces/accessible-spaces.component';
+import { HistoryComponent } from '../../../shared/ui/history/history.component';
 import { User, UserRole, UserAssignmentItem } from '../../../core/api/models/user.model';
 import { I18N_FR } from '../../../shared/i18n/fr';
 
@@ -26,6 +30,8 @@ export type UserDetailTab = 'informations' | 'roles' | 'affectations' | 'histori
     StatusBadgeComponent,
     RoleBadgeComponent,
     EmptyStateComponent,
+    AccessibleSpacesComponent,
+    HistoryComponent,
   ],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.css',
@@ -42,6 +48,7 @@ export class UserDetailComponent implements OnChanges {
   @Output() editUser = new EventEmitter<User>();
   @Output() statusAction = new EventEmitter<User>();
 
+  private readonly router = inject(Router);
   readonly i18n = I18N_FR;
 
   readonly currentTab = signal<UserDetailTab>('informations');
@@ -145,6 +152,10 @@ export class UserDetailComponent implements OnChanges {
     this.activeTab = tab;
     this.currentTab.set(tab);
     this.tabChange.emit(tab);
+  }
+
+  openAssignments(): void {
+    void this.router.navigate(['/assignments'], { queryParams: { search: this.user?.email } });
   }
 
   close(): void {

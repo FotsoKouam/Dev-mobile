@@ -4,14 +4,12 @@
   (closeModal)="onCancel()"
 >
   <form class="upload-form" (ngSubmit)="onSubmit()" novalidate>
-    <!-- Erreur globale ou serveur (400, 403, 409, 413) -->
     @if (serverError()) {
       <div class="form-banner-error" role="alert">
         {{ serverError() }}
       </div>
     }
 
-    <!-- Espace institutionnel -->
     <app-form-field
       [label]="i18n.documentsPage.uploadModal.spaceLabel"
       [error]="spaceError()"
@@ -34,7 +32,6 @@
       </select>
     </app-form-field>
 
-    <!-- Champ fichier -->
     <app-form-field
       [label]="i18n.documentsPage.uploadModal.fileLabel"
       [error]="fileError()"
@@ -56,7 +53,6 @@
       </div>
     </app-form-field>
 
-    <!-- Nom personnalisé facultatif -->
     <app-form-field
       [label]="i18n.documentsPage.uploadModal.nameLabel"
     >
@@ -72,7 +68,6 @@
       />
     </app-form-field>
 
-    <!-- Boutons d'action -->
     <div footer class="modal-footer-actions">
       <button
         type="button"

@@ -1,0 +1,18 @@
+<div class="toolbar">
+  <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="i18n.search" [attr.aria-label]="i18n.search" />
+  <button type="button" (click)="openAll()">{{ i18n.manage }}</button>
+</div>
+@if (users.items().length) {
+  <p class="count">{{ i18n.count(users.total()) }}</p>
+  <app-people-list
+    [people]="users.items()"
+    [total]="users.total()"
+    [loadingMore]="users.loading()"
+    (more)="users.loadMore()"
+    (picked)="open($event)"
+  ></app-people-list>
+} @else if (users.loading() || users.failed()) {
+  <app-load-state [failed]="users.failed()" (retry)="users.reload()"></app-load-state>
+} @else {
+  <app-empty-state [title]="search() ? i18n.noResult : i18n.empty"></app-empty-state>
+}

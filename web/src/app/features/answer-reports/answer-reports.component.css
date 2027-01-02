@@ -1,0 +1,133 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.control {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-text-dark);
+  font: inherit;
+  font-size: 14px;
+}
+
+.search {
+  flex: 1;
+  min-width: 160px;
+  max-width: 360px;
+}
+
+.btn-primary {
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-light);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 320px;
+}
+
+.answer strong,
+.answer span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answer span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff3dc;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.resolved {
+  background: rgba(63, 143, 95, 0.12);
+  color: #2f6f48;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.link {
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.detail h3 {
+  margin: 18px 0 4px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.detail h3:first-child {
+  margin-top: 0;
+}
+
+.detail p,
+.detail ul {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.detail ul {
+  padding-left: 18px;
+}
+
+.detail .quoted {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f6fb;
+  white-space: pre-line;
+}
+
+.detail .btn-primary {
+  margin-top: 24px;
+}

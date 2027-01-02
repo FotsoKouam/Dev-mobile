@@ -14,7 +14,6 @@
       <app-status-badge [status]="school.status"></app-status-badge>
     </div>
 
-    <!-- Onglets -->
     <div class="panel-tabs" role="tablist">
       <button
         class="tab-btn"
@@ -52,20 +51,19 @@
         {{ i18n.schools.detail.tabs.spaces }}
       </button>
       <button
-        class="tab-btn disabled-tab"
+        class="tab-btn"
+        [class.active]="activeTab === 'settings'"
+        (click)="selectTab('settings')"
         role="tab"
-        disabled
       >
-        Paramètres
+        {{ i18n.schools.detail.tabs.settings }}
       </button>
     </div>
 
-    <!-- Contenu Onglet Informations -->
     @if (activeTab === 'info') {
       <div class="tab-pane info-pane">
         <div class="info-actions-bar">
           @if (canManageSchools) {
-            <!-- Interrupteur de statut -->
             <div class="status-toggle-wrapper">
               <label class="switch">
                 <input
@@ -129,7 +127,6 @@
       </div>
     }
 
-    <!-- Contenu Onglet Filières -->
     @if (activeTab === 'programs') {
       <div class="tab-pane programs-pane">
         <div class="programs-header">
@@ -201,7 +198,6 @@
           </div>
         }
 
-        <!-- Détail de la filière sélectionnée -->
         @if (selectedProgram()) {
           <div class="program-detail-card">
             <div class="program-detail-header">
@@ -239,79 +235,24 @@
       </div>
     }
 
-    <!-- Contenu Onglet Utilisateurs -->
     @if (activeTab === 'users') {
-      <div class="tab-pane">
-        <app-empty-state
-          [title]="i18n.common.comingSoon"
-          description="La gestion des utilisateurs sera disponible dans une prochaine tranche."
-        ></app-empty-state>
-      </div>
+      <app-school-users [schoolId]="school.id"></app-school-users>
     }
 
-    <!-- Contenu Onglet Espaces (réel) -->
     @if (activeTab === 'spaces') {
-      <div class="tab-pane spaces-pane">
-        <div class="spaces-pane-header">
-          <span class="spaces-pane-title">Espaces institutionnels de l’école</span>
-          @if (canManageSpaces) {
-            <button
-              type="button"
-              class="btn btn-sm btn-primary"
-              (click)="openCreateSpaceModal()"
-            >
-              + Créer un espace
-            </button>
-          }
-        </div>
+      <app-school-spaces [schoolId]="school.id"></app-school-spaces>
+    }
 
-        @if (loadingSpaces()) {
-          <div class="skeleton-box">
-            {{ i18n.common.loading }}
-          </div>
-        } @else if (schoolSpaces().length === 0) {
-          <app-empty-state
-            title="Aucun espace pour cette école."
-            description="Les espaces regroupent les documents selon leur portée."
-          ></app-empty-state>
-        } @else {
-          <div class="school-spaces-list">
-            @for (sp of schoolSpaces(); track sp.id) {
-              <div class="school-space-row">
-                <div class="space-main-info">
-                  <span class="space-title">{{ sp.name }}</span>
-                  <div class="space-meta-line">
-                    <span class="space-prog-badge">{{ getSpaceScopeLabel(sp) }}</span>
-                    @if (getSpaceTargetLabel(sp)) {
-                      <span class="space-target-badge">{{ getSpaceTargetLabel(sp) }}</span>
-                    }
-                  </div>
-                </div>
-                <div class="space-row-right">
-                  <app-status-badge [status]="sp.status"></app-status-badge>
-                  @if (canManageSpaces) {
-                    <button
-                      type="button"
-                      class="action-icon-btn"
-                      title="Modifier l'espace"
-                      (click)="openEditSpaceModal(sp)"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                      </svg>
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </div>
+    @if (activeTab === 'settings') {
+      <app-school-settings
+        [school]="school"
+        [canManage]="canManageSchools"
+        (saved)="schoolSaved.emit($event)"
+        (statusRequested)="requestStatus($event)"
+      ></app-school-settings>
     }
   </app-side-panel>
 
-  <!-- Modal de confirmation de désactivation -->
   <app-modal
     [isOpen]="showDeactivateConfirm()"
     title="Désactiver l'école"
@@ -331,12 +272,4 @@
     </div>
   </app-modal>
 
-  <!-- Modal Création/Modification d'espace institutionnel -->
-  <app-space-form
-    [isOpen]="showSpaceModal()"
-    [spaceToEdit]="spaceToEdit()"
-    [initialSchoolId]="school.id"
-    (formClosed)="showSpaceModal.set(false)"
-    (spaceSaved)="onSpaceSaved()"
-  ></app-space-form>
 }

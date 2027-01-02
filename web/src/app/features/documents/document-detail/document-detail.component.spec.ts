@@ -1,3 +1,5 @@
+import { provideRouter } from '@angular/router';
+import { SpacesApiService } from '../../../core/api/spaces-api.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -70,6 +72,15 @@ describe('DocumentDetailComponent', () => {
       providers: [
         { provide: DocumentsApiService, useValue: documentsApiSpy },
         { provide: SessionService, useValue: sessionServiceSpy },
+        provideRouter([]),
+        {
+          provide: SpacesApiService,
+          useValue: {
+            getSpace: () => of({ id: 'e1', name: 'Cours ISI', scope: 'program', scopeProgram: { id: 'p1', name: 'ISI' } }),
+            getUsersWithAccess: () =>
+              of({ data: [{ id: 'u5', firstName: 'Marie', lastName: 'Nguema', email: 'm@example.com', roleCode: 'student' }], meta: { page: 1, limit: 20, total: 1 } }),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -124,17 +135,25 @@ describe('DocumentDetailComponent', () => {
     expect(documentsApiSpy.getDocumentVersions).toHaveBeenCalledWith('doc-1');
   });
 
-  it('onglets Aperçu et Accès n’appellent rien et affichent Bientôt disponible', () => {
+  it('onglet Aperçu : ouvre le fichier', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:cours');
+    URL.revokeObjectURL = vi.fn();
     component.onSelectTab('preview');
     fixture.detectChanges();
-    let compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain(component.i18n.common.comingSoon);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(documentsApiSpy.downloadDocument).toHaveBeenCalledWith('doc-1');
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('blob:cours');
+  });
 
+  it('onglet Accès : affiche la règle et les personnes', async () => {
     component.onSelectTab('access');
     fixture.detectChanges();
-    compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain(component.i18n.common.comingSoon);
-
-    expect(documentsApiSpy.getDocumentVersions).not.toHaveBeenCalled();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('la filière ISI');
+    expect(fixture.nativeElement.textContent).toContain('Marie Nguema');
   });
 });

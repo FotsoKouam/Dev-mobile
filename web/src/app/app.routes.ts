@@ -61,16 +61,28 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/profile.component').then(
+        (m) => m.ProfileComponent,
+      ),
+  },
+  {
     path: 'reports',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/reports/reports.component').then((m) => m.ReportsComponent),
+      import('./features/answer-reports/answer-reports.component').then(
+        (m) => m.AnswerReportsComponent,
+      ),
   },
   {
-    path: 'conversations',
+    path: 'activity',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/conversations/conversations.component').then((m) => m.ConversationsComponent),
+      import('./features/activity/activity.component').then(
+        (m) => m.ActivityComponent,
+      ),
   },
   {
     path: 'audit',

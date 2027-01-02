@@ -6,14 +6,12 @@
 >
   @if (document) {
     <div class="document-detail-container">
-      <!-- Bannière d'erreur éventuelle -->
       @if (actionError()) {
         <div class="panel-banner-error" role="alert">
           {{ actionError() }}
         </div>
       }
 
-      <!-- Onglets -->
       <div class="detail-tabs">
         <button
           class="tab-btn"
@@ -45,7 +43,6 @@
         </button>
       </div>
 
-      <!-- Contenu Onglet Informations -->
       @if (activeTab() === 'info') {
         <div class="info-grid">
           <div class="info-row">
@@ -54,7 +51,7 @@
           </div>
           <div class="info-row">
             <span class="info-label">Type</span>
-            <span class="info-value badge-type">{{ document.fileType.toUpperCase() }}</span>
+            <span class="info-value badge-type">{{ i18n.documentsPage.fileTypes[document.fileType] }}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Taille</span>
@@ -93,7 +90,6 @@
         </div>
       }
 
-      <!-- Contenu Onglet Historique des versions -->
       @if (activeTab() === 'versions') {
         <div class="versions-content">
           @if (loadingVersions()) {
@@ -163,19 +159,15 @@
         </div>
       }
 
-      <!-- Contenu Onglets Aperçu et Accès : Bientôt disponible -->
-      @if (activeTab() === 'preview' || activeTab() === 'access') {
-        <div class="tab-content">
-          <app-empty-state
-            [title]="i18n.common.comingSoon"
-            description="Cette fonctionnalité sera disponible dans une prochaine version."
-          ></app-empty-state>
-        </div>
+      @if (activeTab() === 'preview') {
+        <app-document-preview [document]="document"></app-document-preview>
       }
 
-      <!-- Actions du panneau -->
+      @if (activeTab() === 'access') {
+        <app-document-access [spaceId]="document.space.id"></app-document-access>
+      }
+
       <div class="detail-actions-footer">
-        <!-- Bouton Télécharger -->
         @if (canDownload) {
           <button
             type="button"
@@ -196,14 +188,13 @@
 
         <button
           type="button"
-          class="btn btn-secondary action-btn disabled-btn"
-          disabled
-          [title]="i18n.common.comingSoon"
+          class="btn btn-secondary action-btn"
+          [disabled]="document.status !== 'available'"
+          (click)="onOpenInNewTab()"
         >
           {{ i18n.documentsPage.detail.actions.openNewTab }}
         </button>
 
-        <!-- Bouton Remplacer par une nouvelle version -->
         @if (canAddDocument) {
           <button
             type="button"
@@ -217,19 +208,9 @@
         }
 
         @if (canDelete) {
-          @if (confirmingDelete()) {
-            <span class="delete-question">{{ i18n.documentsPage.detail.actions.deleteConfirm }}</span>
-            <button type="button" class="btn btn-danger-outline action-btn" [disabled]="isDeleting()" (click)="onConfirmDelete()">
-              {{ i18n.documentsPage.detail.actions.delete }}
-            </button>
-            <button type="button" class="btn btn-secondary action-btn" [disabled]="isDeleting()" (click)="confirmingDelete.set(false)">
-              {{ i18n.documentsPage.detail.actions.cancel }}
-            </button>
-          } @else {
-            <button type="button" class="btn btn-danger-outline action-btn" (click)="confirmingDelete.set(true)">
-              {{ i18n.documentsPage.detail.actions.delete }}
-            </button>
-          }
+          <button type="button" id="delete-document" class="btn btn-danger-outline action-btn" (click)="deleteRequested.emit(document)">
+            {{ i18n.documentsPage.detail.actions.delete }}
+          </button>
         }
       </div>
     </div>

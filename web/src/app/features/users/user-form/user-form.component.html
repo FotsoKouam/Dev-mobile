@@ -10,7 +10,6 @@
       </div>
     }
 
-    <!-- 1. Prénom * -->
     <app-form-field
       [label]="i18n.users.form.firstNameLabel"
       fieldId="user-firstname"
@@ -29,7 +28,6 @@
       />
     </app-form-field>
 
-    <!-- 2. Nom * -->
     <app-form-field
       [label]="i18n.users.form.lastNameLabel"
       fieldId="user-lastname"
@@ -48,7 +46,6 @@
       />
     </app-form-field>
 
-    <!-- 3. Email * -->
     <app-form-field
       [label]="i18n.users.form.emailLabel"
       fieldId="user-email"
@@ -66,7 +63,6 @@
       />
     </app-form-field>
 
-    <!-- 4. Téléphone -->
     <app-form-field
       [label]="i18n.users.form.phoneLabel"
       fieldId="user-phone"
@@ -81,9 +77,7 @@
       />
     </app-form-field>
 
-    <!-- Affectation initiale uniquement en création -->
     @if (!isEdit) {
-      <!-- 5. École * -->
       <app-form-field
         [label]="i18n.users.form.schoolLabel"
         fieldId="user-school"
@@ -104,7 +98,6 @@
         </select>
       </app-form-field>
 
-      <!-- 6. Filière (conditionnelle ou obligatoire selon rôle) -->
       <app-form-field
         [label]="i18n.users.form.programLabel"
         fieldId="user-program"
@@ -125,7 +118,6 @@
         </select>
       </app-form-field>
 
-      <!-- 7. Rôle * -->
       <app-form-field
         [label]="i18n.users.form.roleLabel"
         fieldId="user-role"

@@ -94,7 +94,7 @@ describe('SchoolsComponent', () => {
   it('devrait afficher le bouton Nouvelle école si manage_schools', () => {
     expect(component.canManageSchools).toBe(true);
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('+ Nouvelle école');
+    expect(el.textContent).toContain('Nouvelle école');
   });
 
   it('ne devrait pas afficher le bouton Nouvelle école sans manage_schools (lecture seule)', () => {

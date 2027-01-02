@@ -1,0 +1,95 @@
+<app-admin-layout [pageTitle]="i18n.title" [pageSubtitle]="i18n.subtitle" pageIcon="document">
+  <div class="page">
+    @if (error()) {
+      <app-error-banner [message]="common.errorNetwork" (retry)="reload()"></app-error-banner>
+    }
+
+    <section class="toolbar">
+      <input
+        type="search"
+        class="control search"
+        [placeholder]="i18n.searchPlaceholder"
+        [attr.aria-label]="i18n.searchPlaceholder"
+        (input)="onSearch($any($event.target).value)"
+      />
+      <select class="control" id="report-reason" [ngModel]="reason()" (ngModelChange)="onReasonChange($event)" [attr.aria-label]="i18n.table.reason">
+        <option value="">{{ i18n.allReasons }}</option>
+        @for (key of reasons; track key) {
+          <option [value]="key">{{ i18n.reasons[key] }}</option>
+        }
+      </select>
+      <select class="control" id="report-status" [ngModel]="status()" (ngModelChange)="onStatusChange($event)" [attr.aria-label]="i18n.table.status">
+        <option value="">{{ i18n.allStatuses }}</option>
+        <option value="open">{{ i18n.statuses.open }}</option>
+        <option value="resolved">{{ i18n.statuses.resolved }}</option>
+      </select>
+    </section>
+
+    <app-data-table
+      [columns]="columns"
+      [data]="reports()"
+      [meta]="meta()"
+      [loading]="loading()"
+      [hasEmptyStateContent]="true"
+      (pageChange)="reload($event)"
+    >
+      <app-empty-state emptyState [title]="i18n.emptyTitle" [description]="i18n.emptyBody"></app-empty-state>
+
+      <ng-template #answerTpl let-report>
+        <div class="answer">
+          <strong>{{ report.answer === null ? i18n.privateContent : report.question || i18n.noQuestion }}</strong>
+          <span>{{ report.answer }}</span>
+        </div>
+      </ng-template>
+      <ng-template #reasonTpl let-report>{{ reasonLabel(report) }}</ng-template>
+      <ng-template #userTpl let-report>{{ report.user.name }}</ng-template>
+      <ng-template #dateTpl let-report>{{ report.createdAt | date: 'dd/MM/yyyy HH:mm' }}</ng-template>
+      <ng-template #statusTpl let-report>
+        <span class="badge" [class.resolved]="report.status === 'resolved'">{{ statusLabel(report) }}</span>
+      </ng-template>
+      <ng-template #actionsTpl let-report>
+        <div class="actions">
+          <button type="button" class="link" (click)="selected.set(report)">{{ i18n.view }}</button>
+          <button type="button" class="link" (click)="toggleStatus(report)">
+            {{ report.status === 'open' ? i18n.resolve : i18n.reopen }}
+          </button>
+        </div>
+      </ng-template>
+    </app-data-table>
+  </div>
+</app-admin-layout>
+
+<app-side-panel
+  [isOpen]="!!selected()"
+  [title]="i18n.detailTitle"
+  [subtitle]="selected()?.user?.email || ''"
+  (closePanel)="selected.set(null)"
+>
+  @if (selected(); as report) {
+    <div class="detail">
+      <h3>{{ i18n.table.reason }}</h3>
+      <p>{{ i18n.reasons[report.reason] }}</p>
+      @if (report.comment) {
+        <h3>{{ i18n.comment }}</h3>
+        <p>{{ report.comment }}</p>
+      }
+      <h3>{{ i18n.question }}</h3>
+      <p>{{ report.answer === null ? i18n.privateContent : report.question || i18n.noQuestion }}</p>
+      <h3>{{ i18n.table.answer }}</h3>
+      <p class="quoted">{{ report.answer ?? i18n.privateContent }}</p>
+      <h3>{{ i18n.sources }}</h3>
+      @if (report.citations.length) {
+        <ul>
+          @for (citation of report.citations; track $index) {
+            <li>{{ citation.documentName }} · {{ i18n.pageNumber }} {{ citation.pageNumber }} · {{ citation.spaceName }}</li>
+          }
+        </ul>
+      } @else {
+        <p>{{ i18n.noSource }}</p>
+      }
+      <button type="button" class="btn-primary" (click)="toggleStatus(report)">
+        {{ report.status === 'open' ? i18n.resolve : i18n.reopen }}
+      </button>
+    </div>
+  }
+</app-side-panel>

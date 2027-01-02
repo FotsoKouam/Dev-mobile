@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { SessionService } from '../../core/session.service';
 import { environment } from '../../../environments/environment';
 
 declare const google: any;
@@ -27,6 +28,7 @@ declare const google: any;
 export class LoginComponent implements OnInit, AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
   private readonly ngZone = inject(NgZone);
 
   @ViewChild('googleBtnContainer') googleBtnContainer?: ElementRef<HTMLDivElement>;
@@ -39,7 +41,6 @@ export class LoginComponent implements OnInit, AfterViewInit {
   showPassword = false;
   isLoading = signal(false);
   activeTab = signal<'login' | 'institutional'>('login');
-  institutionalTooltip = signal(false);
   forgotPasswordTooltip = signal(false);
 
   // Google Sign-In state
@@ -203,12 +204,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
   }
 
   onTabClick(tab: 'login' | 'institutional'): void {
-    if (tab === 'institutional') {
-      this.institutionalTooltip.set(true);
-      setTimeout(() => this.institutionalTooltip.set(false), 2500);
-      return;
-    }
-    this.activeTab.set('login');
+    this.globalError.set(null);
+    this.activeTab.set(tab);
   }
 
   onForgotPasswordClick(event: Event): void {
