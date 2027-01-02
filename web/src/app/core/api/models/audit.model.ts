@@ -1,6 +1,6 @@
-export type AuditAction = 'login_success' | 'login_failure' | 'logout';
+export type AuditAction = string;
 export type AuditResult = 'success' | 'failure';
-export type AuditTarget = 'web_portal' | 'mobile_app' | null;
+export type AuditTarget = string | null;
 
 export interface AuditLogUser {
   id: string;

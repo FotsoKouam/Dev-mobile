@@ -19,16 +19,7 @@ export class AuditDetailComponent {
   readonly i18n = I18N_FR;
 
   formatActionLabel(action: string): string {
-    switch (action) {
-      case 'login_success':
-        return this.i18n.auditPage.filters.loginSuccess;
-      case 'login_failure':
-        return this.i18n.auditPage.filters.loginFailure;
-      case 'logout':
-        return this.i18n.auditPage.filters.logout;
-      default:
-        return action;
-    }
+    return this.i18n.auditPage.actionLabels[action] ?? action;
   }
 
   formatRole(roleCode?: string | null): string {
