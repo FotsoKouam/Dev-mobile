@@ -132,11 +132,14 @@ describe('AssignmentsApiService', () => {
   });
 
   it('getSchoolPrograms devrait appeler GET /schools/:schoolId/programs', () => {
-    service.getSchoolPrograms('school-1').subscribe();
+    const program = { id: 'p1', name: 'ISI' };
+    let programs: unknown;
+    service.getSchoolPrograms('school-1').subscribe((result) => (programs = result));
 
-    const req = httpMock.expectOne(`${mockApiUrl}/api/schools/school-1/programs`);
+    const req = httpMock.expectOne(`${mockApiUrl}/api/schools/school-1/programs?limit=100`);
     expect(req.request.method).toBe('GET');
-    req.flush([]);
+    req.flush({ data: [program], meta: { page: 1, limit: 100, total: 1 } });
+    expect(programs).toEqual([program]);
   });
 
   it('searchUsers devrait appeler GET /users?limit=20&search=test', () => {

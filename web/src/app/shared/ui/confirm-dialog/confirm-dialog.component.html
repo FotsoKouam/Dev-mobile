@@ -1,0 +1,16 @@
+<app-modal [isOpen]="true" [title]="title()" (closeModal)="cancelled.emit()">
+  <p class="message">{{ message() }}</p>
+  <div footer class="actions">
+    <button type="button" class="btn" (click)="cancelled.emit()">{{ i18n.cancel }}</button>
+    <button
+      type="button"
+      id="confirm-action"
+      class="btn primary"
+      [class.danger]="danger()"
+      [disabled]="loading()"
+      (click)="confirmed.emit()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</app-modal>

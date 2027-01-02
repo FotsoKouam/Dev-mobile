@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_CONFIG } from '../api.config';
+import { toHttpParams } from './http-params';
+import { AssignmentEvent } from './models/history.model';
 import {
   Assignment,
   AssignmentStats,
@@ -79,8 +81,12 @@ export class AssignmentsApiService {
     });
   }
 
-  getSchoolPrograms(schoolId: string): Observable<Program[]> {
-    return this.http.get<Program[]>(`${this.config.apiUrl}/api/schools/${schoolId}/programs`);
+  getSchoolPrograms(schoolId: string, limit = 100): Observable<Program[]> {
+    return this.http
+      .get<Page<Program>>(`${this.config.apiUrl}/api/schools/${schoolId}/programs`, {
+        params: new HttpParams().set('limit', limit.toString()),
+      })
+      .pipe(map((page) => page.data ?? []));
   }
 
   searchUsers(search = '', limit = 20): Observable<Page<User>> {
@@ -94,5 +100,8 @@ export class AssignmentsApiService {
   getUser(id: string): Observable<User> {
     return this.http.get<User>(`${this.config.apiUrl}/api/users/${id}`);
   }
-}
 
+  getHistory(query: { assignmentId?: string; userId?: string }): Observable<AssignmentEvent[]> {
+    return this.http.get<AssignmentEvent[]>(`${this.baseUrl}/history`, { params: toHttpParams(query) });
+  }
+}

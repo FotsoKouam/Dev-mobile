@@ -1,0 +1,16 @@
+@if (spaces.hasValue()) {
+  @if (spaces.value().length) {
+    <ul>
+      @for (space of spaces.value(); track space.id) {
+        <li>
+          <strong>{{ space.name }}</strong>
+          <span>{{ target(space) }} · {{ space.school.name }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>{{ i18n.noSpaces }}</p>
+  }
+} @else {
+  <app-load-state [failed]="!!spaces.error()" (retry)="spaces.reload()"></app-load-state>
+}

@@ -4,14 +4,12 @@
   (closeModal)="onCancel()"
 >
   <form class="space-form-content" (ngSubmit)="onSubmit()" novalidate>
-    <!-- Erreur globale 400 ou réseau -->
     @if (serverError()) {
       <div class="form-banner-error">
         {{ serverError() }}
       </div>
     }
 
-    <!-- 1. École * (désactivée en mode édition ou si fixée) -->
     <app-form-field
       [label]="i18n.spaceForm.schoolLabel"
       [error]="schoolError()"
@@ -30,7 +28,6 @@
       </select>
     </app-form-field>
 
-    <!-- 2. Nom de l'espace * -->
     <app-form-field
       [label]="i18n.spaceForm.nameLabel"
       [error]="nameError()"
@@ -47,7 +44,6 @@
       />
     </app-form-field>
 
-    <!-- 3. Description (facultative) -->
     <app-form-field [label]="i18n.spaceForm.descLabel">
       <textarea
         class="form-textarea"
@@ -59,7 +55,6 @@
       ></textarea>
     </app-form-field>
 
-    <!-- 4. Portée * (en création uniquement) -->
     @if (!isEditing) {
       <app-form-field
         [label]="i18n.spaceForm.scopeLabel"
@@ -124,8 +119,6 @@
         </div>
       </app-form-field>
 
-      <!-- Cible selon portée -->
-      <!-- Si portée = Filière -->
       @if (selectedScope() === 'program') {
         <app-form-field
           [label]="i18n.spaceForm.programLabel"
@@ -146,7 +139,6 @@
         </app-form-field>
       }
 
-      <!-- Si portée = Rôle -->
       @if (selectedScope() === 'role') {
         <app-form-field
           [label]="i18n.spaceForm.roleLabel"
@@ -166,7 +158,6 @@
       }
     }
 
-    <!-- Statut (en mode édition uniquement) -->
     @if (isEditing) {
       <app-form-field [label]="i18n.spaceForm.statusLabel">
         <select

@@ -1,4 +1,5 @@
 import type { PageMeta } from './school.model';
+import type { UserRole } from './user.model';
 export type { PageMeta };
 
 export type SpaceScope = 'school' | 'program' | 'role' | 'individual';
@@ -41,8 +42,13 @@ export interface Space {
   scopeRoleCode?: string | null;
   status: SpaceStatus;
   school: SpaceSchoolSummary;
+  documentsCount?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SpaceAccessUser extends SpaceMemberUserSummary {
+  roleCode: UserRole | null;
 }
 
 export interface QuerySpacesParams {

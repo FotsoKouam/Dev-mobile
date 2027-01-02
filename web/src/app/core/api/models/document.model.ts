@@ -1,4 +1,4 @@
-export type DocumentFileType = 'pdf' | 'scanned_pdf' | 'image';
+export type DocumentFileType = 'pdf' | 'scanned_pdf' | 'image' | 'docx' | 'pptx';
 
 export type DocumentStatus =
   | 'pending'
@@ -72,4 +72,9 @@ export interface QueryDocumentsParams {
   status?: DocumentStatus;
   fileType?: DocumentFileType;
   search?: string;
+}
+
+export interface DocumentPage {
+  pageNumber: number;
+  text: string;
 }

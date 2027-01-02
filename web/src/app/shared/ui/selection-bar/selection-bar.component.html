@@ -1,0 +1,9 @@
+@if (count() > 0) {
+  <div class="selection-bar" role="status">
+    <strong>{{ i18n.count(count()) }}</strong>
+    <div class="actions">
+      <ng-content></ng-content>
+    </div>
+    <button type="button" class="clear" (click)="cleared.emit()">{{ i18n.clear }}</button>
+  </div>
+}

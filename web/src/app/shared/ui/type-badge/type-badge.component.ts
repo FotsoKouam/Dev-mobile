@@ -6,31 +6,8 @@ import { I18N_FR } from '../../i18n/fr';
   selector: 'app-type-badge',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <span class="type-badge" [class.public]="type === 'public'" [class.private]="type === 'private'">
-      {{ label }}
-    </span>
-  `,
-  styles: [`
-    .type-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      width: fit-content;
-    }
-    .type-badge.public {
-      background-color: #E8F0FA;
-      color: #2E5C9A;
-    }
-    .type-badge.private {
-      background-color: #F0EAF8;
-      color: #6A3E9C;
-    }
-  `],
+  templateUrl: './type-badge.component.html',
+  styleUrl: './type-badge.component.css',
 })
 export class TypeBadgeComponent {
   @Input({ required: true }) type!: 'public' | 'private';

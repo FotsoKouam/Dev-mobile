@@ -3,6 +3,7 @@ import { Injectable, signal, computed } from '@angular/core';
 export interface ToastMessage {
   id: number;
   text: string;
+  kind: 'success' | 'error';
 }
 
 @Injectable({
@@ -15,8 +16,16 @@ export class ToastService {
   private nextId = 1;
 
   success(text: string): void {
+    this.show(text, 'success');
+  }
+
+  error(text: string): void {
+    this.show(text, 'error');
+  }
+
+  private show(text: string, kind: ToastMessage['kind']): void {
     const id = this.nextId++;
-    this._toasts.update((current) => [...current, { id, text }]);
+    this._toasts.update((current) => [...current, { id, text, kind }]);
 
     setTimeout(() => {
       this.remove(id);

@@ -10,6 +10,23 @@ export interface LoginPayload {
   password?: string;
 }
 
+export interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  authMethod: 'google' | 'password';
+  lastLoginAt: string | null;
+  assignments: {
+    id: string;
+    role: { id: string; code: string; name: string };
+    school?: { id: string; name: string } | null;
+    program?: { id: string; name: string } | null;
+  }[];
+  permissions: string[];
+}
+
 export interface RefreshResponse {
   accessToken: string;
   refreshToken: string;
@@ -56,6 +73,10 @@ export class AuthService {
           this.sessionService.updateTokens(res.accessToken, res.refreshToken);
         }),
       );
+  }
+
+  getProfile(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.baseUrl}/api/auth/me`);
   }
 
   logout(): Observable<void> {

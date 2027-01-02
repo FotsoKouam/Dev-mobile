@@ -1,15 +1,16 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../../core/session.service';
 import { AuthService } from '../../core/auth.service';
 import { I18N_FR } from '../i18n/fr';
+import { ConfirmDialogComponent } from '../ui/confirm-dialog/confirm-dialog.component';
 import { ToastComponent } from '../ui/toast/toast.component';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ToastComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, ConfirmDialogComponent, ToastComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.css',
 })
@@ -17,14 +18,14 @@ export class AdminLayoutComponent {
   @Input() pageTitle = '';
   @Input() pageSubtitle = '';
   @Input() pageIcon?: 'school' | 'program' | 'user' | 'space' | 'document' | 'assignment' | 'audit' | 'shield' | 'clock' | 'dashboard';
-  @Input() searchDisabled = false;
-  @Input() searchDisabledTooltip = '';
-  @Input() searchPlaceholder = '';
 
   private readonly sessionService = inject(SessionService);
   private readonly authService = inject(AuthService);
 
+  private readonly router = inject(Router);
+
   readonly i18n = I18N_FR;
+  readonly confirmingLogout = signal(false);
 
   get canAccessSchools(): boolean {
     return (
@@ -56,11 +57,6 @@ export class AdminLayoutComponent {
     );
   }
 
-  /** Signalements et suivi des conversations : administrateurs. */
-  get canAccessSupervision(): boolean {
-    return this.sessionService.hasPermission('manage_programs');
-  }
-
   get canAccessAudit(): boolean {
     return (
       this.sessionService.hasPermission('view_audit_log') ||
@@ -84,10 +80,6 @@ export class AdminLayoutComponent {
     return (name.substring(0, 2) || 'AF').toUpperCase();
   }
 
-  get userRole(): string {
-    return 'Administrateur';
-  }
-
   get currentDate(): string {
     const d = new Date();
     const str = d.toLocaleDateString('fr-FR', {
@@ -108,7 +100,12 @@ export class AdminLayoutComponent {
     });
   }
 
+  searchUser(term: string): void {
+    void this.router.navigate(['/users'], { queryParams: { search: term.trim() || null } });
+  }
+
   logout(): void {
+    this.confirmingLogout.set(false);
     this.authService.logout().subscribe();
   }
 }

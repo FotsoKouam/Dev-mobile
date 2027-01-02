@@ -1,0 +1,9 @@
+@if (history.hasValue()) {
+  @if (entries().length) {
+    <app-timeline [entries]="entries()"></app-timeline>
+  } @else {
+    <app-empty-state [title]="i18n.empty"></app-empty-state>
+  }
+} @else {
+  <app-load-state [failed]="!!history.error()" (retry)="history.reload()"></app-load-state>
+}

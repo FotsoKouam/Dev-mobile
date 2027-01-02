@@ -1,0 +1,14 @@
+<ol class="timeline">
+  @for (entry of entries(); track entry.id) {
+    <li [class]="entry.tone">
+      <span class="dot"></span>
+      <div class="body">
+        <strong>{{ entry.title }}</strong>
+        @if (entry.detail) {
+          <span>{{ entry.detail }}</span>
+        }
+        <time [attr.datetime]="entry.date">{{ entry.date | date: 'dd/MM/yyyy · HH:mm' }}</time>
+      </div>
+    </li>
+  }
+</ol>

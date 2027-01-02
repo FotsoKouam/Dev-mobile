@@ -5,6 +5,7 @@ import { API_CONFIG } from '../api.config';
 import { Page } from './models/school.model';
 import {
   DocumentItem,
+  DocumentPage,
   DocumentStats,
   DocumentVersionItem,
   QueryDocumentsParams,
@@ -111,8 +112,16 @@ export class DocumentsApiService {
     );
   }
 
-  deleteDocument(documentId: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${documentId}`);
+  deleteDocument(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  reprocessDocument(id: string): Observable<DocumentItem> {
+    return this.http.post<DocumentItem>(`${this.baseUrl}/${id}/reprocess`, {});
+  }
+
+  getPages(documentId: string): Observable<DocumentPage[]> {
+    return this.http.get<DocumentPage[]>(`${this.baseUrl}/${documentId}/pages`);
   }
 
   downloadDocument(documentId: string): Observable<Blob> {
