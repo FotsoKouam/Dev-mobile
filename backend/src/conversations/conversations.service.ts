@@ -11,6 +11,7 @@ import { Message } from './message.entity.js';
 import { Folder } from '../folders/folder.entity.js';
 import { ConversationStatus, MessageRole } from './conversation.enums.js';
 import { SearchService } from '../search/search.service.js';
+import { UserDocumentsService } from '../user-documents/user-documents.service.js';
 import { ConversationTurn } from '../llm/prompt-builder.js';
 import { Assignment } from '../assignments/assignment.entity.js';
 import { AssignmentStatus } from '../assignments/enums/assignment-status.enum.js';
@@ -51,6 +52,7 @@ export class ConversationsService {
     private readonly searchService: SearchService,
     @InjectRepository(Folder)
     private readonly foldersRepository: Repository<Folder>,
+    private readonly userDocumentsService: UserDocumentsService,
   ) {}
 
   /**
@@ -172,6 +174,8 @@ export class ConversationsService {
       take: safeLimit,
     });
 
+    const citedIds = messages.flatMap((m) => (m.citations ?? []).map(({ documentId }) => documentId));
+    const available = await this.userDocumentsService.findAvailableIds(user.id, [...new Set(citedIds)]);
     const item = this.toListItem(conversation);
 
     return {
@@ -182,7 +186,7 @@ export class ConversationsService {
       folderId: item.folderId,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
-      messages: messages.map((m) => this.mapMessageToDto(m)),
+      messages: messages.map((m) => this.mapMessageToDto(m, available)),
       messagesMeta: {
         page: safePage,
         limit: safeLimit,
@@ -375,13 +379,15 @@ export class ConversationsService {
     };
   }
 
-  private mapMessageToDto(entity: Message): MessageResponseDto {
+  private mapMessageToDto(entity: Message, available?: Set<string>): MessageResponseDto {
     return {
       id: entity.id,
       conversationId: entity.conversationId,
       role: entity.role,
       content: entity.content,
-      citations: entity.citations,
+      citations: available
+        ? (entity.citations?.map((c) => ({ ...c, available: available.has(c.documentId) })) ?? null)
+        : entity.citations,
       sources: entity.sources,
       model: entity.model ?? null,
       createdAt: entity.createdAt,

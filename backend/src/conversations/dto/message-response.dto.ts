@@ -20,6 +20,12 @@ export class MessageCitationDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
+  @ApiPropertyOptional({ description: 'Faux si le document a été retiré ou n est plus accessible' })
+  available?: boolean;
+
   @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
   location?: string;
 
