@@ -146,6 +146,15 @@
         }
       </section>
 
+      <section class="integrity-bar" aria-live="polite">
+        <button type="button" class="reset-btn" [disabled]="checkingIntegrity()" (click)="checkIntegrity()">
+          {{ checkingIntegrity() ? i18n.auditPage.integrity.checking : i18n.auditPage.integrity.check }}
+        </button>
+        @if (integrityMessage()) {
+          <span class="integrity-message" [class.broken]="integrityBroken()">{{ integrityMessage() }}</span>
+        }
+      </section>
+
       <!-- 4. Tableau -->
       <section class="table-card" aria-label="Liste des événements d'audit">
         <app-data-table

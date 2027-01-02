@@ -26,6 +26,12 @@ export interface AuditLogItem {
   details: AuditLogDetails;
 }
 
+export interface AuditIntegrity {
+  intact: boolean;
+  total: number;
+  brokenAt: number | null;
+}
+
 export interface AuditStats {
   total: number;
   loginSuccess: number;

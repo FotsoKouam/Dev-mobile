@@ -922,6 +922,13 @@ export const I18N_FR = {
         maxPeriodExceeded: 'La période maximale autorisée est de 366 jours.',
       },
     },
+    integrity: {
+      check: 'Vérifier le journal',
+      checking: 'Vérification…',
+      intact: (total: number) => `Journal intact : ${total} événements vérifiés, aucun n’a été modifié.`,
+      broken: (position: number) => `Attention : le journal a été modifié à partir de l’événement n° ${position}.`,
+      failed: 'La vérification n’a pas pu se faire. Réessayez.',
+    },
     table: {
       dateTime: 'Date et heure',
       user: 'Utilisateur',
