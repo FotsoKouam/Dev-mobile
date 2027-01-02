@@ -46,6 +46,9 @@ export class MessageSourceDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
   @ApiProperty({ example: 'Contenu extrait du passage limité à 500 caractères...' })
   content: string;
 

@@ -170,6 +170,7 @@ export class SearchService {
       .addSelect('space.id', 'spaceId')
       .addSelect('space.name', 'spaceName')
       .addSelect('chunk.pageNumber', 'pageNumber')
+      .addSelect('documentVersion.versionNumber', 'versionNumber')
       .addSelect('chunk.content', 'content')
       .where('space.id IN (:...spaceIds)', { spaceIds })
       .andWhere('document.status = :docStatus', { docStatus: DocumentStatus.AVAILABLE })
@@ -186,6 +187,7 @@ export class SearchService {
       spaceId: row.spaceId,
       spaceName: row.spaceName,
       pageNumber: Number(row.pageNumber),
+      versionNumber: row.versionNumber === undefined ? undefined : Number(row.versionNumber),
       content: row.content,
       distance: Number.isNaN(distance) ? 1 : distance,
     };

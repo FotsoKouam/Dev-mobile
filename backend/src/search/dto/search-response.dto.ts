@@ -19,6 +19,9 @@ export class SearchResultItemDto {
   @ApiProperty({ example: 1 })
   pageNumber: number;
 
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
+
   @ApiProperty({ example: 'Contenu extrait du passage...' })
   content: string;
 
@@ -44,6 +47,9 @@ export class CitationDto {
 
   @ApiProperty({ example: 1 })
   pageNumber: number;
+
+  @ApiPropertyOptional({ description: 'Version du document au moment de la réponse' })
+  versionNumber?: number;
 
   @ApiPropertyOptional({ description: 'Chapitre, exercice ou espace du passage' })
   location?: string;

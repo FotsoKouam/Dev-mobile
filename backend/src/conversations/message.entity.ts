@@ -18,6 +18,7 @@ export interface MessageCitation {
   documentName: string;
   spaceName: string;
   pageNumber: number;
+  versionNumber?: number;
   location?: string;
   excerpt?: string;
 }
@@ -29,6 +30,7 @@ export interface MessageSource {
   spaceId: string;
   spaceName: string;
   pageNumber: number;
+  versionNumber?: number;
   content: string;
   distance: number;
 }

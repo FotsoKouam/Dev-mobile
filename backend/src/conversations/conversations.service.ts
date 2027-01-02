@@ -288,6 +288,7 @@ export class ConversationsService {
       spaceId: source.spaceId,
       spaceName: source.spaceName,
       pageNumber: source.pageNumber,
+      versionNumber: source.versionNumber,
       content:
         source.content && source.content.length > 500
           ? source.content.slice(0, 500)
