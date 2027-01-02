@@ -1,0 +1,62 @@
+<app-modal [isOpen]="true" [title]="sheet() ? i18n.editTitle : i18n.createTitle" (closeModal)="closed.emit()">
+  <div class="row">
+    <app-form-field [label]="i18n.name" fieldId="sheet-name" [error]="errors().name">
+      <input id="sheet-name" class="control" [(ngModel)]="name" maxlength="120" [placeholder]="i18n.namePlaceholder" />
+    </app-form-field>
+    <app-form-field [label]="i18n.code" fieldId="sheet-code" [error]="errors().code" [helpText]="sheet() ? i18n.codeLocked : i18n.codeHelp">
+      <input id="sheet-code" class="control upper" [(ngModel)]="code" maxlength="40" [disabled]="!!sheet()" placeholder="PROJ-A12" />
+    </app-form-field>
+  </div>
+  <div class="row">
+    <app-form-field [label]="i18n.location" fieldId="sheet-location">
+      <input id="sheet-location" class="control" [(ngModel)]="location" maxlength="120" [placeholder]="i18n.locationPlaceholder" />
+    </app-form-field>
+    <app-form-field [label]="i18n.space" fieldId="sheet-space" [error]="errors().space" [helpText]="i18n.spaceHelp">
+      <select id="sheet-space" class="control" [ngModel]="spaceId" (ngModelChange)="onSpaceChange($event)">
+        <option value="" disabled>{{ i18n.spacePlaceholder }}</option>
+        @for (s of spaces(); track s.id) {
+          <option [value]="s.id">{{ s.name }} ({{ s.school.name }})</option>
+        }
+      </select>
+    </app-form-field>
+  </div>
+
+  <h3>{{ i18n.steps }}</h3>
+  @for (step of steps; track $index) {
+    <fieldset class="step">
+      <legend>{{ i18n.step }} {{ $index + 1 }}</legend>
+      <div class="tools">
+        <button type="button" (click)="moveStep($index, -1)" [disabled]="$first" [attr.aria-label]="i18n.moveUp">↑</button>
+        <button type="button" (click)="moveStep($index, 1)" [disabled]="$last" [attr.aria-label]="i18n.moveDown">↓</button>
+        <button type="button" (click)="removeStep($index)" [disabled]="steps.length === 1" [attr.aria-label]="i18n.removeStep">✕</button>
+      </div>
+      <input class="control" [(ngModel)]="step.title" maxlength="120" [placeholder]="i18n.stepTitle" [attr.aria-label]="i18n.stepTitle" />
+      <textarea class="control" rows="2" [(ngModel)]="step.instruction" maxlength="1000" [placeholder]="i18n.instruction" [attr.aria-label]="i18n.instruction"></textarea>
+      <textarea class="control warning" rows="2" [(ngModel)]="step.warning" maxlength="500" [placeholder]="i18n.warning" [attr.aria-label]="i18n.warning"></textarea>
+      <div class="proof">
+        <select class="control" [(ngModel)]="step.documentId" [disabled]="!spaceId" [attr.aria-label]="i18n.proof">
+          <option [ngValue]="null">{{ i18n.noProof }}</option>
+          @for (d of documents(); track d.id) {
+            <option [ngValue]="d.id">{{ d.name }}</option>
+          }
+        </select>
+        <input class="control page-number" type="number" min="1" [(ngModel)]="step.pageNumber" [disabled]="!step.documentId" [placeholder]="i18n.page" [attr.aria-label]="i18n.page" />
+      </div>
+      @if (step.documentId) {
+        <textarea class="control" rows="2" [(ngModel)]="step.excerpt" maxlength="1000" [placeholder]="i18n.excerpt" [attr.aria-label]="i18n.excerpt"></textarea>
+      }
+    </fieldset>
+  }
+  @if (errors().steps; as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  <button type="button" class="add" (click)="addStep()" [disabled]="steps.length >= maxSteps">+ {{ i18n.addStep }}</button>
+  @if (errors().server; as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+
+  <div footer class="footer">
+    <button type="button" class="secondary" (click)="closed.emit()">{{ common.cancel }}</button>
+    <button type="button" class="primary" id="save-sheet" (click)="submit()" [disabled]="saving()">{{ sheet() ? common.save : common.create }}</button>
+  </div>
+</app-modal>

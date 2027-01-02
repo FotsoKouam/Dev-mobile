@@ -61,6 +61,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'assistance',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/assistance-sheets/assistance-sheets.component').then(
+        (m) => m.AssistanceSheetsComponent,
+      ),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () =>

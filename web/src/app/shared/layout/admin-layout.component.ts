@@ -57,6 +57,10 @@ export class AdminLayoutComponent {
     );
   }
 
+  get canAccessAssistance(): boolean {
+    return this.sessionService.hasPermission('manage_spaces');
+  }
+
   get canAccessAudit(): boolean {
     return (
       this.sessionService.hasPermission('view_audit_log') ||

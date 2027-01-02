@@ -74,6 +74,16 @@
         </a>
       }
 
+      @if (canAccessAssistance) {
+        <a class="nav-item" routerLink="/assistance" routerLinkActive="active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"></path>
+            <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+          </svg>
+          <span>{{ i18n.layout.nav.assistance }}</span>
+        </a>
+      }
+
       @if (canAccessAudit) {
         <a class="nav-item" routerLink="/reports" routerLinkActive="active">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

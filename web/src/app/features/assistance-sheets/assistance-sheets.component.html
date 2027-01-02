@@ -1,0 +1,63 @@
+<app-admin-layout [pageTitle]="i18n.title" [pageSubtitle]="i18n.subtitle" pageIcon="document">
+  <div class="page">
+    @if (error()) {
+      <app-error-banner [message]="common.errorNetwork" (retry)="reload()"></app-error-banner>
+    }
+
+    <section class="toolbar">
+      <input
+        type="search"
+        class="control search"
+        [placeholder]="i18n.searchPlaceholder"
+        [attr.aria-label]="i18n.searchPlaceholder"
+        (input)="onSearch($any($event.target).value)"
+      />
+      <select class="control" [ngModel]="status()" (ngModelChange)="onStatusChange($event)" [attr.aria-label]="i18n.table.status">
+        <option value="">{{ i18n.allStatuses }}</option>
+        <option value="active">{{ i18n.statusActive }}</option>
+        <option value="inactive">{{ i18n.statusInactive }}</option>
+      </select>
+      <button type="button" class="btn-primary" id="new-sheet" (click)="openForm(null)">
+        <span aria-hidden="true">+</span> {{ i18n.newSheet }}
+      </button>
+    </section>
+
+    <app-data-table
+      [columns]="columns"
+      [data]="sheets()"
+      [meta]="meta()"
+      [loading]="loading()"
+      [hasEmptyStateContent]="true"
+      (pageChange)="reload($event)"
+    >
+      <app-empty-state emptyState [title]="i18n.emptyTitle" [description]="i18n.emptyBody"></app-empty-state>
+
+      <ng-template #nameTpl let-sheet>
+        <div class="name">
+          <strong>{{ sheet.name }}</strong>
+          @if (sheet.location) {
+            <span>{{ sheet.location }}</span>
+          }
+        </div>
+      </ng-template>
+      <ng-template #stepsTpl let-sheet>{{ sheet.steps.length }}</ng-template>
+      <ng-template #statusTpl let-sheet><app-status-badge [status]="sheet.status"></app-status-badge></ng-template>
+      <ng-template #actionsTpl let-sheet>
+        <div class="actions">
+          <button type="button" class="link" (click)="qrSheet.set(sheet)">{{ i18n.actions.qr }}</button>
+          <button type="button" class="link" (click)="openForm(sheet)">{{ common.edit }}</button>
+          <button type="button" class="link" [class.danger]="sheet.status === 'active'" (click)="toggleStatus(sheet)">
+            {{ sheet.status === 'active' ? i18n.actions.deactivate : i18n.actions.activate }}
+          </button>
+        </div>
+      </ng-template>
+    </app-data-table>
+  </div>
+</app-admin-layout>
+
+@if (formOpen()) {
+  <app-sheet-form [sheet]="editing()" (saved)="onSaved($event)" (closed)="formOpen.set(false)"></app-sheet-form>
+}
+@if (qrSheet(); as sheet) {
+  <app-sheet-qr [sheet]="sheet" (closed)="qrSheet.set(null)"></app-sheet-qr>
+}

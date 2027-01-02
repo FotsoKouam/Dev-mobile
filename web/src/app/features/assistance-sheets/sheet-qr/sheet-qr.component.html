@@ -1,0 +1,16 @@
+<app-modal [isOpen]="true" [title]="i18n.title" (closeModal)="closed.emit()">
+  <div class="label" id="qr-label">
+    <strong>{{ sheet().name }}</strong>
+    <svg [attr.viewBox]="qr().viewBox" shape-rendering="crispEdges" role="img" [attr.aria-label]="i18n.alt + ' ' + sheet().code">
+      <rect width="100%" height="100%" fill="#ffffff" />
+      <path [attr.d]="qr().path" fill="#000000" />
+    </svg>
+    <img class="marker" src="/ar-label.png" [alt]="i18n.markerAlt" />
+    <span class="code">{{ sheet().code }}</span>
+    <span class="hint">{{ i18n.hint }}</span>
+  </div>
+  <div footer class="footer">
+    <button type="button" class="secondary" (click)="closed.emit()">{{ common.close }}</button>
+    <button type="button" class="primary" (click)="print()">{{ i18n.print }}</button>
+  </div>
+</app-modal>
