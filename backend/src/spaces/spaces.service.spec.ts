@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { SpacesService } from './spaces.service.js';
+import { SpaceAccessService } from './access/space-access.service.js';
 import { Space } from './space.entity.js';
 import { SpaceMember } from './space-member.entity.js';
 import { School } from '../schools/school.entity.js';
@@ -62,8 +63,23 @@ describe('SpacesService', () => {
     findOne: vi.fn(),
   };
 
+  const mockSpaceAccess = {
+    isPlatformAdmin: vi.fn(),
+    getAccessibleSpaceIds: vi.fn(),
+    findUsersWithAccess: vi.fn(),
+  };
+
+  const documentCounts = {
+    select: vi.fn().mockReturnThis(),
+    addSelect: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    groupBy: vi.fn().mockReturnThis(),
+    getRawMany: vi.fn().mockResolvedValue([{ spaceId: 'sp-1', total: 3 }]),
+  };
+
   const mockDocumentsRepository = {
     count: vi.fn(),
+    createQueryBuilder: vi.fn(() => documentCounts),
   };
 
   const mockAssignmentsRepository = {
@@ -76,6 +92,7 @@ describe('SpacesService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SpacesService,
+        { provide: SpaceAccessService, useValue: mockSpaceAccess },
         {
           provide: getRepositoryToken(Space),
           useValue: mockSpacesRepository,
@@ -158,6 +175,7 @@ describe('SpacesService', () => {
       expect(mockQueryBuilder.skip).toHaveBeenCalledWith(15);
       expect(mockQueryBuilder.take).toHaveBeenCalledWith(15);
       expect(result.data).toHaveLength(1);
+      expect(result.data[0].documentsCount).toBe(3);
       expect(result.meta.total).toBe(1);
     });
   });

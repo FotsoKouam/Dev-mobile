@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Space } from './space.entity.js';
 import { SpaceMember } from './space-member.entity.js';
 import { School } from '../schools/school.entity.js';
@@ -19,6 +19,8 @@ import { UpdateSpaceDto } from './dto/update-space.dto.js';
 import { QuerySpaceDto } from './dto/query-space.dto.js';
 import { QuerySpaceMembersDto } from './dto/query-space-members.dto.js';
 import { SpaceMemberResponseDto, SpaceResponseDto } from './dto/space-response.dto.js';
+import { SpaceAccessUserDto } from './dto/space-access.dto.js';
+import { SpaceAccessService } from './access/space-access.service.js';
 import { PaginatedResponseDto } from '../common/dto/pagination.dto.js';
 
 @Injectable()
@@ -38,7 +40,50 @@ export class SpacesService {
     private readonly documentsRepository: Repository<Document>,
     @InjectRepository(Assignment)
     private readonly assignmentsRepository: Repository<Assignment>,
+    private readonly spaceAccess: SpaceAccessService,
   ) {}
+
+  async findAccessibleTo(userId: string): Promise<SpaceResponseDto[]> {
+    const isPlatformAdmin = await this.spaceAccess.isPlatformAdmin(userId);
+    const ids = await this.spaceAccess.getAccessibleSpaceIds({ id: userId, isPlatformAdmin });
+    if (ids.length === 0) return [];
+    const spaces = await this.spacesRepository.find({
+      where: { id: In(ids) },
+      relations: ['school', 'scopeProgram'],
+      order: { name: 'ASC' },
+    });
+    return spaces.map((space) => this.toResponseDto(space));
+  }
+
+  async findUsersWithAccess(
+    spaceId: string,
+    { page = 1, limit = 10 }: QuerySpaceMembersDto,
+  ): Promise<PaginatedResponseDto<SpaceAccessUserDto>> {
+    await this.findOne(spaceId);
+    const [users, total] = await this.spaceAccess.findUsersWithAccess(spaceId, page, limit);
+    return {
+      data: users.map(({ id, firstName, lastName, email, assignments }) => ({
+        id,
+        firstName,
+        lastName,
+        email,
+        roleCode: assignments?.[0]?.role?.code ?? null,
+      })),
+      meta: { page, limit, total },
+    };
+  }
+
+  private async countDocuments(spaces: Space[]): Promise<Map<string, number>> {
+    if (spaces.length === 0) return new Map();
+    const rows = await this.documentsRepository
+      .createQueryBuilder('document')
+      .select('document.spaceId', 'spaceId')
+      .addSelect('COUNT(document.id)::int', 'total')
+      .where('document.spaceId IN (:...ids)', { ids: spaces.map(({ id }) => id) })
+      .groupBy('document.spaceId')
+      .getRawMany<{ spaceId: string; total: number }>();
+    return new Map(rows.map(({ spaceId, total }) => [spaceId, total]));
+  }
 
   async findAll(query: QuerySpaceDto): Promise<PaginatedResponseDto<SpaceResponseDto>> {
     const page = query.page && query.page > 0 ? query.page : 1;
@@ -71,9 +116,10 @@ export class SpacesService {
       .take(limit);
 
     const [spaces, total] = await qb.getManyAndCount();
+    const documents = await this.countDocuments(spaces);
 
     return {
-      data: spaces.map((s) => this.toResponseDto(s)),
+      data: spaces.map((s) => ({ ...this.toResponseDto(s), documentsCount: documents.get(s.id) ?? 0 })),
       meta: { page, limit, total },
     };
   }
