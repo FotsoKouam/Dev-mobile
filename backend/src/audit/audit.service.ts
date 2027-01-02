@@ -110,7 +110,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
@@ -211,7 +211,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
@@ -258,7 +258,7 @@ export class AuditService {
       qb.andWhere(
         `EXISTS (
           SELECT 1 FROM assignments a
-          WHERE a.user_id = auditLog.actor_user_id
+          WHERE auditLog.actorUserId = a.user_id
             AND a.school_id = :scopedSchoolId
             AND a.status = :activeStatus
         )`,
