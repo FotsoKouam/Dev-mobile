@@ -1,15 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { ReportReason } from '../answer-report.entity.js';
+import { AnswerReportReason } from '../answer-report.enums.js';
 
 export class CreateAnswerReportDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ description: 'Réponse de l assistant à signaler' })
   @IsUUID()
   messageId: string;
 
-  @ApiProperty({ enum: ReportReason })
-  @IsEnum(ReportReason)
-  reason: ReportReason;
+  @ApiProperty({ enum: AnswerReportReason })
+  @IsEnum(AnswerReportReason)
+  reason: AnswerReportReason;
 
   @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()

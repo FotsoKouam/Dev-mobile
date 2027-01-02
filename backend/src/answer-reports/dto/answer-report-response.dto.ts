@@ -1,7 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { ReportReason } from '../answer-report.entity.js';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AnswerReportReason, AnswerReportStatus } from '../answer-report.enums.js';
 
-export class ReportedCitationDto {
+export class AnswerReportSourceDto {
+  @ApiProperty()
+  documentId: string;
+
   @ApiProperty()
   documentName: string;
 
@@ -19,24 +22,27 @@ export class AnswerReportResponseDto {
   @ApiProperty()
   messageId: string;
 
-  @ApiProperty({ enum: ReportReason })
-  reason: ReportReason;
+  @ApiProperty({ enum: AnswerReportReason })
+  reason: AnswerReportReason;
 
-  @ApiProperty({ nullable: true })
+  @ApiPropertyOptional({ nullable: true })
   comment: string | null;
 
-  @ApiProperty()
-  createdAt: Date;
+  @ApiProperty({ enum: AnswerReportStatus })
+  status: AnswerReportStatus;
 
   @ApiProperty()
-  reporter: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string };
 
-  @ApiProperty({ nullable: true, description: 'null si la réponse cite un espace personnel' })
+  @ApiPropertyOptional({ nullable: true })
   question: string | null;
 
-  @ApiProperty({ nullable: true, description: 'null si la réponse cite un espace personnel' })
+  @ApiPropertyOptional({ nullable: true })
   answer: string | null;
 
-  @ApiProperty({ type: [ReportedCitationDto] })
-  citations: ReportedCitationDto[];
+  @ApiProperty({ type: [AnswerReportSourceDto] })
+  citations: AnswerReportSourceDto[];
+
+  @ApiProperty()
+  createdAt: string;
 }
