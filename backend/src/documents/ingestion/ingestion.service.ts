@@ -67,7 +67,7 @@ export class IngestionService {
     }
 
     try {
-      const buffer = this.storageService.readFile(version.storageKey);
+      const buffer = await this.storageService.readFile(version.storageKey);
       const ext = extname(version.originalFilename || version.storageKey).toLowerCase();
 
       let pages: PageExtracted[] = [];

@@ -118,7 +118,7 @@ export class UserDocumentsService {
     const document = await this.findAccessible(user, documentId);
     const version = document.currentVersion!;
     return {
-      buffer: this.storageService.readFile(version.storageKey),
+      buffer: await this.storageService.readFile(version.storageKey),
       filename: version.originalFilename.replace(/[^\w.\- ]/g, '_'),
       mimeType: version.mimeType,
     };
